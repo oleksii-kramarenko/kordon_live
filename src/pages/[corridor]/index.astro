@@ -97,6 +97,21 @@ const mapPoints = checkpoints.map((c) => ({ slug: c.slug, name: c.name_ua, lat: 
           ))
         }
       </fieldset>
+      <fieldset class="flex flex-wrap items-center gap-1.5">
+        <legend class="sr-only">Напрямок руху</legend>
+        {
+          [
+            { value: 'all', label: 'Усі напрямки' },
+            { value: 'exit', label: 'UA → EU (виїзд)' },
+            { value: 'entry', label: 'EU → UA (вʼїзд)' },
+          ].map((c, i) => (
+            <label class="relative cursor-pointer">
+              <input type="radio" name="direction" value={c.value} checked={i === 0} class="peer sr-only" />
+              <span class={`${chip} num`}>{c.label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
       <label class="flex items-center gap-2 text-sm text-ink-muted">
         Сортувати
         <select name="sort" class="tap rounded-lg border border-line bg-white px-2 text-sm text-ink focus:outline-2 focus:outline-accent">

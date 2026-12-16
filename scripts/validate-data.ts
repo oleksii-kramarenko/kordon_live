@@ -1,6 +1,7 @@
 // Validates src/data/*.json (checkpoints, corridors, partners, ads), public/data/live_status.json and public/ads.txt. Runs before every build.
 import { readFileSync, readdirSync } from 'node:fs';
 import { z } from 'astro/zod';
+import { directionOf } from '../src/lib/status.ts';
 import { adsConfigSchema, checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
 import { GUIDES } from '../src/lib/guides.ts';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
@@ -61,7 +62,7 @@ for (const [corridor, n] of Object.entries(EXPECTED_BY_CORRIDOR)) {
 if (live) {
   const unknown = live.items.filter((i) => !checkpoints.some((c) => c.slug === i.slug && c.id === i.checkpoint_id));
   if (unknown.length) fail(`live_status.json: unknown checkpoints: ${[...new Set(unknown.map((i) => i.slug))].join(', ')}`);
-  const pairs = dupes(live.items.map((i) => `${i.slug}/${i.vehicle_type}`));
+  const pairs = dupes(live.items.map((i) => `${i.slug}/${i.vehicle_type}/${i.direction ?? directionOf(i.source_name)}`));
   if (pairs.length) fail(`live_status.json: duplicate entries: ${pairs.join(', ')}`);
 
   // ETL metrics (optional: older files have only ok / items / error). When present they must agree with the old fields.

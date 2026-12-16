@@ -5,45 +5,77 @@ import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaLinkAttrs, kyivToday, partnerS
 import { esc } from '../lib/html.ts';
 import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
+import type { LiveRow } from '../lib/live.ts';
+import { itemsFor, type AltResult } from '../lib/queue.ts';
 import {
+  DIRECTION,
   STATUS,
   VEHICLE_LABEL,
+  classifyWait,
   directionBadge,
   formatKyivDateTime,
   formatWaitCompact,
+  formatWaitFor,
   formatUpdated,
-  isFresh,
+  isUsableKind,
+  sortWait,
   sourceUrl,
   splitWait,
-  statusOf,
+  statusLabel,
+  statusOfKind,
+  type Direction,
+  type DirectionFilter,
   type LiveData,
   type LiveItem,
   type VehicleType,
+  type WaitKind,
 } from '../lib/status.ts';
 
 export interface DrawerInput {
   kpp: KppLite;
   corridor: CorridorLite;
-  items: Partial<Record<VehicleType, LiveItem>>;
+  /** Live items of this checkpoint, by vehicle type and direction. */
+  items: LiveRow;
   live: LiveData | null;
   liveFailed: boolean;
   staleAfterMin: number;
+  /** Direction filter of the home page; «all» (default) shows every direction the sources publish. */
+  direction?: DirectionFilter;
   /** «Швидші альтернативи поруч» (home drawer only). */
   alternatives?: AlternativesInput;
 }
 
-export interface Alternative {
-  kpp: KppLite;
-  km: number;
-  item: LiveItem;
-}
+export type Alternative = AltResult<KppLite>;
 
 export interface AlternativesInput {
   type: VehicleType;
-  /** Wait at the selected checkpoint for `type`, null when it has no fresh data. */
+  direction: Direction;
+  /** Wait at the selected checkpoint for `type` + `direction` (sortWait), null when it has no usable value. */
   currentWait: number | null;
   list: Alternative[];
 }
+
+/** «Оновлено …, 14 хв тому» with the «тому» part refreshed every minute ([data-ago], see lib/liveStatus.ts). */
+export const agoHtml = (iso: string) => `<span data-ago="${esc(iso)}">${esc(formatUpdated(iso))}</span>`;
+
+/** One row of blocks 2–3: a vehicle type in one direction (item undefined → that combination has no data). */
+interface QueueRow {
+  type: VehicleType;
+  direction: Direction | null;
+  item?: LiveItem;
+}
+
+/** Rows for the served types: one per direction with data (filtered), or one «no data» row per type. */
+export function queueRows(input: Pick<DrawerInput, 'kpp' | 'items' | 'direction'>): QueueRow[] {
+  const dir = input.direction ?? 'all';
+  return servedTypes(input.kpp).flatMap((t): QueueRow[] => {
+    const list = itemsFor(input.items, t, dir);
+    return list.length ? list.map((item) => ({ type: t, direction: item.direction, item })) : [{ type: t, direction: dir === 'all' ? null : dir }];
+  });
+}
+
+const rowTitle = (r: QueueRow) =>
+  `${VEHICLE_LABEL[r.type]}${r.direction ? ` <span class="num text-xs font-normal text-ink-muted">· ${DIRECTION[r.direction].arrow}</span>` : ''}`;
 
 const card = (title: string, body: string, extra = '') =>
   `<section class="rounded-xl border border-line bg-surface p-4 ${extra}"><h3 class="text-sm font-bold tracking-wide text-brand uppercase">${title}</h3>${body}</section>`;
@@ -115,49 +147,69 @@ function passport(k: KppLite, corridor: CorridorLite): string {
 }
 
 // ---------- Block 2 ----------
-function waitFigure(min: number): string {
+function waitFigure(min: number, kind: WaitKind): string {
+  const big = (n: number | string) => `<span class="num text-3xl font-bold tracking-tight text-ink">${n}</span>`;
+  if (kind === 'under_one_hour') return `${big('&lt; 1')} <span class="text-sm text-ink-muted">год</span>`;
   const { h, m } = splitWait(min);
-  const big = (n: number) => `<span class="num text-3xl font-bold tracking-tight text-ink">${n}</span>`;
   return h ? `${big(h)} <span class="text-sm text-ink-muted">год</span> ${big(m)} <span class="text-sm text-ink-muted">хв</span>` : `${big(m)} <span class="text-sm text-ink-muted">хв</span>`;
 }
 
+const KIND_NOTE: Partial<Record<WaitKind, string>> = {
+  under_one_hour: 'Джерело публікує час цілими годинами: «0 год» означає менше години, а не відсутність черги.',
+  confirmed_zero: 'Джерело явно повідомляє про відсутність очікування.',
+};
+
 export function officialQueueBody(input: DrawerInput): string {
-  const { kpp, items, live, liveFailed, staleAfterMin } = input;
-  const types = servedTypes(kpp);
+  const { live, liveFailed, staleAfterMin } = input;
   const demo = live?.demo ? ' • <span class="font-semibold text-amber-800">Демо-дані</span>' : '';
 
   if (!live) {
     return `<p class="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS.gray.badge}">${liveFailed ? 'Немає свіжих даних' : 'Завантаження…'}</p>
-       <p class="mt-3 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener noreferrer">єЧерга</a>, ДПСУ</p>`;
+       <p class="mt-3 text-xs text-ink-muted">Джерела: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener noreferrer">єЧерга</a> та прикордонні служби суміжних країн</p>`;
   }
 
-  const rows = types
-    .map((t) => {
-      const item = items[t];
-      const s = statusOf(item, staleAfterMin);
+  const opts = { staleAfterMin, sources: live.sources };
+  const rows = queueRows(input)
+    .map((r) => {
+      const item = r.item;
+      const kind = classifyWait(item, opts);
+      const s = statusOfKind(item, kind);
       const st = STATUS[s];
       const head = `<div class="flex items-center justify-between gap-2">
-          <span class="text-sm font-semibold text-ink">${VEHICLE_LABEL[t]}</span>
-          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${st.label}</span>
+          <span class="text-sm font-semibold text-ink">${rowTitle(r)}</span>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${statusLabel(s, kind)}</span>
         </div>`;
-      if (!item || !isFresh(item, staleAfterMin)) {
+      const sourceLine = (withTime: boolean) =>
+        item
+          ? `<p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener noreferrer">${esc(item.source_name)}</a>${withTime ? ` • <span class="num">${agoHtml(item.updated_at)}</span>` : ''}${demo}</p>`
+          : '';
+      if (!item || kind === 'stale' || kind === 'error' || kind === 'no_data') {
+        const dirText = r.direction ? ` у напрямку ${DIRECTION[r.direction].arrow}` : '';
         const since = item
-          ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
-          : 'Офіційне джерело не публікує дані для цього типу транспорту.';
+          ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>.${kind === 'error' ? ' Джерело зараз повертає помилку.' : ''} Перевірте офіційне джерело.`
+          : `Офіційне джерело не публікує дані для цього типу транспорту${dirText}.`;
         return `<li class="py-3">${head}<p class="mt-1.5 text-sm text-ink-muted">${since}</p>
-          <p class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-muted">${item ? directionBadge(item.source_name) : ''}<span>Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener noreferrer">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</span></p></li>`;
+          ${item ? `<p class="mt-1">${directionBadge(item.direction)}</p>${sourceLine(false)}` : ''}</li>`;
       }
+      if (kind === 'unknown') {
+        const cnt = item.official_vehicles_cnt;
+        return `<li class="py-3">${head}
+          <p class="mt-1.5 text-sm text-ink-muted">Джерело показує ${cnt === null ? '' : `<span class="num font-semibold text-ink">${cnt}</span> авто і `}<span class="num font-semibold text-ink">0</span> хв очікування. Таке значення неоднозначне (воно не означає, що черги немає), тому ми не показуємо його як «0 хв». Перевірте офіційне джерело.</p>
+          <p class="mt-2">${directionBadge(item.direction)}</p>${sourceLine(true)}</li>`;
+      }
+      const note = KIND_NOTE[kind];
       return `<li class="py-3">${head}
         <div class="mt-2 grid grid-cols-2 gap-3">
-          <div><p class="text-xs text-ink-muted">Час очікування</p><p class="mt-0.5 leading-none">${waitFigure(item.official_wait_min as number)}</p></div>
+          <div><p class="text-xs text-ink-muted">Час очікування</p><p class="mt-0.5 leading-none">${waitFigure(item.official_wait_min as number, kind)}</p></div>
           <div><p class="text-xs text-ink-muted">Авто в черзі</p><p class="mt-0.5 leading-none">${
             item.official_vehicles_cnt === null
               ? '<span class="num text-3xl font-bold tracking-tight text-ink-muted">—</span> <span class="text-sm text-ink-muted">не публікується</span>'
               : `<span class="num text-3xl font-bold tracking-tight text-ink">${item.official_vehicles_cnt}</span> <span class="text-sm text-ink-muted">авто</span>`
           }</p></div>
         </div>
-        <p class="mt-2.5">${directionBadge(item.source_name)}</p>
-        <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener noreferrer">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
+        ${note ? `<p class="mt-2 text-xs text-ink-muted">${note}</p>` : ''}
+        <p class="mt-2.5">${directionBadge(item.direction)}</p>
+        ${sourceLine(true)}
       </li>`;
     })
     .join('');
@@ -174,20 +226,20 @@ function alternatives(input: DrawerInput): string {
   const a = input.alternatives;
   if (!input.live || !a) return '';
   const rows = a.list
-    .map(({ kpp, km, item }) => {
-      const st = STATUS[statusOf(item, input.staleAfterMin)];
-      const wait = item.official_wait_min as number;
-      const gain = a.currentWait !== null ? a.currentWait - wait : 0;
+    .map(({ kpp, km, item, kind }) => {
+      const s = statusOfKind(item, kind);
+      const st = STATUS[s];
+      const gain = a.currentWait !== null && kind === 'measured' ? a.currentWait - sortWait(item, kind) : 0;
       return `<li><button type="button" data-alt-kpp="${esc(kpp.slug)}" class="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(kpp.title)}</span>
-            <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span> · ${st.label}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
-          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitCompact(wait)}</span>
+            <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span> · ${statusLabel(s, kind)}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitFor(item, kind)}</span>
           <span class="shrink-0 text-accent" aria-hidden="true">➜</span>
         </button></li>`;
     })
     .join('');
-  const sub = `Для ${TYPE_GEN[a.type]}, той самий коридор і напрямок${a.currentWait === null ? ' (на цьому КПП немає свіжих даних)' : ''}.`;
+  const sub = `Для ${TYPE_GEN[a.type]}, напрямок ${DIRECTION[a.direction].arrow}, той самий коридор${a.currentWait === null ? ' (на цьому КПП немає свіжих даних для цієї комбінації)' : ''}.`;
   return card(
     'Швидші альтернативи поруч',
     `<p class="mt-1 text-xs text-ink-muted">${sub}</p>
@@ -198,8 +250,7 @@ function alternatives(input: DrawerInput): string {
 
 // ---------- Block 3 ----------
 export function trendBody(input: DrawerInput): string {
-  const { kpp, items, live, staleAfterMin } = input;
-  const types = servedTypes(kpp);
+  const { live, staleAfterMin } = input;
   const T = {
     up: { icon: '▲', text: 'Зростає', cls: 'text-red-700' },
     stable: { icon: '▬', text: 'Стабільна', cls: 'text-slate-600' },
@@ -207,17 +258,18 @@ export function trendBody(input: DrawerInput): string {
   } as const;
 
   const rows = live
-    ? types
-        .map((t) => {
-          const item = items[t];
-          if (!item || !isFresh(item, staleAfterMin)) {
-            return `<li class="flex items-center justify-between py-2"><span class="text-sm text-ink">${VEHICLE_LABEL[t]}</span><span class="text-sm text-ink-muted">Немає свіжих даних</span></li>`;
+    ? queueRows(input)
+        .map((r) => {
+          const item = r.item;
+          const kind = classifyWait(item, { staleAfterMin, sources: live.sources });
+          if (!item || !isUsableKind(kind)) {
+            return `<li class="flex items-center justify-between py-2"><span class="text-sm text-ink">${rowTitle(r)}</span><span class="text-sm text-ink-muted">${kind === 'unknown' ? 'Неоднозначні дані' : 'Немає свіжих даних'}</span></li>`;
           }
           const tr = T[item.trend];
           const d = item.trend_delta_3h;
           const unit = item.trend_delta_unit === 'min' ? 'хв очікування' : 'авто';
           const delta = d ? ` <span class="num text-xs text-ink-muted">${d > 0 ? '+' : '−'}${Math.abs(d)} ${unit} за 3 год</span>` : '';
-          return `<li class="flex items-center justify-between gap-2 py-2"><span class="text-sm text-ink">${VEHICLE_LABEL[t]}</span>
+          return `<li class="flex items-center justify-between gap-2 py-2"><span class="text-sm text-ink">${rowTitle(r)}</span>
             <span class="text-right"><span class="text-sm font-semibold ${tr.cls}"><span aria-hidden="true">${tr.icon}</span> ${tr.text}</span>${delta}</span></li>`;
         })
         .join('')

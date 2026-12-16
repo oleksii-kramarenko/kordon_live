@@ -4,6 +4,27 @@
 export type VehicleType = 'car' | 'truck' | 'bus';
 export type StatusKey = 'green' | 'yellow' | 'red' | 'gray';
 
+/** Direction of a queue from Ukraine's point of view: exit = UA → EU (leaving Ukraine), entry = EU → UA. */
+export type Direction = 'exit' | 'entry';
+export type DirectionFilter = 'all' | Direction;
+export const DIRECTIONS: readonly Direction[] = ['exit', 'entry'];
+
+/**
+ * What a queue value means (README → «Семантика очікування»):
+ * - confirmed_zero: the source explicitly reports a 0-minute wait (no vehicles, where it counts them);
+ * - under_one_hour: whole-hour rounding (granica.gov.pl «0 h») — shown as «< 1 год», never «0 хв»;
+ * - measured: a numeric wait > 0 min;
+ * - unknown: ambiguous (vehicles queue but 0 min, or 0 / 0 the source does not confirm) — shown neutral;
+ * - stale: older than the source's freshness threshold; error: stale while the source reports an error;
+ * - no_data: no value at all.
+ * Only the first three are «usable» values: they get a colour and can be ranked in «Найменша черга зараз».
+ */
+export type WaitKind = 'confirmed_zero' | 'under_one_hour' | 'measured' | 'unknown' | 'stale' | 'no_data' | 'error';
+/** Kinds scripts/fetch_queues.py writes into live_status.json (stale / error depend on the viewing time). */
+export const PUBLISHED_WAIT_KINDS = ['confirmed_zero', 'under_one_hour', 'measured', 'unknown', 'no_data'] as const;
+export type PublishedWaitKind = (typeof PUBLISHED_WAIT_KINDS)[number];
+export const USABLE_WAIT_KINDS: readonly WaitKind[] = ['confirmed_zero', 'under_one_hour', 'measured'];
+
 export interface LiveItem {
   checkpoint_id: string;
   slug: string;
@@ -13,6 +34,12 @@ export interface LiveItem {
   official_wait_min: number | null;
   source_name: string;
   updated_at: string;
+  /** Always set by sanitizeLiveData (from the file, or derived from the source name for older files). */
+  direction: Direction;
+  /** Meaning of the value as the collector classified it; absent in older files (then derived, see inferWaitKind). */
+  wait_kind?: PublishedWaitKind;
+  /** Freshness threshold of this item's source, minutes (210 for granica.gov.pl, else 120). */
+  stale_after_min?: number;
   trend: 'up' | 'stable' | 'down';
   trend_delta_3h?: number;
   /** Unit of trend_delta_3h: vehicles in queue (default) or minutes of waiting. */
@@ -55,6 +82,117 @@ export const VEHICLE_LABEL: Record<VehicleType, string> = {
 };
 
 export const DEFAULT_STALE_MIN = 120;
+/** granica.gov.pl publishes ~8×/day (about every 3 h): its values stay fresh for 210 min. */
+export const GRANICA_STALE_MIN = 210;
+
+const isGranica = (name: string | undefined) => !!name && /^Straż Graniczna/.test(name);
+
+/** Freshness threshold of an item: its own `stale_after_min`, else by source (granica 210), else the file default. */
+export function staleAfterFor(item: Pick<LiveItem, 'source_name' | 'stale_after_min'>, fallback: number = DEFAULT_STALE_MIN): number {
+  if (item.stale_after_min && item.stale_after_min > 0) return item.stale_after_min;
+  return isGranica(item.source_name) ? Math.max(GRANICA_STALE_MIN, fallback) : fallback;
+}
+
+/** Same rules as scripts/fetch_queues.py → classify_wait(), for files written before `wait_kind` existed. */
+export function inferWaitKind(sourceName: string | undefined, cnt: number | null, wait: number | null): PublishedWaitKind {
+  if (wait === null) return cnt === null ? 'no_data' : 'unknown';
+  if (isGranica(sourceName)) return wait === 0 ? 'under_one_hour' : 'measured';
+  if (wait > 0) return 'measured';
+  if (cnt !== null && cnt > 0) return 'unknown';
+  if (sourceName && /^(Poliția de Frontieră|Rendőrség)/.test(sourceName)) return 'confirmed_zero';
+  return 'unknown';
+}
+
+/** Is a published wait_kind consistent with the numbers? (A file must not turn 120 min into «confirmed 0».) */
+export function waitKindMatches(kind: PublishedWaitKind, cnt: number | null, wait: number | null): boolean {
+  switch (kind) {
+    case 'confirmed_zero':
+      return wait === 0 && (cnt === null || cnt === 0);
+    case 'under_one_hour':
+      return wait !== null && wait < 60;
+    case 'measured':
+      return wait !== null && wait > 0;
+    case 'no_data':
+      return wait === null;
+    default:
+      return true;
+  }
+}
+
+/** sources[] id of the collector that wrote this source name. */
+export function sourceIdOf(name: string | undefined): string | null {
+  if (!name) return null;
+  if (/^єЧерга/.test(name)) return 'echerha';
+  if (isGranica(name)) return 'granica';
+  if (/^Poliția de Frontieră/.test(name)) return 'ro';
+  if (/^Rendőrség/.test(name)) return 'hu';
+  if (/^ДПСУ/.test(name)) return 'dpsu';
+  return null;
+}
+
+export interface ClassifyOptions {
+  /** File-level default threshold (live_status.json → stale_after_min). */
+  staleAfterMin?: number;
+  now?: number;
+  /** sources[] of the file: a stale item whose source is in error is classified "error". */
+  sources?: LiveSource[];
+}
+
+/** WaitKind of an item at `now`. Missing, stale or unconfirmed data is never a usable «0 min». */
+export function classifyWait(item: LiveItem | undefined, opts: ClassifyOptions = {}): WaitKind {
+  if (!item || item.official_wait_min === null || item.wait_kind === 'no_data') return 'no_data';
+  const now = opts.now ?? Date.now();
+  if (ageMin(item.updated_at, now) > staleAfterFor(item, opts.staleAfterMin ?? DEFAULT_STALE_MIN)) {
+    const id = sourceIdOf(item.source_name);
+    return opts.sources?.some((s) => s.id === id && s.status === 'error') ? 'error' : 'stale';
+  }
+  return item.wait_kind ?? inferWaitKind(item.source_name, item.official_vehicles_cnt, item.official_wait_min);
+}
+
+export const isUsableKind = (k: WaitKind) => USABLE_WAIT_KINDS.includes(k);
+
+/** Grey badge text per kind (a coloured status uses STATUS[s].label). */
+export const KIND_LABEL: Record<WaitKind, string> = {
+  confirmed_zero: 'Черги немає',
+  under_one_hour: 'Менше 1 год',
+  measured: '',
+  unknown: 'Неоднозначні дані',
+  stale: 'Немає свіжих даних',
+  no_data: 'Немає даних',
+  error: 'Помилка джерела',
+};
+
+/**
+ * Minutes used to sort usable values (TOP-3, corridor list, alternatives): «< 1 год» counts as 59 min (its upper
+ * bound), so it never outranks a measured 45 min. Not usable → Infinity.
+ */
+export function sortWait(item: LiveItem | undefined, kind: WaitKind): number {
+  if (!item || !isUsableKind(kind)) return Number.POSITIVE_INFINITY;
+  if (kind === 'confirmed_zero') return 0;
+  if (kind === 'under_one_hour') return 59;
+  return item.official_wait_min as number;
+}
+
+/** Compact wait for pins, lists and badges: «< 1 год» for under_one_hour, else formatWaitCompact. */
+export function formatWaitFor(item: LiveItem, kind: WaitKind): string {
+  if (kind === 'under_one_hour') return '< 1 год';
+  return formatWaitCompact(item.official_wait_min ?? 0);
+}
+
+/** Status colour for a kind + value: < 60 min green, 60–180 yellow, > 180 red; anything not usable → gray. */
+export function statusOfKind(item: LiveItem | undefined, kind: WaitKind): StatusKey {
+  if (!item || !isUsableKind(kind)) return 'gray';
+  if (kind !== 'measured') return 'green';
+  const w = item.official_wait_min as number;
+  if (w < 60) return 'green';
+  if (w <= 180) return 'yellow';
+  return 'red';
+}
+
+/** Badge text: the status label for a colour, the kind's own text for grey. */
+export function statusLabel(s: StatusKey, kind: WaitKind): string {
+  return s === 'gray' ? KIND_LABEL[kind] || STATUS.gray.label : STATUS[s].label;
+}
 
 /** Public page of the source named in live_status.json `source_name` (names as scripts/fetch_queues.py writes them). */
 const SOURCE_URLS: [RegExp, string][] = [
@@ -74,17 +212,17 @@ export function ageMin(iso: string, now: number = Date.now()): number {
   return Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
 }
 
+/**
+ * Fresh AND usable: a confirmed 0, «< 1 год» or a measured wait, younger than the source's threshold.
+ * `staleAfterMin` is the file default; granica.gov.pl items use their own (longer) threshold.
+ */
 export function isFresh(item: LiveItem | undefined, staleAfterMin: number, now: number = Date.now()): boolean {
-  return !!item && item.official_wait_min !== null && ageMin(item.updated_at, now) <= staleAfterMin;
+  return isUsableKind(classifyWait(item, { staleAfterMin, now }));
 }
 
-/** < 60 min green, 60–180 yellow, > 180 red; stale or missing → gray (never a stale green). */
+/** < 60 min green, 60–180 yellow, > 180 red; stale, missing or ambiguous → gray (never a stale or unconfirmed green). */
 export function statusOf(item: LiveItem | undefined, staleAfterMin: number, now: number = Date.now()): StatusKey {
-  if (!item || !isFresh(item, staleAfterMin, now)) return 'gray';
-  const w = item.official_wait_min as number;
-  if (w < 60) return 'green';
-  if (w <= 180) return 'yellow';
-  return 'red';
+  return statusOfKind(item, classifyWait(item, { staleAfterMin, now }));
 }
 
 /** «14 хв тому», «2 год 5 хв тому». */
@@ -148,15 +286,20 @@ export function formatWaitCompact(min: number): string {
   return `${one(m / 1440)} дн`;
 }
 
-export type Direction = 'exit' | 'entry';
-
 /**
- * Direction of the queue a source reports. єЧерга / ДПСУ count vehicles leaving Ukraine (UA → EU);
- * Polish, Romanian and Hungarian border police publish the queue to leave their country towards Ukraine (EU → UA).
+ * Direction of the queue a source reports, from its name (files written before items carried `direction`).
+ * єЧерга / ДПСУ count vehicles leaving Ukraine (UA → EU). Polish, Romanian and Hungarian border police publish the
+ * queue to leave their country towards Ukraine (EU → UA), except names with «вʼїзд до …» (entry into the neighbour
+ * country = UA → EU).
  */
 export function directionOf(sourceName: string | undefined): Direction {
-  return sourceName && /^(Straż Graniczna|Poliția de Frontieră|Rendőrség)/.test(sourceName) ? 'entry' : 'exit';
+  if (!sourceName || !/^(Straż Graniczna|Poliția de Frontieră|Rendőrség)/.test(sourceName)) return 'exit';
+  return /вʼїзд до/.test(sourceName) ? 'exit' : 'entry';
 }
+
+/** Direction of an item: its own field, else from the source name. */
+export const itemDirection = (item: Pick<LiveItem, 'source_name'> & { direction?: Direction }): Direction =>
+  item.direction ?? directionOf(item.source_name);
 
 export const DIRECTION: Record<Direction, { arrow: string; text: string; badge: string }> = {
   exit: { arrow: 'UA → EU', text: 'виїзд з України', badge: 'bg-sky-100 text-sky-900 ring-sky-300' },
@@ -164,7 +307,7 @@ export const DIRECTION: Record<Direction, { arrow: string; text: string; badge: 
 };
 
 /** «UA → EU (виїзд з України)» pill shown next to every queue source. */
-export function directionBadge(sourceName: string | undefined): string {
-  const d = DIRECTION[directionOf(sourceName)];
+export function directionBadge(direction: Direction): string {
+  const d = DIRECTION[direction];
   return `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap ring-1 ring-inset ${d.badge}" title="Напрямок руху, для якого джерело публікує чергу"><span class="num">${d.arrow}</span><span class="font-semibold">(${d.text})</span></span>`;
 }

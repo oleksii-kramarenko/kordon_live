@@ -8,18 +8,21 @@ import { distanceKm } from '../lib/geo.ts';
 import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
-import { indexLive } from '../lib/live.ts';
+import { indexLive, type LiveRow } from '../lib/live.ts';
 import { fetchLiveStatus } from '../lib/liveStatus.ts';
+import { basisFor as computeBasis, fasterAlternatives, rankLeast, type Basis } from '../lib/queue.ts';
 import {
   DEFAULT_STALE_MIN,
+  DIRECTION,
   STATUS,
   VEHICLE_LABEL,
-  directionOf,
-  formatWaitCompact,
-  isFresh,
-  statusOf,
+  formatWaitFor,
+  isUsableKind,
+  sortWait,
+  statusLabel,
+  type ClassifyOptions,
+  type DirectionFilter,
   type LiveData,
-  type LiveItem,
   type StatusKey,
   type VehicleType,
 } from '../lib/status.ts';
@@ -41,6 +44,7 @@ type KppFeatureCollection = {
 interface State {
   country: 'all' | KppLite['country'];
   transport: TransportFilter;
+  direction: DirectionFilter;
   selected: string | null;
 }
 
@@ -50,46 +54,27 @@ export function initHome(): void {
   const data = JSON.parse(dataEl.textContent) as HomeData;
   const bySlug = new Map(data.checkpoints.map((c) => [c.slug, c]));
 
-  const state: State = { country: 'all', transport: 'all', selected: null };
+  const state: State = { country: 'all', transport: 'all', direction: 'all', selected: null };
   let live: LiveData | null = null;
   let liveFailed = false;
   let map: MLMap | null = null;
 
   // ---------- live status ----------
-  const liveIndex = new Map<string, Partial<Record<VehicleType, LiveItem>>>();
-  const itemsFor = (slug: string) => liveIndex.get(slug) ?? {};
+  const liveIndex = new Map<string, LiveRow>();
+  const itemsFor = (slug: string): LiveRow => liveIndex.get(slug) ?? {};
   const staleMin = () => live?.stale_after_min ?? DEFAULT_STALE_MIN;
-
-  interface Basis {
-    status: StatusKey;
-    type: VehicleType | null;
-    item?: LiveItem;
-  }
+  const classifyOpts = (): ClassifyOptions => ({ staleAfterMin: staleMin(), sources: live?.sources });
 
   /**
-   * The queue that colours a checkpoint (marker, cluster ring, list badge, TOP-3):
-   * the filtered vehicle type; with «Усі» — the worst fresh status among the types the crossing serves,
-   * so a red truck queue is never hidden behind a green car queue.
+   * The queue that colours a checkpoint (marker, cluster ring, list badge, TOP-3), strictly for the chosen
+   * vehicle type + direction: the filtered type (or, with «Усі», every type the crossing serves) in the filtered
+   * direction (or, with «Усі напрямки», both). With several combinations the worst usable status wins. A combination
+   * without usable data is never filled in from another type or the opposite direction: the marker stays neutral.
    */
   function basisFor(c: KppLite): Basis {
-    const items = itemsFor(c.slug);
-    const stale = staleMin();
-    if (!live) return { status: 'gray', type: state.transport === 'all' ? null : state.transport };
-    if (state.transport !== 'all') {
-      const item = items[state.transport];
-      return { status: statusOf(item, stale), type: state.transport, item };
-    }
-    let best: Basis = { status: 'gray', type: null };
-    for (const t of servedTypes(c)) {
-      const item = items[t];
-      const s = statusOf(item, stale);
-      if (s === 'gray') continue;
-      const worse =
-        STATUS[s].sev > STATUS[best.status].sev ||
-        (STATUS[s].sev === STATUS[best.status].sev && (item!.official_wait_min ?? 0) > (best.item?.official_wait_min ?? -1));
-      if (worse) best = { status: s, type: t, item };
-    }
-    return best;
+    const types = state.transport === 'all' ? servedTypes(c) : servedTypes(c).includes(state.transport) ? [state.transport] : [];
+    if (!live) return { status: 'gray', kind: 'no_data', type: state.transport === 'all' ? null : state.transport, direction: null };
+    return computeBasis(itemsFor(c.slug), types, state.direction, classifyOpts());
   }
 
   fetchLiveStatus()
@@ -129,8 +114,9 @@ export function initHome(): void {
     const countryChanged = country !== state.country;
     state.country = country;
     state.transport = (fd.get('transport') as TransportFilter) ?? 'all';
+    state.direction = (fd.get('direction') as DirectionFilter) ?? 'all';
     refresh(countryChanged);
-    // The «Швидші альтернативи» block depends on the transport filter.
+    // The «Швидші альтернативи» block and the queue rows depend on the transport and direction filters.
     if (state.selected && drawerOpen()) openDrawer(state.selected, false);
   });
 
@@ -140,19 +126,29 @@ export function initHome(): void {
     truck: 'колір — черга вантажних',
     bus: 'колір — черга автобусів',
   } as const;
-  const LIST_BASIS = { all: '(найбільша з типів)', car: '(легкові)', truck: '(вантажні)', bus: '(автобуси)' } as const;
+  const DIR_BASIS = { all: ' в обох напрямках', exit: ', UA → EU (виїзд)', entry: ', EU → UA (вʼїзд)' } as const;
+  const LIST_BASIS = { all: 'найбільша з типів', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const;
+  const DIR_SHORT = { all: '', exit: ', UA → EU', entry: ', EU → UA' } as const;
   const TOP3_BASIS = { all: 'усі типи', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const;
   const typeShort = (t: VehicleType | null) => (t ? VEHICLE_LABEL[t].toLowerCase() : '');
+  /** «· вантажні, UA → EU» next to a value when the filters leave the type or the direction open. */
+  const basisTag = (b: Basis) => {
+    const parts = [state.transport === 'all' && b.type ? typeShort(b.type) : '', state.direction === 'all' && b.direction ? DIRECTION[b.direction].arrow : ''];
+    return parts.filter(Boolean).join(', ');
+  };
 
   function refresh(fit: boolean) {
     const list = visible();
     const shown = new Set(list.map((c) => c.slug));
     document.getElementById('shown-count')!.textContent = String(list.length);
-    document.getElementById('color-basis')!.textContent = BASIS_TEXT[state.transport];
+    document.getElementById('color-basis')!.textContent = BASIS_TEXT[state.transport] + DIR_BASIS[state.direction];
     const lt = document.getElementById('legend-title');
-    if (lt) lt.textContent = state.transport === 'all' ? 'Найбільша черга на КПП' : `Черга: ${typeShort(state.transport)}`;
+    if (lt)
+      lt.textContent =
+        (state.transport === 'all' ? 'Найбільша черга на КПП' : `Черга: ${typeShort(state.transport)}`) +
+        (state.direction === 'all' ? '' : ` · ${DIRECTION[state.direction].arrow}`);
     const lb = document.getElementById('list-basis');
-    if (lb) lb.textContent = LIST_BASIS[state.transport];
+    if (lb) lb.textContent = `(${LIST_BASIS[state.transport]}${DIR_SHORT[state.direction]})`;
     renderLegendCounts(list);
     renderTop3(list);
 
@@ -175,13 +171,15 @@ export function initHome(): void {
     if (!live) return `<span class="text-ink-muted">${liveFailed ? 'немає даних' : '…'}</span>`;
     const b = basisFor(c);
     const st = STATUS[b.status];
-    const value = b.status === 'gray' || !b.item ? '' : ` <span class="num">${formatWaitCompact(b.item.official_wait_min!)}</span>`;
-    const type = state.transport === 'all' && b.type && b.status !== 'gray' ? ` <span class="font-normal">· ${typeShort(b.type)}</span>` : '';
-    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${st.label}${value}${type}</span>`;
+    const usable = b.item && isUsableKind(b.kind);
+    const value = usable ? ` <span class="num">${formatWaitFor(b.item!, b.kind)}</span>` : '';
+    const tag = usable ? basisTag(b) : '';
+    const type = tag ? ` <span class="num font-normal">· ${tag}</span>` : '';
+    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${statusLabel(b.status, b.kind)}${value}${type}</span>`;
   }
 
   // ---------- legend counts under the filters ----------
-  const LEGEND_SHORT: Record<StatusKey, string> = { green: 'мала', yellow: 'помірна', red: 'велика', gray: 'немає даних' };
+  const LEGEND_SHORT: Record<StatusKey, string> = { green: 'мала', yellow: 'помірна', red: 'велика', gray: 'немає даних / неоднозначні' };
   function renderLegendCounts(list: KppLite[]) {
     const el = document.getElementById('status-legend');
     if (!el) return;
@@ -199,20 +197,13 @@ export function initHome(): void {
   function renderTop3(list: KppLite[]) {
     const el = document.getElementById('top3-list');
     if (!el) return;
-    document.getElementById('top3-basis')!.textContent = TOP3_BASIS[state.transport];
+    document.getElementById('top3-basis')!.textContent = TOP3_BASIS[state.transport] + DIR_SHORT[state.direction];
     if (!live) {
       el.innerHTML = `<li class="px-3 py-2.5 text-sm text-ink-muted">${liveFailed ? 'Немає даних про черги.' : 'Завантаження…'}</li>`;
       return;
     }
-    const ranked = list
-      .map((c) => ({ c, b: basisFor(c) }))
-      .filter(({ b }) => b.status !== 'gray' && b.item?.official_wait_min != null)
-      .sort(
-        (x, y) =>
-          x.b.item!.official_wait_min! - y.b.item!.official_wait_min! ||
-          (x.b.item!.official_vehicles_cnt ?? 0) - (y.b.item!.official_vehicles_cnt ?? 0),
-      )
-      .slice(0, 3);
+    // Only usable values: unknown, stale, no_data and error are never «the shortest queue».
+    const ranked = rankLeast(list.map((c) => ({ c, basis: basisFor(c) })), 3).map(({ c, basis }) => ({ c, b: basis }));
     if (!ranked.length) {
       el.innerHTML = '<li class="px-3 py-2.5 text-sm text-ink-muted">Немає свіжих даних для обраних фільтрів.</li>';
       return;
@@ -220,13 +211,14 @@ export function initHome(): void {
     el.innerHTML = ranked
       .map(({ c, b }, i) => {
         const st = STATUS[b.status];
-        const type = state.transport === 'all' && b.type ? ` · ${typeShort(b.type)}` : '';
+        const tag = basisTag(b);
+        const type = tag ? ` · <span class="num">${tag}</span>` : '';
         return `<li><button type="button" data-top-kpp="${esc(c.slug)}" class="tap flex w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
           <span class="num w-4 shrink-0 text-xs font-bold text-ink-muted">${i + 1}</span>
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(c.title)}</span>
-            <span class="block text-xs text-ink-muted">${st.label}${type}</span></span>
-          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitCompact(b.item!.official_wait_min!)}${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
+            <span class="block text-xs text-ink-muted">${statusLabel(b.status, b.kind)}${type}</span></span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitFor(b.item!, b.kind)}${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
         </button></li>`;
       })
       .join('');
@@ -247,6 +239,7 @@ export function initHome(): void {
     if (!visible().includes(c)) {
       state.country = 'all';
       state.transport = 'all';
+      state.direction = 'all';
       form.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r) => (r.checked = r.value === 'all'));
       refresh(false);
     }
@@ -341,7 +334,7 @@ export function initHome(): void {
     return {
       type: 'FeatureCollection',
       features: list.map((c) => {
-        const { status: s, item } = basisFor(c);
+        const { status: s, item, kind } = basisFor(c);
         return {
           type: 'Feature',
           id: data.checkpoints.indexOf(c),
@@ -351,7 +344,7 @@ export function initHome(): void {
             name: c.name_ua,
             status: s,
             sev: STATUS[s].sev,
-            label: s !== 'gray' && item?.official_wait_min != null ? `${c.name_ua} · ${formatWaitCompact(item.official_wait_min)}` : c.name_ua,
+            label: item && isUsableKind(kind) ? `${c.name_ua} · ${formatWaitFor(item, kind)}` : c.name_ua,
           },
         };
       }),
@@ -571,33 +564,28 @@ export function initHome(): void {
 
   // ---------- «Швидші альтернативи поруч» ----------
   /**
-   * Up to 2 nearest checkpoints of the same corridor with a shorter fresh queue for the vehicle type in focus:
-   * the transport filter, or (with «Усі») the type that colours this checkpoint. Only queues of the same direction
-   * (UA → EU vs EU → UA) are compared. With no fresh data here, the nearest crossings with fresh data are shown.
+   * Up to 2 nearest checkpoints of the same corridor with a shorter usable queue for exactly the vehicle type and
+   * direction in focus: the filters, or (when a filter is «Усі») the type / direction that colours this checkpoint.
+   * With no usable value here, the nearest crossings with usable values for that combination are shown.
    */
   function alternativesFor(c: KppLite): AlternativesInput | undefined {
     if (!live) return undefined;
-    const stale = staleMin();
     const served = servedTypes(c);
-    const type =
-      state.transport !== 'all' ? state.transport : basisFor(c).type ?? served.find((t) => itemsFor(c.slug)[t]) ?? served[0];
+    const b = basisFor(c);
+    const row = itemsFor(c.slug);
+    const type = state.transport !== 'all' ? state.transport : b.type ?? served.find((t) => row[t]) ?? served[0];
     if (!type || !served.includes(type)) return undefined;
-    const own = itemsFor(c.slug)[type];
-    const currentWait = isFresh(own, stale) ? (own!.official_wait_min as number) : null;
-    const dir = own ? directionOf(own.source_name) : null;
-    const list = data.checkpoints
+    const direction =
+      state.direction !== 'all' ? state.direction : b.direction ?? (row[type]?.exit ? 'exit' : row[type]?.entry ? 'entry' : 'exit');
+    const own = row[type]?.[direction];
+    const opts = classifyOpts();
+    const ownBasis = computeBasis(row, [type], direction, opts);
+    const currentSort = ownBasis.item ? sortWait(ownBasis.item, ownBasis.kind) : Number.POSITIVE_INFINITY;
+    const candidates = data.checkpoints
       .filter((x) => x.corridor === c.corridor && x.slug !== c.slug)
-      .map((kpp) => ({ kpp, km: distanceKm(c, kpp), item: itemsFor(kpp.slug)[type] }))
-      .filter(
-        (x): x is { kpp: KppLite; km: number; item: LiveItem } =>
-          !!x.item &&
-          isFresh(x.item, stale) &&
-          (dir === null || directionOf(x.item.source_name) === dir) &&
-          (currentWait === null || (x.item.official_wait_min as number) < currentWait),
-      )
-      .sort((a, b) => a.km - b.km)
-      .slice(0, 2);
-    return { type, currentWait, list };
+      .map((kpp) => ({ kpp, km: distanceKm(c, kpp), row: itemsFor(kpp.slug) }));
+    const list = fasterAlternatives(candidates, type, direction, currentSort, opts);
+    return { type, direction, currentWait: own && Number.isFinite(currentSort) ? currentSort : null, list };
   }
 
   // ---------- drawer ----------
@@ -625,6 +613,7 @@ export function initHome(): void {
       live,
       liveFailed,
       staleAfterMin: staleMin(),
+      direction: state.direction,
       alternatives: alternativesFor(c),
     });
     drawerBody.scrollTop = 0;

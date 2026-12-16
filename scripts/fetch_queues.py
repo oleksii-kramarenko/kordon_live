@@ -12,7 +12,12 @@ Usage:
 Architecture (see README → «Збір даних про черги»):
   * Each source is an independent collector. A collector that fails (network, HTTP error, changed markup,
     missing configuration) is logged and skipped; the others still run.
-  * Observations are merged per (checkpoint, vehicle type) by source priority: єЧерга > ДПСУ > granica.gov.pl.
+  * Observations are merged per (checkpoint, vehicle type, direction) by source priority: єЧерга > ДПСУ >
+    granica.gov.pl > RO > HU. Directions are never mixed: "exit" = UA → EU (єЧерга, entry into RO/HU),
+    "entry" = EU → UA (exit from PL/RO/HU). Every item says what its value means ("wait_kind": a 0 is never shown
+    as «0 min» unless the source confirms it) and when it turns grey ("stale_after_min": 210 min for
+    granica.gov.pl, which updates ~every 3 h, 120 min for the others).
+  * granica.gov.pl gets browser-like Accept headers and up to 3 attempts (2–3 s apart) on transient failures.
   * Every observation is validated (known checkpoint, vehicle type, integer ranges, timestamp) before it is used;
     anomalous values are dropped. A collector that returns nothing usable counts as failed.
   * A checkpoint/type without a fresh observation (network error, HTTP >= 400, empty or anomalous response) is
@@ -39,8 +44,10 @@ from __future__ import annotations
 import argparse
 import difflib
 import html
+import http.client
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -62,11 +69,16 @@ LIVE = ROOT / "public" / "data" / "live_status.json"
 HISTORY = ROOT / "data" / "queue_history.json"
 
 STALE_AFTER_MIN = 120
+# granica.gov.pl updates about every 3 h (≈ 8×/day), so its values stay fresh longer than the 30-min sources.
+GRANICA_STALE_AFTER_MIN = 210
 HISTORY_HOURS = 24
 # A missing observation keeps its last known value (real timestamp) for this long; the site shows it grey once it
 # is older than STALE_AFTER_MIN. After that, and until the history forgets it, the item is written as "no_data".
 KEEP_LAST_KNOWN_HOURS = 6
 HTTP_TIMEOUT_S = 20
+# Retries for transient network failures (RemoteDisconnected, connection reset, timeouts, HTTP 429/5xx).
+HTTP_RETRY_STATUS = (429, 500, 502, 503, 504)
+HTTP_RETRY_DELAY_S = (2.0, 3.0)  # random pause between attempts, seconds
 # Sanity limits for a single observation (anything outside is treated as an anomalous response).
 MAX_VEHICLES = 50000
 MAX_WAIT_MIN = 43200  # 30 days: truck queues on some crossings reach several days
@@ -76,6 +88,18 @@ USER_AGENT = os.environ.get(
 )
 
 VEHICLE_TYPES = ("car", "truck", "bus")
+
+# Direction of a queue, from Ukraine's point of view: "exit" = UA → EU (leaving Ukraine), "entry" = EU → UA.
+DIRECTIONS = ("exit", "entry")
+
+# What a published value means (README → «Семантика очікування»). "stale" and "error" depend on the time the page
+# is viewed and on the source health, so the browser derives them (src/lib/status.ts → classifyWait).
+#   confirmed_zero  the source explicitly reports a 0-minute wait (and no vehicles, when it publishes counts)
+#   under_one_hour  whole-hour rounding: «0 h» on granica.gov.pl means «less than an hour», never «0 min»
+#   measured        a numeric wait > 0 min
+#   unknown         ambiguous: vehicles in the queue but 0 min, or 0 / 0 that the source does not confirm as empty
+#   no_data         no value (the source has been silent for over KEEP_LAST_KNOWN_HOURS)
+WAIT_KINDS = ("confirmed_zero", "under_one_hour", "measured", "unknown", "no_data")
 
 # ETL monitoring (see README → «Моніторинг і сповіщення»).
 SOURCE_STATUSES = ("ok", "degraded", "error", "disabled")
@@ -122,6 +146,7 @@ class Observation:
     updated_at: datetime
     source_name: str
     lanes: list[Lane] = field(default_factory=list)
+    direction: str = "exit"  # exit = UA → EU, entry = EU → UA (see DIRECTIONS)
 
 
 class SourceUnavailable(Exception):
@@ -133,6 +158,47 @@ class SourceDisabled(SourceUnavailable):
     never an alert. Subclass of SourceUnavailable, so older callers that catch that still work."""
 
 
+# --------------------------------------------------------------------------------------------------
+# Value semantics: direction, wait kind, freshness threshold (mirrored in src/lib/status.ts)
+# --------------------------------------------------------------------------------------------------
+
+_NEIGHBOR_POLICE = ("Straż Graniczna", "Poliția de Frontieră", "Rendőrség")
+
+
+def direction_of_source(source_name: str | None) -> str:
+    """Direction of a queue from the source name (for history points and files written before `direction`).
+    Neighbour police publish the queue to leave their country (EU → UA) unless the name says «вʼїзд до …»
+    (entry into the neighbour country = UA → EU). єЧерга counts vehicles leaving Ukraine (UA → EU)."""
+    s = source_name or ""
+    if s.startswith(_NEIGHBOR_POLICE):
+        return "exit" if "вʼїзд до" in s else "entry"
+    return "exit"
+
+
+def stale_after_for(source_name: str | None) -> int:
+    """Minutes after which a value of this source is shown grey: aligned with how often the source updates."""
+    return GRANICA_STALE_AFTER_MIN if (source_name or "").startswith("Straż Graniczna") else STALE_AFTER_MIN
+
+
+def classify_wait(source_name: str | None, cnt: int | None, wait: int | None) -> str:
+    """One of WAIT_KINDS for a published (cnt, wait) pair. Missing or unconfirmed values are never «0 min»."""
+    s = source_name or ""
+    if wait is None:
+        return "no_data" if cnt is None else "unknown"
+    if s.startswith("Straż Graniczna"):
+        # Whole hours: «0:00» means «less than an hour».
+        return "under_one_hour" if wait == 0 else "measured"
+    if wait > 0:
+        return "measured"
+    # wait == 0
+    if cnt is not None and cnt > 0:
+        return "unknown"  # vehicles queue but the wait is 0: contradictory
+    if s.startswith(("Poliția de Frontieră", "Rendőrség")):
+        return "confirmed_zero"  # the police state the wait in minutes and say «0 min»
+    # єЧерга 0 / 0 can mean «no queue registered in the e-queue», not «the border is empty».
+    return "unknown"
+
+
 @dataclass
 class Context:
     checkpoints: list[dict]
@@ -142,7 +208,10 @@ class Context:
     # Partial failures of the collector that is running (some sub-requests failed, others gave data).
     warnings: list[str] = field(default_factory=list)
 
-    def http_get(self, url: str, headers: dict[str, str] | None = None, offline_name: str | None = None) -> bytes:
+    def http_get(self, url: str, headers: dict[str, str] | None = None, offline_name: str | None = None,
+                 attempts: int = 1) -> bytes:
+        """GET `url`. With attempts > 1, transient failures (RemoteDisconnected, connection reset, timeout,
+        HTTP 429/5xx) are retried after a 2–3 s pause; other HTTP errors (403, 404, …) fail at once."""
         if self.offline_dir is not None:
             if not offline_name:
                 raise SourceUnavailable(f"offline mode: no saved response for {url}")
@@ -150,17 +219,39 @@ class Context:
             if not p.exists():
                 raise SourceUnavailable(f"offline mode: {p} not found")
             return p.read_bytes()
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
-        try:
-            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            # The response body goes to the Actions log only, never into live_status.json.
-            body = e.read(300).decode("utf-8", "replace").strip().replace("\n", " ")
-            log(f"  HTTP {e.code} from {url}: {body[:200]}")
-            raise SourceUnavailable(f"HTTP {e.code} from {url}") from e
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            raise SourceUnavailable(f"network error for {url}: {type(e).__name__}") from e
+        attempts = max(1, attempts)
+        for attempt in range(1, attempts + 1):
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
+            try:
+                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:
+                    return r.read()
+            except urllib.error.HTTPError as e:
+                # The response body goes to the Actions log only, never into live_status.json.
+                body = e.read(300).decode("utf-8", "replace").strip().replace("\n", " ")
+                log(f"  HTTP {e.code} from {url}: {body[:200]}")
+                if e.code in HTTP_RETRY_STATUS and attempt < attempts:
+                    _retry_pause(url, attempt, attempts, f"HTTP {e.code}")
+                    continue
+                raise SourceUnavailable(f"HTTP {e.code} from {url}") from e
+            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
+                # RemoteDisconnected is both an http.client.HTTPException and a ConnectionResetError (OSError).
+                if attempt < attempts:
+                    _retry_pause(url, attempt, attempts, type(e).__name__)
+                    continue
+                raise SourceUnavailable(f"network error for {url}: {type(e).__name__}"
+                                        + (f" after {attempts} attempts" if attempts > 1 else "")) from e
+        raise SourceUnavailable(f"network error for {url}")  # not reached
+
+
+def _sleep(seconds: float) -> None:
+    """time.sleep, patched out in tests."""
+    time.sleep(seconds)
+
+
+def _retry_pause(url: str, attempt: int, attempts: int, why: str) -> None:
+    delay = random.uniform(*HTTP_RETRY_DELAY_S)
+    log(f"  {why} from {url} (attempt {attempt}/{attempts}), retrying in {delay:.1f} s")
+    _sleep(delay)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -443,6 +534,15 @@ GRANICA_URL = os.environ.get(
     "GRANICA_URL", "https://granica.gov.pl/index.php?option=com_content&view=article&id=208&p=u&c=t&v=pl&k=w"
 )
 GRANICA_SOURCE = "Straż Graniczna RP (виїзд з Польщі)"
+# Browser-like request headers: granica.gov.pl sometimes drops bare requests (RemoteDisconnected). The User-Agent
+# stays the honest KordonLiveBot one (see docs/DATA_SOURCES_LEGAL_REVIEW.md).
+GRANICA_HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "pl-PL,pl;q=0.9,uk;q=0.8,en;q=0.7",
+    "Upgrade-Insecure-Requests": "1",
+    "Cache-Control": "no-cache",
+}
+GRANICA_ATTEMPTS = 3
 GRANICA_ROWS = {"ciężarowe": "truck", "ciezarowe": "truck", "autokary": "bus", "osobowe": "car"}
 
 
@@ -562,6 +662,7 @@ def parse_granica(raw: bytes, matcher: CheckpointMatcher, now: datetime) -> list
                 source_name=GRANICA_SOURCE,
                 lanes=[Lane(label=f"{name}{' · ' + lane_label if lane_label else ''}", vehicles_cnt=None,
                             wait_min=int(h) * 60 + int(mi))],
+                direction="entry",  # WYJAZD Z RP: leaving Poland towards Ukraine
             ))
     if unmapped:
         log(f"  granica: unmapped crossings: {unmapped}")
@@ -569,7 +670,8 @@ def parse_granica(raw: bytes, matcher: CheckpointMatcher, now: datetime) -> list
 
 
 def collect_granica(ctx: Context) -> list[Observation]:
-    raw = ctx.http_get(GRANICA_URL, headers={"Accept": "text/html"}, offline_name="granica_ukraina.html")
+    raw = ctx.http_get(GRANICA_URL, headers=GRANICA_HEADERS, offline_name="granica_ukraina.html",
+                       attempts=GRANICA_ATTEMPTS)
     return parse_granica(raw, ctx.matcher, ctx.now)
 
 
@@ -578,9 +680,8 @@ def collect_granica(ctx: Context) -> list[Observation]:
 # --------------------------------------------------------------------------------------------------
 #
 # Neither source publishes a measurement time, so an observation gets the time this script read the page.
-# Both publish two directions. The main value of an item is the direction TOWARDS UKRAINE (exit from the
-# neighbour country), the same direction granica.gov.pl gives, and the source name says so. The other
-# direction is kept in `lanes`, so it is not lost.
+# Both publish two directions, and each becomes its own observation with its own source name: exit from the
+# neighbour country (towards Ukraine, EU → UA, as on granica.gov.pl) and entry into it (from Ukraine, UA → EU).
 
 NEIGHBOR_WAIT_RE = re.compile(r"(\d+)\s*(ore|oră|ora|h|óra|min|perc)\b", re.I)
 
@@ -600,21 +701,19 @@ def parse_neighbor_wait(text: str) -> int | None:
     return total if found else None
 
 
-def _merge_directions(per_dir: dict[str, dict[tuple[str, str], list[Lane]]], main_dir: str,
-                      source_name: str, when: datetime) -> list[Observation]:
-    """per_dir[direction][(slug, vtype)] = lanes. One observation per (slug, vtype) that has a main-direction
-    value: wait = the longest main-direction lane (as for єЧерга); the other direction goes to `lanes` only."""
+def _split_directions(per_dir: dict[str, dict[tuple[str, str], list[Lane]]],
+                      dir_info: dict[str, tuple[str, str]], when: datetime) -> list[Observation]:
+    """per_dir[direction label][(slug, vtype)] = lanes; dir_info[label] = (direction, source name).
+    One observation per (slug, vtype, direction): wait = the longest lane of that direction (as for єЧерга).
+    Directions are never mixed: each observation carries only its own direction's lanes."""
     out = []
-    for key, main_lanes in per_dir.get(main_dir, {}).items():
-        waits = [l.wait_min for l in main_lanes if l.wait_min is not None]
-        if not waits:
-            continue
-        lanes = list(main_lanes)
-        for d, groups in per_dir.items():
-            if d != main_dir:
-                lanes += groups.get(key, [])
-        out.append(Observation(slug=key[0], vehicle_type=key[1], vehicles_cnt=None, wait_min=max(waits),
-                               updated_at=when, source_name=source_name, lanes=lanes))
+    for label, (direction, source_name) in dir_info.items():
+        for key, lanes in per_dir.get(label, {}).items():
+            waits = [l.wait_min for l in lanes if l.wait_min is not None]
+            if not waits:
+                continue
+            out.append(Observation(slug=key[0], vehicle_type=key[1], vehicles_cnt=None, wait_min=max(waits),
+                                   updated_at=when, source_name=source_name, lanes=list(lanes), direction=direction))
     return out
 
 
@@ -633,6 +732,7 @@ def _merge_directions(per_dir: dict[str, dict[tuple[str, str], list[Lane]]], mai
 
 RO_URL = os.environ.get("RO_TRAFIC_URL", "https://www.politiadefrontiera.ro/ro/traficonline/?vt={vt}&dt={dt}")
 RO_SOURCE = "Poliția de Frontieră Română (виїзд з Румунії)"
+RO_SOURCE_IN = "Poliția de Frontieră Română (вʼїзд до Румунії)"
 RO_VTYPES = {1: "car", 2: "truck"}
 RO_DIRS = {2: "виїзд з Румунії", 1: "вʼїзд до Румунії"}  # main direction first
 RO_MARKER_RE = re.compile(
@@ -683,7 +783,7 @@ def collect_ro(ctx: Context) -> list[Observation]:
         ctx.warnings.append(f"partial failure: {e}")
     if unmapped:
         log(f"  ro: {len(unmapped)} crossings outside the UA–RO checkpoints skipped")
-    return _merge_directions(per_dir, RO_DIRS[2], RO_SOURCE, ctx.now)
+    return _split_directions(per_dir, {RO_DIRS[2]: ("entry", RO_SOURCE), RO_DIRS[1]: ("exit", RO_SOURCE_IN)}, ctx.now)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -703,6 +803,7 @@ HU_URL = os.environ.get(
     "https://www.police.hu/hu/hirek-es-informaciok/hatarinfo?field_hat_rszakasz_value=ukr%C3%A1n%20hat%C3%A1rszakasz",
 )
 HU_SOURCE = "Rendőrség — Határinfó (виїзд з Угорщини)"
+HU_SOURCE_IN = "Rendőrség — Határinfó (вʼїзд до Угорщини)"
 HU_DIRS = {"ki": "виїзд з Угорщини", "be": "вʼїзд до Угорщини"}
 HU_SPLIT = {"szgk": "car", "busz": "bus", "tgk": "truck"}
 
@@ -815,7 +916,8 @@ def collect_hu(ctx: Context) -> list[Observation]:
                     Lane(label=f"{hu_name} · {dir_label}: {txt}", vehicles_cnt=None, wait_min=wait))
     if unmapped:
         log(f"  hu: unmapped crossings: {unmapped}")
-    return _merge_directions(per_dir, HU_DIRS["ki"], HU_SOURCE, ctx.now)
+    return _split_directions(per_dir, {HU_DIRS["ki"]: ("entry", HU_SOURCE), HU_DIRS["be"]: ("exit", HU_SOURCE_IN)},
+                             ctx.now)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -927,7 +1029,15 @@ def validate_live(live: dict, checkpoints: list[dict]) -> list[str]:
         return errs + ["items"]
     for i, it in enumerate(items):
         where = f"items[{i}]"
-        key = f"{it.get('slug')}/{it.get('vehicle_type')}"
+        direction = it.get("direction", direction_of_source(it.get("source_name")))
+        key = f"{it.get('slug')}/{it.get('vehicle_type')}/{direction}"
+        if direction not in DIRECTIONS:
+            errs.append(f"{where}: direction")
+        if "wait_kind" in it and it["wait_kind"] not in WAIT_KINDS:
+            errs.append(f"{where}: wait_kind")
+        if "stale_after_min" in it and (isinstance(it["stale_after_min"], bool) or not isinstance(it["stale_after_min"], int)
+                                        or not 0 < it["stale_after_min"] <= 1440):
+            errs.append(f"{where}: stale_after_min")
         if ids.get(it.get("slug")) != it.get("checkpoint_id") or not SLUG_RE.match(str(it.get("slug"))):
             errs.append(f"{where}: unknown checkpoint")
         if it.get("vehicle_type") not in VEHICLE_TYPES:
@@ -944,6 +1054,8 @@ def validate_live(live: dict, checkpoints: list[dict]) -> list[str]:
             errs.append(f"{where}: status")
         if not no_data and cnt is None and wait is None:
             errs.append(f"{where}: no values")
+        if no_data and it.get("wait_kind", "no_data") != "no_data":
+            errs.append(f"{where}: wait_kind of a no_data item")
         if not ISO_RE.match(str(it.get("updated_at", ""))):
             errs.append(f"{where}: updated_at")
         src = it.get("source_name")
@@ -992,8 +1104,14 @@ def write_atomic(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def series_key(slug: str, vehicle_type: str, direction: str) -> str:
+    """History / last-known key: "slug/type/direction"."""
+    return f"{slug}/{vehicle_type}/{direction}"
+
+
 def last_known_from_live(prev: Any) -> dict[str, dict]:
-    """Last real values per "slug/type" from the previous live_status.json (fallback when the history is lost)."""
+    """Last real values per "slug/type/direction" from the previous live_status.json (fallback when the history is
+    lost). Files written before `direction` existed get it from the source name."""
     out: dict[str, dict] = {}
     if not isinstance(prev, dict) or prev.get("demo") is not False or not isinstance(prev.get("items"), list):
         return out
@@ -1003,20 +1121,34 @@ def last_known_from_live(prev: Any) -> dict[str, dict]:
         p = {"t": it.get("updated_at"), "cnt": it.get("official_vehicles_cnt"), "wait": it.get("official_wait_min"),
              "src": it.get("source_name")}
         if valid_point(p):
-            out[f"{it.get('slug')}/{it.get('vehicle_type')}"] = p
+            d = it.get("direction") if it.get("direction") in DIRECTIONS else direction_of_source(p["src"])
+            out[series_key(str(it.get("slug")), str(it.get("vehicle_type")), d)] = p
     return out
 
 
 def update_history(history: dict, obs: list[Observation], now: datetime) -> dict:
     raw = history.get("series") if isinstance(history, dict) else None
     # A corrupted history file must not break the run: keep only well-formed points, in time order.
-    series: dict[str, list[dict]] = {
-        k: sorted((p for p in v if valid_point(p)), key=lambda p: p["t"])
-        for k, v in (raw.items() if isinstance(raw, dict) else [])
-        if isinstance(k, str) and isinstance(v, list)
-    }
+    # Keys written before directions were split ("slug/type") are moved to "slug/type/direction", the direction
+    # of each point coming from its source name.
+    series: dict[str, list[dict]] = {}
+    for k, v in (raw.items() if isinstance(raw, dict) else []):
+        if not isinstance(k, str) or not isinstance(v, list):
+            continue
+        parts = k.split("/")
+        for p in v:
+            if not valid_point(p):
+                continue
+            if len(parts) == 2:
+                nk = series_key(parts[0], parts[1], direction_of_source(p["src"]))
+            elif len(parts) == 3 and parts[2] in DIRECTIONS:
+                nk = k
+            else:
+                continue
+            series.setdefault(nk, []).append(p)
+    series = {k: sorted(v, key=lambda p: p["t"]) for k, v in series.items()}
     for o in obs:
-        key = f"{o.slug}/{o.vehicle_type}"
+        key = series_key(o.slug, o.vehicle_type, o.direction)
         pts = series.setdefault(key, [])
         point = {"t": iso(o.updated_at), "cnt": o.vehicles_cnt, "wait": o.wait_min, "src": o.source_name}
         if pts and parse_iso(pts[-1]["t"]) >= o.updated_at:
@@ -1058,14 +1190,16 @@ def compute_trend(points: list[dict], current: dict) -> tuple[str, int | None, s
 # --------------------------------------------------------------------------------------------------
 
 
-def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str], Observation], history: dict,
+def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str, str], Observation], history: dict,
                sources: list[dict], now: datetime, prev_known: dict[str, dict] | None = None) -> dict:
+    """One item per (checkpoint, vehicle type, direction) that has a value. Each item carries its direction,
+    the meaning of its value (wait_kind) and the freshness threshold of its source (stale_after_min)."""
     items = []
     for cp in checkpoints:
-        for vt in VEHICLE_TYPES:
-            key = f"{cp['slug']}/{vt}"
+        for vt, direction in ((vt, d) for vt in VEHICLE_TYPES for d in DIRECTIONS):
+            key = series_key(cp["slug"], vt, direction)
             pts = history["series"].get(key, [])
-            o = fresh.get((cp["slug"], vt))
+            o = fresh.get((cp["slug"], vt, direction))
             no_data = False
             if o:
                 cur = {"t": iso(o.updated_at), "cnt": o.vehicles_cnt, "wait": o.wait_min, "src": clean_text(o.source_name)}
@@ -1083,14 +1217,18 @@ def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str], Observation
                 else:
                     no_data, cur = True, {"t": last["t"], "cnt": None, "wait": None, "src": clean_text(last["src"])}
             trend, delta, unit = ("stable", None, "vehicles") if no_data else compute_trend(pts, cur)
+            src = clean_text(cur["src"])
             item = {
                 "checkpoint_id": cp["id"],
                 "slug": cp["slug"],
                 "vehicle_type": vt,
+                "direction": direction,
                 "official_vehicles_cnt": cur["cnt"],
                 "official_wait_min": cur["wait"],
-                "source_name": clean_text(cur["src"]),
+                "wait_kind": "no_data" if no_data else classify_wait(src, cur["cnt"], cur["wait"]),
+                "source_name": src,
                 "updated_at": cur["t"],
+                "stale_after_min": stale_after_for(src),
                 "trend": trend,
             }
             if no_data:
@@ -1224,9 +1362,14 @@ def run_collector(name: str, label: str, fn: Callable[[Context], list[Observatio
     return good, status
 
 
+def is_fresh_item(item: dict, now: datetime) -> bool:
+    """Not no_data and younger than its source's freshness threshold."""
+    limit = item.get("stale_after_min") or stale_after_for(item.get("source_name"))
+    return item.get("status") != "no_data" and parse_iso(item["updated_at"]) >= now - timedelta(minutes=limit)
+
+
 def count_fresh(live: dict, now: datetime) -> int:
-    return sum(1 for i in live["items"] if i.get("status") != "no_data"
-               and parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN))
+    return sum(1 for i in live["items"] if is_fresh_item(i, now))
 
 
 def etl_problems(sources: list[dict], fresh_items: int, min_fresh: int = MIN_FRESH_ITEMS) -> list[str]:
@@ -1296,7 +1439,7 @@ def main(argv: list[str] | None = None) -> int:
     prev_src = previous_sources(prev_live)
 
     slugs = {c["slug"] for c in checkpoints}
-    fresh: dict[tuple[str, str], Observation] = {}
+    fresh: dict[tuple[str, str, str], Observation] = {}
     sources: list[dict] = []
     for name, label, fn in COLLECTORS:
         if only and name not in only:
@@ -1305,13 +1448,13 @@ def main(argv: list[str] | None = None) -> int:
         obs, status = run_collector(name, label, fn, ctx, slugs, prev_src.get(name))
         sources.append(status)
         for o in obs:
-            fresh.setdefault((o.slug, o.vehicle_type), o)
+            fresh.setdefault((o.slug, o.vehicle_type, o.direction), o)
 
     history = update_history(load_json(HISTORY, {"series": {}}), list(fresh.values()), now)
     live = build_live(checkpoints, fresh, history, sources, now, last_known_from_live(prev_live))
 
     n_fresh = count_fresh(live, now)
-    with_data = {i["slug"] for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN)}
+    with_data = {i["slug"] for i in live["items"] if is_fresh_item(i, now)}
     log(f"Result: {len(live['items'])} items, {n_fresh} fresh, "
         f"{len(with_data)}/{len(checkpoints)} checkpoints with fresh data, the rest grey.")
 

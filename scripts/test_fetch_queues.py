@@ -105,6 +105,152 @@ class EcherhaTest(unittest.TestCase):
         self.assertEqual(len(o.lanes), 2)
 
 
+class WaitSemanticsTest(unittest.TestCase):
+    """wait_kind: a missing or unconfirmed value is never «0 min»; granica hours are «< 1 h»."""
+
+    PL = "Straż Graniczna RP (виїзд з Польщі)"
+    RO = "Poliția de Frontieră Română (виїзд з Румунії)"
+    HU_IN = "Rendőrség — Határinfó (вʼїзд до Угорщини)"
+
+    def test_classify(self):
+        c = fq.classify_wait
+        self.assertEqual(c(self.PL, None, 0), "under_one_hour")
+        self.assertEqual(c(self.PL, None, 120), "measured")
+        self.assertEqual(c("єЧерга", 126, 0), "unknown")      # vehicles queue but 0 min
+        self.assertEqual(c("єЧерга", 0, 0), "unknown")        # 0 / 0 is not a confirmed empty border
+        self.assertEqual(c("єЧерга", 10, 45), "measured")
+        self.assertEqual(c(self.RO, None, 0), "confirmed_zero")
+        self.assertEqual(c(self.HU_IN, None, 0), "confirmed_zero")
+        self.assertEqual(c(self.RO, 5, 0), "unknown")
+        self.assertEqual(c("єЧерга", None, None), "no_data")
+        self.assertEqual(c("єЧерга", 12, None), "unknown")
+
+    def test_stale_threshold_per_source(self):
+        self.assertEqual(fq.stale_after_for(self.PL), 210)
+        self.assertEqual(fq.stale_after_for("єЧерга"), 120)
+        self.assertEqual(fq.stale_after_for(self.RO), 120)
+        # A granica value 3 h old is still fresh, an єЧерга one is not.
+        old = fq.iso(NOW - fq.timedelta(hours=3))
+        self.assertTrue(fq.is_fresh_item({"updated_at": old, "source_name": self.PL, "stale_after_min": 210}, NOW))
+        self.assertFalse(fq.is_fresh_item({"updated_at": old, "source_name": "єЧерга", "stale_after_min": 120}, NOW))
+        self.assertTrue(fq.is_fresh_item({"updated_at": old, "source_name": self.PL}, NOW))  # older file: by source
+
+    def test_directions(self):
+        self.assertEqual(fq.direction_of_source("єЧерга"), "exit")
+        self.assertEqual(fq.direction_of_source(self.PL), "entry")
+        self.assertEqual(fq.direction_of_source(self.RO), "entry")
+        self.assertEqual(fq.direction_of_source(self.HU_IN), "exit")
+
+    def test_build_live_items_carry_semantics(self):
+        fresh = {
+            ("shehyni-medyka", "car", "entry"): fq.Observation("shehyni-medyka", "car", None, 0, NOW, self.PL, direction="entry"),
+            ("shehyni-medyka", "truck", "exit"): fq.Observation("shehyni-medyka", "truck", 40, 0, NOW, "єЧерга"),
+            ("shehyni-medyka", "truck", "entry"): fq.Observation("shehyni-medyka", "truck", None, 180, NOW, self.PL,
+                                                                 direction="entry"),
+        }
+        hist = fq.update_history({"series": {}}, list(fresh.values()), NOW)
+        live = fq.build_live(CPS, fresh, hist, [], NOW)
+        items = {(i["vehicle_type"], i["direction"]): i for i in live["items"] if i["slug"] == "shehyni-medyka"}
+        self.assertEqual(set(items), {("car", "entry"), ("truck", "exit"), ("truck", "entry")})
+        self.assertEqual(items[("car", "entry")]["wait_kind"], "under_one_hour")
+        self.assertEqual(items[("car", "entry")]["stale_after_min"], 210)
+        self.assertEqual(items[("truck", "exit")]["wait_kind"], "unknown")
+        self.assertEqual(items[("truck", "entry")]["wait_kind"], "measured")
+        self.assertEqual(fq.validate_live(live, CPS), [])
+        # Same (checkpoint, type, direction) twice is a duplicate; two directions are not.
+        live["items"].append(dict(items[("truck", "exit")]))
+        self.assertTrue(any("duplicate" in e for e in fq.validate_live(live, CPS)))
+
+    def test_granica_fixture_semantics(self):
+        obs = fq.parse_granica((FIXTURES / "granica_ukraina.html").read_bytes(), M, NOW)
+        self.assertTrue(all(o.direction == "entry" for o in obs))
+        for o in obs:
+            kind = fq.classify_wait(o.source_name, o.vehicles_cnt, o.wait_min)
+            self.assertEqual(kind, "under_one_hour" if o.wait_min == 0 else "measured")
+
+
+class _Resp:
+    def __init__(self, body: bytes):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, *a):
+        return self.body
+
+
+class RetryTest(unittest.TestCase):
+    """granica.gov.pl: browser-like headers and up to 3 attempts on transient failures."""
+
+    def setUp(self):
+        self.ctx = fq.Context(CPS, NOW, None, M)
+        self.sleeps: list[float] = []
+        p = unittest.mock.patch.object(fq, "_sleep", self.sleeps.append)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_remote_disconnected_is_retried(self):
+        import http.client
+        calls = []
+
+        def fake(req, timeout):
+            calls.append(req)
+            if len(calls) < 3:
+                raise http.client.RemoteDisconnected("Remote end closed connection without response")
+            return _Resp(b"ok")
+
+        with unittest.mock.patch.object(fq.urllib.request, "urlopen", fake), contextlib.redirect_stderr(io.StringIO()):
+            body = self.ctx.http_get("https://granica.gov.pl/x", headers=fq.GRANICA_HEADERS, attempts=fq.GRANICA_ATTEMPTS)
+        self.assertEqual(body, b"ok")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(self.sleeps), 2)
+        self.assertTrue(all(2.0 <= s <= 3.0 for s in self.sleeps))
+        h = {k.lower(): v for k, v in calls[0].header_items()}
+        self.assertIn("text/html", h["accept"])
+        self.assertIn("pl", h["accept-language"])
+        self.assertEqual(h["upgrade-insecure-requests"], "1")
+        self.assertTrue(h["user-agent"].startswith("KordonLiveBot"))
+
+    def test_gives_up_after_three_attempts(self):
+        def fake(req, timeout):
+            raise ConnectionResetError("reset")
+
+        with unittest.mock.patch.object(fq.urllib.request, "urlopen", fake), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(fq.SourceUnavailable) as cm:
+                self.ctx.http_get("https://granica.gov.pl/x", attempts=3)
+        self.assertIn("after 3 attempts", str(cm.exception))
+        self.assertEqual(len(self.sleeps), 2)
+
+    def test_client_error_is_not_retried(self):
+        calls = []
+
+        def fake(req, timeout):
+            calls.append(1)
+            raise fq.urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b"nope"))
+
+        with unittest.mock.patch.object(fq.urllib.request, "urlopen", fake), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(fq.SourceUnavailable):
+                self.ctx.http_get("https://granica.gov.pl/x", attempts=3)
+        self.assertEqual((len(calls), self.sleeps), (1, []))
+
+    def test_server_error_is_retried(self):
+        calls = []
+
+        def fake(req, timeout):
+            calls.append(1)
+            if len(calls) == 1:
+                raise fq.urllib.error.HTTPError(req.full_url, 503, "Unavailable", {}, io.BytesIO(b""))
+            return _Resp(b"ok")
+
+        with unittest.mock.patch.object(fq.urllib.request, "urlopen", fake), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.ctx.http_get("https://granica.gov.pl/x", attempts=3), b"ok")
+        self.assertEqual(len(calls), 2)
+
+
 class NeighborWaitTest(unittest.TestCase):
     def test_strings(self):
         self.assertEqual(fq.parse_neighbor_wait("120 min."), 120)
@@ -119,15 +265,21 @@ class NeighborWaitTest(unittest.TestCase):
 class RomaniaTest(unittest.TestCase):
     def test_fixture(self):
         obs = fq.collect_ro(fq.Context(CPS, NOW, FIXTURES, M))
-        by = {(o.slug, o.vehicle_type): o for o in obs}
-        # Siret: exit from Romania (towards Ukraine) is the main value; entry is kept as a lane.
+        by = {(o.slug, o.vehicle_type): o for o in obs if o.direction == "entry"}
+        out = {(o.slug, o.vehicle_type): o for o in obs if o.direction == "exit"}
+        # Siret: exit from Romania (towards Ukraine) is the EU → UA item; entry into Romania is a separate
+        # UA → EU item. Directions are never mixed in one item.
         siret = by[("porubne-siret", "truck")]
         self.assertEqual(siret.wait_min, 120)
         self.assertEqual(siret.source_name, fq.RO_SOURCE)
-        self.assertIn(("Siret · вʼїзд до Румунії", 30), [(l.label, l.wait_min) for l in siret.lanes])
+        self.assertNotIn("вʼїзд", " ".join(l.label for l in siret.lanes))
+        siret_in = out[("porubne-siret", "truck")]
+        self.assertEqual((siret_in.wait_min, siret_in.source_name), (30, fq.RO_SOURCE_IN))
+        self.assertEqual(fq.direction_of_source(siret_in.source_name), "exit")
+        self.assertEqual(fq.direction_of_source(siret.source_name), "entry")
         self.assertEqual(by[("porubne-siret", "car")].wait_min, 20)
-        # Sighetu Marmației I and II are one checkpoint (Solotvyno).
-        self.assertEqual(len(by[("solotvyno-sighetu-marmatiei", "car")].lanes), 4)
+        # Sighetu Marmației I and II are one checkpoint (Solotvyno): two lanes per direction.
+        self.assertEqual(len(by[("solotvyno-sighetu-marmatiei", "car")].lanes), 2)
         # RO–MD crossings (Albița) and the Isaccea ferry are not among the UA–RO checkpoints.
         self.assertEqual({o.slug for o in obs} - {c["slug"] for c in CPS if c["country_to"] == "RO"}, set())
         # «Trafic suspendat temporar» gives no truck value for Vicovu de Sus.
@@ -142,11 +294,12 @@ class RomaniaTest(unittest.TestCase):
 class HungaryTest(unittest.TestCase):
     def test_fixture(self):
         obs = fq.collect_hu(fq.Context(CPS, NOW, FIXTURES, M))
-        by = {(o.slug, o.vehicle_type): o for o in obs}
+        by = {(o.slug, o.vehicle_type): o for o in obs if o.direction == "entry"}
+        self.assertTrue(any(o.direction == "exit" and o.source_name == fq.HU_SOURCE_IN for o in obs))
         self.assertEqual({o.slug for o in obs} | {"chop-zahony"},
                          {c["slug"] for c in CPS if c["country_to"] == "HU"})
-        # Záhony: only trucks have a split value in the exit direction (60 perc); cars/buses have no
-        # exit value, so they get no observation (the entry value alone is not shown as the main one).
+        # Záhony: only trucks have a split value in the exit-from-Hungary direction (60 perc); cars/buses have
+        # no value in that direction, so they get no EU → UA observation.
         self.assertEqual(by[("chop-zahony", "truck")].wait_min, 60)
         self.assertNotIn(("chop-zahony", "car"), by)
         # Whole-crossing value «Nincs 15 percet…» → 15 min for every type the crossing serves.
@@ -192,14 +345,14 @@ class TrendTest(unittest.TestCase):
 class LastKnownTest(unittest.TestCase):
     """A source outage must never blank out a checkpoint: last known value for 6 h, then "no_data"."""
 
-    KEY = "krakivets-korczowa/truck"
+    KEY = "krakivets-korczowa/truck/exit"
 
     def live_with_point(self, hours_ago: float, prev_known=None, history=True):
         t = fq.iso(NOW - fq.timedelta(hours=hours_ago))
         pt = {"t": t, "cnt": 120, "wait": 300, "src": "єЧерга"}
         hist = {"series": {self.KEY: [pt]} if history else {}}
         live = fq.build_live(CPS, {}, hist, [], NOW, prev_known)
-        items = {f"{i['slug']}/{i['vehicle_type']}": i for i in live["items"]}
+        items = {f"{i['slug']}/{i['vehicle_type']}/{i['direction']}": i for i in live["items"]}
         return live, items.get(self.KEY), t
 
     def test_keeps_last_known_with_real_time(self):
@@ -239,6 +392,13 @@ class LastKnownTest(unittest.TestCase):
             fq.Observation("krakivets-korczowa", "truck", 10, 60, NOW + fq.timedelta(hours=1), "єЧерга"),
         ):
             self.assertIsNotNone(fq.valid_observation(bad, slugs, NOW), bad)
+
+    def test_old_history_keys_are_migrated(self):
+        old = {"series": {"krakivets-korczowa/truck": [{"t": "2026-12-16T19:00:00Z", "cnt": 5, "wait": 60, "src": "єЧерга"}],
+                          "krakivets-korczowa/car": [{"t": "2026-12-16T19:00:00Z", "cnt": None, "wait": 0,
+                                                      "src": "Straż Graniczna RP (виїзд з Польщі)"}]}}
+        h = fq.update_history(old, [], NOW)
+        self.assertEqual(set(h["series"]), {"krakivets-korczowa/truck/exit", "krakivets-korczowa/car/entry"})
 
     def test_corrupted_history_is_ignored(self):
         h = fq.update_history({"series": {self.KEY: [{"t": "garbage"}, {"t": "2026-12-16T20:00:00Z", "cnt": "1<b>", "wait": 5, "src": "x"}]}}, [], NOW)

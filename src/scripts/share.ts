@@ -1,7 +1,9 @@
 // «Поділитися» button for a checkpoint (home drawer and checkpoint page).
 // Mobile (touch screen with the Web Share API): the system share sheet (Telegram, Viber, …).
 // Elsewhere, or if the share sheet fails: the direct link to the checkpoint page is copied, with «Посилання скопійовано ✓».
-import { STATUS, VEHICLE_LABEL, splitWait, statusOf, type LiveItem, type VehicleType } from '../lib/status.ts';
+import type { LiveRow } from '../lib/live.ts';
+import { itemsFor } from '../lib/queue.ts';
+import { DIRECTION, STATUS, VEHICLE_LABEL, classifyWait, splitWait, statusOfKind, type VehicleType } from '../lib/status.ts';
 import { writeClipboard } from './copy-coords.ts';
 
 const SHARE_ICON =
@@ -22,15 +24,19 @@ function waitText(min: number): string {
   return m ? `${h} год ${m} хв` : `${h} год`;
 }
 
-/** «Черга на КПП Ягодин — Дорогуськ: Легкові 45 хв (мала черга), Вантажні — немає свіжих даних.» */
-export function shareText(title: string, types: VehicleType[], items: Partial<Record<VehicleType, LiveItem>> | null, staleMin: number): string {
+/** «Черга на КПП Ягодин — Дорогуськ: Легкові EU → UA 45 хв (мала черга), Вантажні — немає свіжих даних.» */
+export function shareText(title: string, types: VehicleType[], items: LiveRow | null, staleMin: number): string {
   if (!items) return `Черга на КПП ${title} онлайн — Kordon Live.`;
-  const parts = types.map((t) => {
-    const item = items[t];
-    const s = statusOf(item, staleMin);
-    return s === 'gray' || !item
-      ? `${VEHICLE_LABEL[t]} — немає свіжих даних`
-      : `${VEHICLE_LABEL[t]} ${waitText(item.official_wait_min!)} (${STATUS[s].label.toLowerCase()})`;
+  const parts = types.flatMap((t) => {
+    const list = itemsFor(items, t, 'all')
+      .map((item) => ({ item, kind: classifyWait(item, { staleAfterMin: staleMin }) }))
+      .filter(({ kind }) => kind === 'measured' || kind === 'under_one_hour' || kind === 'confirmed_zero');
+    if (!list.length) return [`${VEHICLE_LABEL[t]} — немає свіжих даних`];
+    return list.map(({ item, kind }) => {
+      const s = statusOfKind(item, kind);
+      const wait = kind === 'under_one_hour' ? 'менше 1 год' : waitText(item.official_wait_min!);
+      return `${VEHICLE_LABEL[t]} ${DIRECTION[item.direction].arrow} ${wait} (${STATUS[s].label.toLowerCase()})`;
+    });
   });
   return `Черга на КПП ${title}: ${parts.join(', ')}.`;
 }

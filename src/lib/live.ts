@@ -1,5 +1,16 @@
 // Helpers for live_status.json data (demo rebasing, per-checkpoint index). Loading: ./liveStatus.ts → fetchLiveStatus().
-import type { LiveData, LiveItem, LiveSource, SourceStatus, VehicleType } from './status.ts';
+import {
+  PUBLISHED_WAIT_KINDS,
+  directionOf,
+  waitKindMatches,
+  type Direction,
+  type LiveData,
+  type LiveItem,
+  type LiveSource,
+  type PublishedWaitKind,
+  type SourceStatus,
+  type VehicleType,
+} from './status.ts';
 
 // ---------- Strict client-side validation of live_status.json ----------
 // The file comes from GitHub Raw (outside this build), so every field is checked before the page uses it:
@@ -32,6 +43,12 @@ function sanitizeItem(x: unknown): LiveItem | null {
   ) {
     return null;
   }
+  // Direction: explicit field, else derived from the source name (files written before the field existed).
+  // An explicit but invalid value makes the item unusable rather than guessed.
+  let direction: Direction;
+  if (r.direction === undefined) direction = directionOf(source);
+  else if (r.direction === 'exit' || r.direction === 'entry') direction = r.direction;
+  else return null;
   const item: LiveItem = {
     checkpoint_id: r.checkpoint_id,
     slug: r.slug,
@@ -40,8 +57,15 @@ function sanitizeItem(x: unknown): LiveItem | null {
     official_wait_min: wait,
     source_name: source,
     updated_at: r.updated_at,
+    direction,
     trend: TRENDS.includes(r.trend as (typeof TRENDS)[number]) ? (r.trend as LiveItem['trend']) : 'stable',
   };
+  // wait_kind is kept only when it agrees with the numbers; otherwise the browser derives it (inferWaitKind).
+  const kind = r.wait_kind as PublishedWaitKind;
+  if (PUBLISHED_WAIT_KINDS.includes(kind) && waitKindMatches(kind, cnt, wait)) item.wait_kind = kind;
+  if (r.status === 'no_data' && wait === null) item.wait_kind = 'no_data';
+  const st = r.stale_after_min;
+  if (typeof st === 'number' && Number.isInteger(st) && st > 0 && st <= 1440) item.stale_after_min = st;
   const d = r.trend_delta_3h;
   if (typeof d === 'number' && Number.isInteger(d) && Math.abs(d) <= Math.max(MAX_WAIT_MIN, MAX_VEHICLES)) {
     item.trend_delta_3h = d;
@@ -85,8 +109,9 @@ export function sanitizeLiveData(x: unknown): LiveData | null {
   const items: LiveItem[] = [];
   for (const raw of r.items.slice(0, 1000)) {
     const it = sanitizeItem(raw);
-    if (!it || seen.has(`${it.slug}/${it.vehicle_type}`)) continue;
-    seen.add(`${it.slug}/${it.vehicle_type}`);
+    const key = it && `${it.slug}/${it.vehicle_type}/${it.direction}`;
+    if (!it || !key || seen.has(key)) continue;
+    seen.add(key);
     items.push(it);
   }
   const data: LiveData = {
@@ -101,7 +126,9 @@ export function sanitizeLiveData(x: unknown): LiveData | null {
   return data;
 }
 
-export type LiveIndex = Map<string, Partial<Record<VehicleType, LiveItem>>>;
+/** Items of one checkpoint: by vehicle type, then by direction. */
+export type LiveRow = Partial<Record<VehicleType, Partial<Record<Direction, LiveItem>>>>;
+export type LiveIndex = Map<string, LiveRow>;
 
 /**
  * Demo data (`demo: true`) is "rolling": every timestamp is shifted by the time elapsed since
@@ -121,7 +148,7 @@ export function indexLive(d: LiveData): LiveIndex {
   const idx: LiveIndex = new Map();
   for (const it of d.items) {
     const row = idx.get(it.slug) ?? {};
-    row[it.vehicle_type] = it;
+    (row[it.vehicle_type] ??= {})[it.direction] = it;
     idx.set(it.slug, row);
   }
   return idx;

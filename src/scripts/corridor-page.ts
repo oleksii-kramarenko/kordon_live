@@ -2,7 +2,18 @@
 import type { Checkpoint } from '../lib/schemas.ts';
 import { indexLive, type LiveIndex } from '../lib/live.ts';
 import { fetchLiveStatus } from '../lib/liveStatus.ts';
-import { DEFAULT_STALE_MIN, formatAgo, formatKyivDateTime, isFresh, statusOf, type LiveData, type VehicleType } from '../lib/status.ts';
+import { basisFor } from '../lib/queue.ts';
+import {
+  DEFAULT_STALE_MIN,
+  DIRECTION,
+  formatAgo,
+  formatKyivDateTime,
+  isUsableKind,
+  sortWait,
+  type DirectionFilter,
+  type LiveData,
+  type VehicleType,
+} from '../lib/status.ts';
 import { badge } from './kpp-page.ts';
 
 const serves = (v: Checkpoint['vehicles'], t: VehicleType) =>
@@ -23,6 +34,7 @@ export function initCorridorPage(): void {
   function refresh() {
     const fd = new FormData(form!);
     const t = (fd.get('transport') as VehicleType) ?? 'car';
+    const dir = (fd.get('direction') as DirectionFilter) ?? 'all';
     const sort = fd.get('sort') === 'geo' ? 'geo' : 'wait';
     const stale = live?.stale_after_min ?? DEFAULT_STALE_MIN;
     const key = new Map<HTMLLIElement, number>();
@@ -31,7 +43,10 @@ export function initCorridorPage(): void {
       const v = JSON.parse(li.dataset.vehicles!) as Checkpoint['vehicles'];
       const status = li.querySelector<HTMLElement>('[data-cell="status"]')!;
       const meta = li.querySelector<HTMLElement>('[data-cell="meta"]')!;
-      const item = idx.get(li.dataset.kpp!)?.[t];
+      const opts = { staleAfterMin: stale, sources: live?.sources };
+      // Strictly this vehicle type + direction; «Усі напрямки» → the worst usable of the two directions.
+      const b = basisFor(idx.get(li.dataset.kpp!), [t], dir, opts);
+      const item = b.item;
       li.classList.toggle('opacity-60', !serves(v, t));
       if (!serves(v, t)) {
         status.innerHTML = '<span class="text-sm text-ink-muted">не обслуговує</span>';
@@ -45,14 +60,18 @@ export function initCorridorPage(): void {
         key.set(li, 1e6);
         continue;
       }
-      status.innerHTML = badge(item, stale);
-      const fresh = isFresh(item, stale);
+      status.innerHTML = badge(item, opts, item ? `${DIRECTION[item.direction].arrow}: ` : '');
+      const fresh = isUsableKind(b.kind);
       meta.textContent = item
         ? fresh
           ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${TREND[item.trend]} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (${formatAgo(item.updated_at)})`
-          : `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}. Перевірте офіційне джерело`
-        : 'Джерело не публікує дані';
-      key.set(li, statusOf(item, stale) === 'gray' ? 1e6 : (item!.official_wait_min as number));
+          : b.kind === 'unknown'
+            ? `Неоднозначне значення джерела (${item.official_vehicles_cnt ?? '—'} авто, 0 хв) · ${item.source_name}`
+            : `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}. Перевірте офіційне джерело`
+        : dir === 'all'
+          ? 'Джерело не публікує дані'
+          : `Немає даних для напрямку ${DIRECTION[dir].arrow}`;
+      key.set(li, fresh ? sortWait(item, b.kind) : 1e6);
     }
 
     const sorted = [...rows].sort((a, b) =>

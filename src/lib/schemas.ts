@@ -108,9 +108,15 @@ export const liveStatusSchema = z.object({
       checkpoint_id: z.string(),
       slug,
       vehicle_type: z.enum(['car', 'truck', 'bus']),
+      /** exit = UA → EU, entry = EU → UA. Optional: older files derive it from source_name (status.ts → directionOf). */
+      direction: z.enum(['exit', 'entry']).optional(),
       official_vehicles_cnt: z.number().int().min(0).max(50000).nullable(),
       official_wait_min: z.number().int().min(0).max(43200).nullable(),
       source_name: z.string().min(2).max(120),
+      /** Meaning of the value (status.ts → WaitKind). Optional in older files. */
+      wait_kind: z.enum(['confirmed_zero', 'under_one_hour', 'measured', 'unknown', 'no_data']).optional(),
+      /** Freshness threshold of the item's source: 210 min for granica.gov.pl, 120 for the others. */
+      stale_after_min: z.number().int().positive().max(1440).optional(),
       /** "no_data": the source has been silent for over 6 h; values are null, updated_at is the last real measurement. */
       status: z.literal('no_data').optional(),
       updated_at: z.iso.datetime(),

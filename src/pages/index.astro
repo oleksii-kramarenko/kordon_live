@@ -24,6 +24,11 @@ const transportChips = [
   { value: 'truck', label: 'Вантажні' },
   { value: 'bus', label: 'Автобуси' },
 ];
+const directionChips = [
+  { value: 'all', label: 'Усі напрямки' },
+  { value: 'exit', label: 'UA → EU (виїзд)' },
+  { value: 'entry', label: 'EU → UA (вʼїзд)' },
+];
 
 const vehicleShort = (v: (typeof checkpoints)[number]['vehicles']) =>
   [v.car && 'легкові', v.bus && 'автобуси', (v.truck_under_7_5t || v.truck_over_7_5t) && 'вантажні', v.pedestrian && 'пішоходи']
@@ -110,6 +115,19 @@ const chip =
           }
         </div>
       </fieldset>
+      <fieldset class="mt-2 min-w-0">
+        <legend class="mb-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">Напрямок</legend>
+        <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          {
+            directionChips.map((c, i) => (
+              <label class="relative shrink-0 cursor-pointer">
+                <input type="radio" name="direction" value={c.value} checked={i === 0} class="peer sr-only" />
+                <span class={`${chip} num`}>{c.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
       <div class="mt-2 text-xs text-ink-muted" aria-live="polite">
         <p class="flex flex-wrap items-center gap-x-1.5">
           <span>Показано <b id="shown-count" class="num text-ink">{checkpoints.length}</b> з <span class="num">{checkpoints.length}</span> КПП ·</span>
@@ -141,7 +159,7 @@ const chip =
         <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-green ring-2 ring-white"></span>Мала черга, &lt; 60 хв</li>
         <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-yellow ring-2 ring-white"></span>Помірна, 60–180 хв</li>
         <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-red ring-2 ring-white"></span>Велика, &gt; 180 хв</li>
-        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-gray ring-2 ring-white"></span>Немає свіжих даних</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-gray ring-2 ring-white"></span>Немає свіжих або однозначних даних</li>
       </ul>
       <p id="demo-note" class="mt-1.5 hidden font-medium text-amber-800">Демо-дані, не реальні черги</p>
     </div>
