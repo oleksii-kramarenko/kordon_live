@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+
+const corridors = (await getCollection('corridors')).sort(
+  (a, b) => CORRIDOR_SLUGS.indexOf(a.data.slug) - CORRIDOR_SLUGS.indexOf(b.data.slug),
+);
+const path = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 h-14 bg-brand text-white">
+  <div class="mx-auto flex h-full max-w-screen-2xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
+    <a href="/" class="tap flex shrink-0 items-center gap-2 font-bold tracking-tight" aria-label="Kordon Live — головна">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="text-sky-300">
+        <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"></path>
+      </svg>
+      <span class="hidden text-[17px] min-[400px]:inline">Kordon Live</span>
+    </a>
+
+    <nav aria-label="Коридори" class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+      <ul class="flex items-center">
+        {
+          corridors.map(({ data: c }) => {
+            const active = path === `/${c.slug}` || path.startsWith(`/${c.slug}/`);
+            return (
+              <li>
+                <a
+                  href={`/${c.slug}`}
+                  data-corridor-link={c.slug}
+                  aria-current={active ? 'page' : undefined}
+                  title={c.name_ua}
+                  class:list={[
+                    'tap flex items-center justify-center rounded-lg px-2 text-sm font-medium whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-300 lg:px-3',
+                    active && 'bg-white/15 text-white',
+                  ]}
+                >
+                  <span class="lg:hidden">{c.country_to}</span>
+                  <span class="hidden lg:inline">{c.country_to_ua}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <a
+      href="/advertise"
+      data-event="open_advertise_form"
+      class="tap flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-brand shadow-sm hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+    >
+      <span aria-hidden="true" class="text-accent">+</span>
+      <span class="sm:hidden">Бізнес</span>
+      <span class="hidden sm:inline">Розмістити бізнес</span>
+    </a>
+  </div>
+</header>

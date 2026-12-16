@@ -1,12 +1,15 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** Full-width page without the centred container (used by the map homepage). */
+  fullBleed?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, fullBleed = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -14,23 +17,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="uk">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#0F2942" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
     <slot name="head" />
   </head>
   <body class="min-h-screen">
-    <header class="bg-brand text-white">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-4">
-        <a href="/" class="tap flex items-center text-lg font-bold tracking-tight">Kordon Live</a>
-      </div>
-    </header>
-    <main class="mx-auto max-w-6xl px-4 py-6">
-      <slot />
-    </main>
+    <SiteHeader />
+    {
+      fullBleed ? (
+        <main>
+          <slot />
+        </main>
+      ) : (
+        <main class="mx-auto max-w-6xl px-4 py-6">
+          <slot />
+        </main>
+      )
+    }
   </body>
 </html>

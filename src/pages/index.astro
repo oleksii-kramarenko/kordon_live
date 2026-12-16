@@ -2,40 +2,201 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+import { hoursLabel, toCorridorLite, toKppLite, type HomeData } from '../lib/home-data.ts';
 
-// Stage 1 placeholder: verifies the data pipeline and design tokens.
-// The MapLibre map, corridor hubs and checkpoint pages are built on top of this.
-const checkpoints = (await getCollection('checkpoints')).sort((a, b) => a.data.id.localeCompare(b.data.id));
-const corridors = (await getCollection('corridors')).sort(
-  (a, b) => CORRIDOR_SLUGS.indexOf(a.data.slug) - CORRIDOR_SLUGS.indexOf(b.data.slug),
-);
+const checkpoints = (await getCollection('checkpoints')).map((e) => e.data).sort((a, b) => a.id.localeCompare(b.id));
+const corridors = (await getCollection('corridors'))
+  .map((e) => e.data)
+  .sort((a, b) => CORRIDOR_SLUGS.indexOf(a.slug) - CORRIDOR_SLUGS.indexOf(b.slug));
+
+const homeData: HomeData = {
+  checkpoints: checkpoints.map(toKppLite),
+  corridors: corridors.map(toCorridorLite),
+};
+// Escape "<" so the JSON can never close the <script> element.
+const homeJson = JSON.stringify(homeData).replace(/</g, '\\u003c');
+
+const countryChips = [{ value: 'all', label: 'Усі' }, ...corridors.map((c) => ({ value: c.country_to, label: c.country_to_ua }))];
+const transportChips = [
+  { value: 'all', label: 'Усі' },
+  { value: 'car', label: 'Легкові' },
+  { value: 'truck', label: 'Вантажні' },
+  { value: 'bus', label: 'Автобуси' },
+];
+
+const vehicleShort = (v: (typeof checkpoints)[number]['vehicles']) =>
+  [v.car && 'легкові', v.bus && 'автобуси', (v.truck_under_7_5t || v.truck_over_7_5t) && 'вантажні', v.pedestrian && 'пішоходи']
+    .filter(Boolean)
+    .join(', ');
+
+const chip =
+  'tap flex items-center justify-center rounded-lg border border-line bg-white px-3 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-slate-300 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent';
 ---
 
 <BaseLayout
   title="Kordon Live — черги на кордоні України онлайн, карта КПП"
-  description="Карта та довідник 43 діючих автомобільних пунктів пропуску України на кордонах з Польщею, Словаччиною, Угорщиною, Румунією та Молдовою."
+  description="Карта черг на 43 автомобільних пунктах пропуску України: Польща, Словаччина, Угорщина, Румунія, Молдова. Статус черги, графік роботи і маршрут до КПП."
+  fullBleed
 >
-  <h1 class="text-2xl font-bold text-brand sm:text-3xl">Пункти пропуску України</h1>
-  <p class="mt-2 text-ink-muted">
-    <span class="num font-semibold text-ink">{checkpoints.length}</span> діючих автомобільних КПП на{' '}
-    <span class="num">{corridors.length}</span> напрямках.
-  </p>
+  <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
 
-  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {
-      corridors.map(({ data: c }) => (
-        <li class="rounded-xl border border-line bg-surface p-4">
-          <h2 class="font-semibold text-ink">{c.name_ua}</h2>
-          <p class="num mt-1 text-sm text-ink-muted">{c.checkpoints_count} КПП</p>
-          <ul class="mt-3 space-y-1 text-sm">
-            {checkpoints
-              .filter((cp) => cp.data.corridor_slug === c.slug)
-              .map((cp) => (
-                <li class="text-ink-muted">{cp.data.title_ua}</li>
-              ))}
-          </ul>
-        </li>
-      ))
-    }
-  </ul>
+  <section class="relative h-[calc(100dvh-56px)] overflow-hidden bg-[#e9eef2]" aria-label="Карта пунктів пропуску">
+    <div class="absolute inset-0">
+      <!-- maplibre-gl.css sets position:relative on the container, so size it from a wrapper -->
+      <div id="map" class="h-full w-full" role="region" aria-label="Інтерактивна карта КПП"></div>
+    </div>
+    <p id="map-loading" class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-ink-muted">
+      Завантаження карти…
+    </p>
+
+    <h1 class="sr-only">Черги на кордоні України: карта 43 автомобільних пунктів пропуску</h1>
+
+    <!-- Floating filters -->
+    <form
+      id="filters"
+      class="absolute inset-x-2 top-2 z-10 rounded-xl bg-white/95 p-2.5 shadow-md backdrop-blur-md sm:inset-x-auto sm:top-3 sm:left-3 sm:w-auto sm:max-w-[calc(100%-24px)] sm:p-3"
+      onsubmit="return false"
+    >
+      <fieldset class="min-w-0">
+        <legend class="mb-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">Кордон</legend>
+        <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          {
+            countryChips.map((c, i) => (
+              <label class="relative shrink-0 cursor-pointer">
+                <input type="radio" name="country" value={c.value} checked={i === 0} class="peer sr-only" />
+                <span class={chip}>{c.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset class="mt-2 min-w-0">
+        <legend class="mb-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">Транспорт</legend>
+        <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          {
+            transportChips.map((c, i) => (
+              <label class="relative shrink-0 cursor-pointer">
+                <input type="radio" name="transport" value={c.value} checked={i === 0} class="peer sr-only" />
+                <span class={chip}>{c.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <p class="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted" aria-live="polite">
+        <span>Показано <b id="shown-count" class="num text-ink">{checkpoints.length}</b> з <span class="num">{checkpoints.length}</span> КПП</span>
+        <span id="color-basis" class="hidden sm:inline">· колір — черга легкових</span>
+      </p>
+    </form>
+
+    <!-- Legend -->
+    <div
+      class="absolute bottom-6 left-2 z-10 hidden rounded-xl bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-md sm:left-3 sm:block"
+      aria-label="Легенда статусів"
+    >
+      <ul class="space-y-1">
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-green ring-2 ring-white"></span>Мала черга, &lt; 60 хв</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-yellow ring-2 ring-white"></span>Помірна, 60–180 хв</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-red ring-2 ring-white"></span>Велика, &gt; 180 хв</li>
+        <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-status-gray ring-2 ring-white"></span>Немає свіжих даних</li>
+      </ul>
+      <p id="demo-note" class="mt-1.5 hidden font-medium text-amber-800">Демо-дані, не реальні черги</p>
+    </div>
+
+    <a
+      href="#list"
+      class="tap absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/95 px-4 text-sm font-semibold text-brand shadow-md backdrop-blur-md sm:left-auto sm:right-14 sm:translate-x-0"
+    >
+      Список КПП <span aria-hidden="true">↓</span>
+    </a>
+  </section>
+
+  <!-- Drawer (desktop) / bottom sheet (mobile) -->
+  <aside
+    id="drawer"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="drawer-title"
+    hidden
+    class="fixed inset-x-0 bottom-0 z-30 flex h-[65dvh] flex-col rounded-t-2xl border-t border-line bg-page shadow-[0_-8px_30px_rgba(15,23,42,0.18)] transition-transform duration-300 ease-out data-[state=closed]:translate-y-full md:inset-x-auto md:top-14 md:right-0 md:h-auto md:w-[420px] md:rounded-none md:border-t-0 md:border-l md:shadow-[-8px_0_30px_rgba(15,23,42,0.12)] md:data-[state=closed]:translate-x-full md:data-[state=closed]:translate-y-0"
+    data-state="closed"
+  >
+    <div class="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-slate-300 md:hidden" aria-hidden="true"></div>
+    <div class="flex shrink-0 items-start gap-2 border-b border-line bg-surface px-4 py-2 md:py-3">
+      <div class="min-w-0 flex-1 pt-1.5">
+        <p id="drawer-kicker" class="text-xs font-semibold tracking-wide text-ink-muted uppercase"></p>
+        <h2 id="drawer-title" tabindex="-1" class="truncate text-lg font-bold text-brand outline-none"></h2>
+      </div>
+      <button
+        id="drawer-close"
+        type="button"
+        class="tap -mr-2 flex items-center justify-center rounded-lg text-ink-muted hover:bg-slate-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        aria-label="Закрити"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 pb-[max(12px,env(safe-area-inset-bottom))]"></div>
+  </aside>
+
+  <!-- Static list of all checkpoints: SEO, no-JS and keyboard access to the map -->
+  <section id="list" class="mx-auto max-w-6xl scroll-mt-14 px-4 py-8">
+    <h2 class="text-2xl font-bold text-brand">Усі пункти пропуску</h2>
+    <p class="mt-1 text-ink-muted">
+      <span class="num font-semibold text-ink">{checkpoints.length}</span> діючих автомобільних КПП на кордонах з Польщею, Словаччиною,
+      Угорщиною, Румунією та Молдовою.
+    </p>
+    <div class="relative mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
+      <table class="w-full min-w-[640px] text-left text-sm">
+        <thead class="border-b border-line bg-slate-50 text-xs tracking-wide text-ink-muted uppercase">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">Пункт пропуску</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Напрямок</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Транспорт</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Графік</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Черга <span id="list-basis" class="normal-case">(легкові)</span></th>
+            <th scope="col" class="px-4 py-3"><span class="sr-only">Дії</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {
+            checkpoints.map((c) => {
+              const corridor = corridors.find((x) => x.slug === c.corridor_slug)!;
+              return (
+                <tr data-row={c.slug} data-country={c.country_to}>
+                  <td class="px-4 py-2">
+                    <a href={`/${c.corridor_slug}/${c.slug}`} class="font-medium text-accent hover:underline">
+                      {c.title_ua}
+                    </a>
+                  </td>
+                  <td class="px-4 py-2 text-ink-muted">{corridor.country_to_ua}</td>
+                  <td class="px-4 py-2 text-ink-muted">{vehicleShort(c.vehicles)}</td>
+                  <td class="num px-4 py-2 text-ink-muted">{hoursLabel(c.working_hours)}</td>
+                  <td class="px-4 py-2" data-status-cell={c.slug}>
+                    <span class="text-ink-muted">—</span>
+                  </td>
+                  <td class="px-2 py-1 text-right">
+                    <button
+                      type="button"
+                      data-open-kpp={c.slug}
+                      class="tap rounded-lg px-3 text-sm font-medium whitespace-nowrap text-accent hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                      На карті
+                    </button>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script id="home-data" type="application/json" set:html={homeJson} />
 </BaseLayout>
+
+<script>
+  import { initHome } from '../scripts/home-map.ts';
+  initHome();
+</script>
