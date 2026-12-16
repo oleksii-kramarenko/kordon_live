@@ -1,16 +1,91 @@
 # Kordon Live
 
-Карта та довідник 43 діючих автомобільних пунктів пропуску України (PL, SK, HU, RO, MD) з окремими SEO-сторінками КПП і коридорів.
-
-Стек: Astro (static) · TypeScript · Tailwind CSS · MapLibre GL JS + OpenFreeMap. Деплой: Vercel. Збір черг: Python + GitHub Actions.
+Карта та довідник 43 діючих автомобільних пунктів пропуску (КПП) України на кордонах з Польщею, Словаччиною, Угорщиною, Румунією та Молдовою: онлайн-статус черг, окремі SEO-сторінки для кожного КПП і коридору.
 
 ```bash
 npm install
-npm run dev
-npm run build   # перевіряє дані та збирає сайт у dist/
+npm run dev        # локальний сервер
+npm run validate   # перевірка даних (43 КПП, коридори, live-статуси)
+npm run check      # перевірка типів Astro/TS
+npm run build      # validate + astro build → dist/
 ```
 
-Правила архітектури, дизайну та структура даних — у [CLAUDE.md](./CLAUDE.md).
+Правила дизайну, структура даних і обмеження Етапу 1 — у [CLAUDE.md](./CLAUDE.md).
+
+## Архітектура
+
+Статичний сайт без бекенду: увесь HTML збирається один раз, а свіжі черги браузер підвантажує окремим JSON-файлом, який кожні 30 хв оновлює GitHub Actions.
+
+```
+ ┌─────────────────────────── збірка (Vercel, лише при зміні коду) ───────────────────────────┐
+ │ data/source/ukr_border_crossings.xlsx ─► scripts/build_checkpoints.py ─► src/data/*.json   │
+ │ npm run validate (Zod-схеми src/lib/schemas.ts) ─► astro build (SSG) ─► dist/ ─► Vercel CDN │
+ └────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌──────────────────────── дані черг (GitHub Actions, кожні 30 хв) ───────────────────────────┐
+ │ scripts/fetch_queues.py: єЧерга · ДПСУ · granica.gov.pl · Румунія · Угорщина              │
+ │   ─► public/data/live_status.json + data/queue_history.json ─► коміт у main [skip ci]       │
+ └────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌──────────────────────────────────────── браузер ───────────────────────────────────────────┐
+ │ готовий HTML (працює без JS) ─► fetch(live_status.json з GitHub Raw, fallback — з деплою)  │
+ │ ─► статуси, бейджі, тренд; MapLibre вантажиться лише коли карта у видимій зоні             │
+ └────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Шар | Технологія |
+| --- | --- |
+| Фреймворк | Astro, `output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'` (узгоджено з `cleanUrls` / `trailingSlash: false` у `vercel.json`) |
+| Мова, типи | TypeScript (`astro/tsconfigs/strict`), Zod-схеми даних у `src/lib/schemas.ts` |
+| Стилі | Tailwind CSS v4 (`@tailwindcss/vite`), токени Daylight High-Contrast UI у `src/styles/global.css`; шрифт Inter самохоститься (`@fontsource-variable/inter`) |
+| Карта | MapLibre GL JS + безкоштовні векторні тайли OpenFreeMap, без API-ключів; динамічний `import()` |
+| Збір черг | Python 3.11+ (стандартна бібліотека + `tzdata`), GitHub Actions `.github/workflows/update-queues.yml` |
+| Хостинг | Vercel (статика з `dist/`), автодеплой з GitHub |
+| Аналітика | Vercel Web Analytics (`@vercel/analytics`), без cookies |
+
+### Сторінки
+
+| URL | Файл | Що на сторінці |
+| --- | --- | --- |
+| `/` | `src/pages/index.astro` + `src/scripts/home-map.ts` | карта з фільтрами (країна, транспорт), Drawer КПП із 4 блоками, таблиця всіх 43 КПП |
+| `/{corridor}` (5) | `src/pages/[corridor]/index.astro` | хаб коридору: `/ua-pl`, `/ua-sk`, `/ua-hu`, `/ua-ro`, `/ua-md` |
+| `/{corridor}/{slug}` (43) | `src/pages/[corridor]/[slug].astro` + `src/scripts/kpp-page.ts` | сторінка КПП: паспорт, офіційна черга, тренд, сервіси, FAQ, сусідні КПП |
+| `/advertise` | `src/pages/advertise.astro` | заявка рекламодавця (Web3Forms) |
+| `/privacy`, `/terms` | `src/pages/*.astro` | політика конфіденційності, умови |
+| `/sitemap.xml` | `src/pages/sitemap.xml.ts` | пререндериться у файл; на нього посилається `public/robots.txt` |
+
+### Основні модулі
+
+| Файл | Призначення |
+| --- | --- |
+| `src/layouts/BaseLayout.astro` | `<head>`: Title, Description, canonical, OpenGraph і Twitter Cards, JSON-LD; Vercel Web Analytics |
+| `src/lib/seo.ts`, `src/lib/ld.ts` | Title ≤ 60 і Description 140–155 символів; JSON-LD `BreadcrumbList`, `Place`, `FAQPage`, `ItemList` |
+| `src/lib/liveStatus.ts`, `src/lib/live.ts` | завантаження `live_status.json` (GitHub Raw → fallback на локальну копію), індекс за КПП, «ковзні» демо-дані |
+| `src/lib/status.ts` | пороги статусів (< 60 / 60–180 / > 180 хв), сірий статус для даних, старших за 120 хв, формат часу за Києвом |
+| `src/scripts/drawer.ts` | HTML Drawer на головній: 4 окремі картки КПП |
+| `src/scripts/share.ts` | кнопка «Поділитися»: `navigator.share` на мобільних, інакше копіювання прямого посилання на сторінку КПП («Посилання скопійовано ✓») |
+| `src/scripts/copy-coords.ts` | кнопка «Копіювати GPS» |
+| `src/scripts/map-preview.ts` | міні-карта на сторінках КПП і коридорів, вантажиться через IntersectionObserver |
+| `scripts/fetch_queues.py` | колектори черг, злиття за пріоритетом, історія 24 год і тренд 3 год |
+| `scripts/build_checkpoints.py` | генерує `src/data/checkpoints.json` з xlsx і словника `ENRICHMENT` (транспорт, графік, опис, FAQ) |
+| `scripts/validate-data.ts` | перевірка даних перед кожною збіркою |
+| `scripts/build_og_image.mjs` | рендерить `public/og-default.png` |
+
+### Соціальні превʼю (Telegram, Viber, Facebook, X)
+
+Кожна сторінка передає в `BaseLayout` власні Title і Description, тож посилання на будь-який із 43 КПП чи 5 коридорів дає в месенджері унікальний заголовок і опис. Набір тегів: `og:title`, `og:description`, `og:url` (канонічна адреса), `og:type`, `og:site_name`, `og:locale`, `og:image` (+ розміри й alt), `twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`, `twitter:image`.
+
+Спільне зображення — `public/og-default.png` (1200×630, фон `#0F2942`, логотип Kordon Live і підзаголовок «Моніторинг черг на кордоні України»). Перегенерувати після зміни дизайну:
+
+```bash
+node scripts/build_og_image.mjs   # потрібен Playwright з Chromium
+```
+
+Абсолютні адреси в `og:url` і `og:image` будуються від `site` в `astro.config.mjs` (`https://kordon.live`). Telegram кешує превʼю: після зміни тегів оновіть його через бота @WebpageBot.
+
+### Дані КПП
+
+- `src/data/checkpoints.json` — 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21). Не редагується вручну: правки транспорту, графіку чи опису вносяться в `ENRICHMENT` у `scripts/build_checkpoints.py`, потім `python3 scripts/build_checkpoints.py`.
+- `src/data/corridors.json` — 5 коридорів.
+- `python3 scripts/sync_checkpoints_from_xlsx.py [xlsx] [--check]` — оновлення координат і назв з нового реєстру без зміни `slug`, описів і FAQ.
 
 ## Збір даних про черги
 
@@ -79,13 +154,18 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 
 Для приватного репозиторію кожен запуск витрачає хвилини GitHub Actions (≈ 1 440 хв/міс при запуску кожні 30 хв; безкоштовний ліміт — 2 000 хв/міс). Для публічного — безкоштовно.
 
-## Змінні середовища (Vercel)
+## Налаштування Vercel
 
-Задаються у Vercel → Project → Settings → Environment Variables (для Production і Preview), після зміни потрібен новий деплой.
+1. **Імпорт проєкту.** Vercel → Add New → Project → репозиторій `kordon_live`. Налаштування збірки підхоплюються з `vercel.json`: `framework: astro`, `buildCommand: npm run build`, `outputDirectory: dist`, `cleanUrls: true`, `trailingSlash: false`. Версія Node — 22.x (Settings → Build and Deployment → Node.js Version).
+2. **Змінні середовища.** Settings → Environment Variables, для Production і Preview. Змінні з префіксом `PUBLIC_` вбудовуються в HTML під час збірки, тому після зміни потрібен новий деплой (Deployments → … → Redeploy).
 
-| Змінна | Призначення |
-| --- | --- |
-| `PUBLIC_WEB3FORMS_KEY` | Ключ [Web3Forms](https://web3forms.com) для форми заявок на `/advertise`. Отримайте ключ на web3forms.com (вкажіть пошту, на яку мають приходити заявки), додайте змінну у Vercel і перезапустіть деплой (Deployments → Redeploy). Ключ публічний за задумом Web3Forms. Без ключа форма показує повідомлення, що приймання заявок налаштовується. |
-| `PUBLIC_LIVE_STATUS_URL` | Необовʼязкова. Інша адреса `live_status.json` замість GitHub Raw цього репозиторію (наприклад, для форку). |
+   | Змінна | Обовʼязкова | Призначення |
+   | --- | --- | --- |
+   | `PUBLIC_WEB3FORMS_KEY` | для форми заявок | Ключ [Web3Forms](https://web3forms.com) для форми на `/advertise`. Отримайте ключ на web3forms.com (вкажіть пошту, на яку мають приходити заявки). Ключ публічний за задумом Web3Forms. Без ключа форма показує повідомлення, що приймання заявок налаштовується. |
+   | `PUBLIC_LIVE_STATUS_URL` | ні | Інша адреса `live_status.json` замість GitHub Raw цього репозиторію (наприклад, для форку або приватного репозиторію з публічним дзеркалом даних). |
 
-`vercel.json` містить `ignoreCommand`: збірка скасовується, якщо останній коміт містить `[skip ci]` (автоматичні оновлення черг), і запускається для всіх інших комітів.
+   Секрет `ECHERHA_X_USER_AGENT` задається **не у Vercel**, а в GitHub (Settings → Secrets and variables → Actions): його використовує лише `scripts/fetch_queues.py`.
+3. **Web Analytics.** Project → Analytics → Enable. Компонент `<Analytics />` з `@vercel/analytics/astro` у `BaseLayout` додає невеликий відкладений скрипт `/_vercel/insights/script.js`, який не блокує рендер і не ставить cookies. Поза Vercel (локально, `astro preview`) він нічого не надсилає. Змінних середовища аналітика не потребує.
+4. **Домен.** Settings → Domains → додайте домен. Якщо він відрізняється від `https://kordon.live`, змініть `site` в `astro.config.mjs`: від нього залежать canonical, `og:url`, `og:image` і `sitemap.xml`.
+5. **Пропуск збірок для оновлень черг.** `vercel.json` містить `ignoreCommand`: збірка скасовується, якщо останній коміт містить `[skip ci]` (автоматичні оновлення черг з GitHub Actions), і запускається для всіх інших комітів.
+6. **Кеш.** `/data/live_status.json` віддається з `Cache-Control: public, max-age=60, s-maxage=300` (`vercel.json` → `headers`).

@@ -5,6 +5,7 @@ import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
 import { renderDrawer, servedTypes } from './drawer.ts';
 import { initCopyCoords } from './copy-coords.ts';
+import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive } from '../lib/live.ts';
 import { fetchLiveStatus } from '../lib/liveStatus.ts';
 import {
@@ -359,6 +360,23 @@ export function initHome(): void {
       : { top: panel.height + 24, bottom: drawerOpen() ? Math.round(mapEl.clientHeight * 0.62) : 70, left: 28, right: 28 };
   };
 
+  /**
+   * Padding for fitBounds on chip clicks: at least { top: 96, bottom: 48, left: 48, right: 48 } so markers never sit
+   * under the filter panel, and more where the panel / drawer actually cover the map (desktop side panel, mobile drawer).
+   */
+  const FIT_MIN_PADDING = { top: 96, bottom: 48, left: 48, right: 48 };
+  const fitPadding = () => {
+    const p = basePadding();
+    return {
+      top: Math.max(p.top, FIT_MIN_PADDING.top),
+      bottom: Math.max(p.bottom, FIT_MIN_PADDING.bottom),
+      left: Math.max(p.left, FIT_MIN_PADDING.left),
+      right: Math.max(p.right, FIT_MIN_PADDING.right),
+    };
+  };
+  /** Country chip zoom cap: two-checkpoint borders (Slovakia) keep regional context instead of zooming in to streets. */
+  const FIT_MAX_ZOOM = 8.5;
+
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /**
@@ -369,7 +387,7 @@ export function initHome(): void {
     if (!map) return;
     const duration = animate && !reducedMotion() ? 900 : 0;
     if (country === 'all') {
-      map.fitBounds(OVERVIEW, { padding: basePadding(), duration, essential: true });
+      map.fitBounds(OVERVIEW, { padding: fitPadding(), maxZoom: FIT_MAX_ZOOM, duration, essential: true });
       return;
     }
     const list = data.checkpoints.filter((c) => c.country === country);
@@ -381,8 +399,7 @@ export function initHome(): void {
         [Math.min(...lons), Math.min(...lats)],
         [Math.max(...lons), Math.max(...lats)],
       ],
-      // maxZoom 9 keeps a little context around two-checkpoint borders (Slovakia).
-      { padding: basePadding(), maxZoom: 9, duration, essential: true },
+      { padding: fitPadding(), maxZoom: FIT_MAX_ZOOM, duration, essential: true },
     );
   }
 
@@ -548,6 +565,7 @@ export function initHome(): void {
   const drawerBody = document.getElementById('drawer-body')!;
   const drawerTitle = document.getElementById('drawer-title')!;
   const drawerKicker = document.getElementById('drawer-kicker')!;
+  const drawerShare = document.getElementById('drawer-share')!;
   let returnFocus: HTMLElement | null = null;
 
   function openDrawer(slug: string, moveCamera: boolean, fly = false) {
@@ -568,6 +586,12 @@ export function initHome(): void {
       staleAfterMin: staleMin(),
     });
     drawerBody.scrollTop = 0;
+    setShare(
+      drawerShare,
+      kppUrl(c.corridor, c.slug),
+      `КПП ${c.title} — черга онлайн · Kordon Live`,
+      shareText(c.title, servedTypes(c), live ? itemsFor(slug) : null, staleMin()),
+    );
 
     if (!wasOpen) {
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -633,6 +657,7 @@ export function initHome(): void {
   });
 
   initCopyCoords();
+  initShare();
 
   // Deep link: /?kpp=<slug>
   const initial = new URL(location.href).searchParams.get('kpp');

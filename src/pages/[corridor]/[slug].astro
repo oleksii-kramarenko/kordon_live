@@ -11,6 +11,7 @@ import { breadcrumbLd, faqLd, placeLd } from '../../lib/ld.ts';
 import { jsonForScript, pickDescription, pickTitle } from '../../lib/seo.ts';
 import { GREEN_CARD, VIGNETTE } from '../../lib/partners.ts';
 import { copyButtonHtml } from '../../scripts/copy-coords.ts';
+import { SHARE_BTN_CLS, shareButtonInner } from '../../scripts/share.ts';
 import { ECHERHA_URL, echerhaFor } from '../../lib/echerha.ts';
 
 export const getStaticPaths = (async () => {
@@ -111,7 +112,21 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
     <p class="mt-2 text-ink-muted">
       {kpp.name_ua} (Україна) — {kpp.name_neighbor} ({corridor.country_to_ua}) · <span class="num">{hours}</span>
     </p>
-    <p id="kpp-summary" class="mt-3 min-h-[32px]" aria-live="polite"></p>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <p id="kpp-summary" class="min-h-[32px]" aria-live="polite"></p>
+      <button
+        id="kpp-share"
+        type="button"
+        data-share
+        data-event="share_kpp"
+        data-share-url={new URL(`/${corridor.slug}/${kpp.slug}`, Astro.site).href}
+        data-share-title={`${h1} — черга онлайн · Kordon Live`}
+        data-share-text={`Черга на ${h1} онлайн — Kordon Live.`}
+        class={`${SHARE_BTN_CLS} shrink-0`}
+        aria-label="Поділитися статусом КПП"
+        set:html={shareButtonInner}
+      ></button>
+    </div>
   </header>
 
   <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">

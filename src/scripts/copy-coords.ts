@@ -12,7 +12,7 @@ export function copyButtonHtml(lat: number, lon: number, cls: string): string {
   return `<button type="button" data-copy-coords="${text}" data-event="copy_coords" class="${cls}" aria-label="Копіювати GPS-координати ${text}">${ICON}<span data-copy-label class="whitespace-nowrap">Копіювати GPS</span></button>`;
 }
 
-async function writeClipboard(text: string): Promise<boolean> {
+export async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

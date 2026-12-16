@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+import { SHARE_BTN_CLS, shareButtonInnerCompact } from '../scripts/share.ts';
 import { hoursLabel, toCorridorLite, toKppLite, type HomeData } from '../lib/home-data.ts';
 
 const checkpoints = (await getCollection('checkpoints')).map((e) => e.data).sort((a, b) => a.id.localeCompare(b.id));
@@ -170,6 +171,7 @@ const chip =
         <p id="drawer-kicker" class="text-xs font-semibold tracking-wide text-ink-muted uppercase"></p>
         <h2 id="drawer-title" tabindex="-1" class="truncate text-lg font-bold text-brand outline-none"></h2>
       </div>
+      <button id="drawer-share" type="button" data-share data-event="share_kpp" class={`${SHARE_BTN_CLS} mt-1 shrink-0 max-[419px]:w-11 max-[419px]:px-0`} aria-label="Поділитися статусом КПП" set:html={shareButtonInnerCompact}></button>
       <button
         id="drawer-close"
         type="button"
