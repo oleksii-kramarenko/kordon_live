@@ -1,0 +1,37 @@
+---
+// Static placeholder that becomes a MapLibre map on scroll-into-view or on «Показати на карті».
+import type { PreviewPoint } from '../scripts/map-preview.ts';
+import { jsonForScript } from '../lib/seo.ts';
+
+interface Props {
+  points: PreviewPoint[];
+  label: string;
+  /** Text under the button, e.g. coordinates of the checkpoint. */
+  caption?: string;
+}
+const { points, label, caption } = Astro.props;
+---
+
+<div data-map-preview data-state="idle" class="group relative h-72 overflow-hidden rounded-xl border border-line bg-[#e9eef2] sm:h-80">
+  <div class="absolute inset-0">
+    <div data-map-canvas class="h-full w-full" role="region" aria-label={label}></div>
+  </div>
+  <div
+    class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_center,#f8fafc_0,#e2e8f0_100%)] p-4 text-center group-data-[state=ready]:hidden"
+  >
+    <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" class="text-accent">
+      <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"></path>
+    </svg>
+    <button
+      type="button"
+      data-map-load
+      class="tap rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-70"
+    >
+      <span class="group-data-[state=loading]:hidden group-data-[state=error]:hidden">Показати на карті</span>
+      <span class="hidden group-data-[state=loading]:inline">Завантаження карти…</span>
+    </button>
+    {caption && <p class="num text-xs text-ink-muted">{caption}</p>}
+    <p class="hidden text-xs text-red-700 group-data-[state=error]:block">Не вдалося завантажити карту. Перевірте зʼєднання й оновіть сторінку.</p>
+  </div>
+  <script type="application/json" set:html={jsonForScript(points)} />
+</div>

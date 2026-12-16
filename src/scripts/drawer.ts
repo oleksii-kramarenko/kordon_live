@@ -15,7 +15,7 @@ import {
   type VehicleType,
 } from '../lib/status.ts';
 
-interface DrawerInput {
+export interface DrawerInput {
   kpp: KppLite;
   corridor: CorridorLite;
   items: Partial<Record<VehicleType, LiveItem>>;
@@ -35,7 +35,7 @@ const btn =
 
 const ECHERHA = 'https://echerha.gov.ua/';
 
-function servedTypes(k: KppLite): VehicleType[] {
+export function servedTypes(k: KppLite): VehicleType[] {
   const v = k.vehicles;
   return (['car', 'truck', 'bus'] as const).filter((t) =>
     t === 'car' ? v.car : t === 'bus' ? v.bus : v.truck_under_7_5t || v.truck_over_7_5t,
@@ -92,17 +92,14 @@ function waitFigure(min: number): string {
   return h ? `${big(h)} <span class="text-sm text-ink-muted">год</span> ${big(m)} <span class="text-sm text-ink-muted">хв</span>` : `${big(m)} <span class="text-sm text-ink-muted">хв</span>`;
 }
 
-function officialQueue(input: DrawerInput): string {
+export function officialQueueBody(input: DrawerInput): string {
   const { kpp, items, live, liveFailed, staleAfterMin } = input;
   const types = servedTypes(kpp);
   const demo = live?.demo ? ' • <span class="font-semibold text-amber-800">Демо-дані</span>' : '';
 
   if (!live) {
-    return card(
-      'Офіційна черга',
-      `<p class="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS.gray.badge}">${liveFailed ? 'Немає свіжих даних' : 'Завантаження…'}</p>
-       <p class="mt-3 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener">єЧерга</a>, ДПСУ</p>`,
-    );
+    return `<p class="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS.gray.badge}">${liveFailed ? 'Немає свіжих даних' : 'Завантаження…'}</p>
+       <p class="mt-3 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener">єЧерга</a>, ДПСУ</p>`;
   }
 
   const rows = types
@@ -131,11 +128,13 @@ function officialQueue(input: DrawerInput): string {
     })
     .join('');
 
-  return card('Офіційна черга', `<ul class="mt-1 divide-y divide-line">${rows}</ul>`);
+  return `<ul class="mt-1 divide-y divide-line">${rows}</ul>`;
 }
 
+const officialQueue = (input: DrawerInput) => card('Офіційна черга', officialQueueBody(input));
+
 // ---------- Block 3 ----------
-function trend(input: DrawerInput): string {
+export function trendBody(input: DrawerInput): string {
   const { kpp, items, live, staleAfterMin } = input;
   const types = servedTypes(kpp);
   const T = {
@@ -160,12 +159,11 @@ function trend(input: DrawerInput): string {
         .join('')
     : `<li class="py-2 text-sm text-ink-muted">Немає свіжих даних</li>`;
 
-  return card(
-    'Тренд зміни черги',
-    `<ul class="mt-1 divide-y divide-line">${rows}</ul>
-     <p class="mt-2 text-xs text-ink-muted">Розрахунковий індикатор за останні 2–3 години, не прогноз часу проходження.</p>`,
-  );
+  return `<ul class="mt-1 divide-y divide-line">${rows}</ul>
+     <p class="mt-2 text-xs text-ink-muted">Розрахунковий індикатор за останні 2–3 години, не прогноз часу проходження.</p>`;
 }
+
+const trend = (input: DrawerInput) => card('Тренд зміни черги', trendBody(input));
 
 // ---------- Block 4 ----------
 function services(input: DrawerInput): string {

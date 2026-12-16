@@ -1,15 +1,19 @@
 ---
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { jsonForScript } from '../lib/seo.ts';
 
 interface Props {
   title: string;
   description: string;
   /** Full-width page without the centred container (used by the map homepage). */
   fullBleed?: boolean;
+  /** schema.org objects, each emitted as its own <script type="application/ld+json"> in <head>. */
+  jsonLd?: object[];
 }
 
-const { title, description, fullBleed = false } = Astro.props;
+const { title, description, fullBleed = false, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -29,6 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {jsonLd.map((obj) => <script type="application/ld+json" is:inline set:html={jsonForScript(obj)} />)}
     <slot name="head" />
   </head>
   <body class="min-h-screen">
@@ -44,5 +49,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         </main>
       )
     }
+    <SiteFooter />
   </body>
 </html>

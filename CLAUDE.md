@@ -36,6 +36,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - `npm run build` спершу запускає `npm run validate`: рівно 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21), без дублів `id`/`slug`/координат, коридори та live-статуси узгоджені з КПП. Збірка падає, якщо перевірка не пройшла.
 - `checkpoints.json` генерується скриптом `python3 scripts/build_checkpoints.py` з xlsx і словника `ENRICHMENT` у скрипті. Правки опису, транспорту чи графіку вносити у скрипт і перегенерувати, а не редагувати JSON вручну.
 - `corridors.json` і демо `live_status.json`: `python3 scripts/build_demo_data.py --now <UTC>`.
+- Демо-дані «ковзні»: якщо `demo: true`, браузер (`src/lib/live.ts` → `rebaseDemo`) зсуває всі `updated_at` на час, що минув від `generated_at`, тож демо не сіріє з часом (навмисно застарілі демо-КПП лишаються сірими). Реальні дані (`demo: false`) не зсуваються.
 - `slug` — стабільна частина URL. Після публікації не змінювати (або додавати редирект у `vercel.json`).
 - Поля `source.vehicles_verified` / `source.hours_verified` = `false`, доки категорії транспорту та графік не звірені з ДПСУ / Мінвідновлення.
 
@@ -44,6 +45,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - `/` — головна: карта MapLibre + фільтри (країна, тип транспорту) + таблиця всіх КПП.
 - `/{corridor_slug}` — хаб коридору, напр. `/ua-pl`.
 - `/{corridor_slug}/{slug}` — сторінка КПП, напр. `/ua-pl/krakivets-korczowa`.
+- `/privacy`, `/terms` — тексти політики та умов. `/sitemap.xml` — статичний ендпоінт `src/pages/sitemap.xml.ts` (пререндериться у файл під час збірки), `public/robots.txt` посилається на нього.
 - Сторінки генеруються з `getStaticPaths()` за content collections. На кожній: унікальні Title (≤60 символів), Description (140–155), H1, хлібні крихти, JSON-LD (`BreadcrumbList`, `Place`, `FAQPage`), блок сусідніх КПП.
 
 ## Візуальний стиль: Daylight High-Contrast UI

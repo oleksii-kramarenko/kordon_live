@@ -4,6 +4,7 @@ import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
 import { renderDrawer } from './drawer.ts';
+import { indexLive, loadLive } from '../lib/live.ts';
 import { DEFAULT_STALE_MIN, STATUS, statusOf, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
@@ -46,15 +47,10 @@ export function initHome(): void {
   };
   const statusFor = (c: KppLite) => statusOf(itemsFor(c.slug)[basisType(c)], staleMin());
 
-  fetch('/data/live_status.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? (r.json() as Promise<LiveData>) : Promise.reject(new Error(String(r.status)))))
+  loadLive()
     .then((d) => {
       live = d;
-      for (const it of d.items) {
-        const row = liveIndex.get(it.slug) ?? {};
-        row[it.vehicle_type] = it;
-        liveIndex.set(it.slug, row);
-      }
+      indexLive(d).forEach((v, k) => liveIndex.set(k, v));
       if (d.demo) document.getElementById('demo-note')?.classList.remove('hidden');
     })
     .catch(() => {
@@ -79,19 +75,6 @@ export function initHome(): void {
     state.country = country;
     state.transport = (fd.get('transport') as TransportFilter) ?? 'all';
     refresh(countryChanged);
-  });
-
-  // Header corridor links act as a country filter on the homepage.
-  document.querySelectorAll<HTMLAnchorElement>('[data-corridor-link]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const corridor = data.corridors.find((c) => c.slug === a.dataset.corridorLink);
-      if (!corridor || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      const input = form.querySelector<HTMLInputElement>(`input[name="country"][value="${corridor.country}"]`);
-      if (input) input.checked = true;
-      form.dispatchEvent(new Event('change'));
-      document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    });
   });
 
   const basisText = () =>

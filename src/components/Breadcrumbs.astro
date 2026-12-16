@@ -1,0 +1,28 @@
+---
+// Visual breadcrumbs. The matching BreadcrumbList JSON-LD is built with `breadcrumbLd()` in src/lib/ld.ts.
+interface Props {
+  items: { name: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Хлібні крихти" class="text-sm text-ink-muted">
+  <ol class="flex flex-wrap items-center gap-x-1.5">
+    {
+      items.map((it, i) => (
+        <li class="flex items-center gap-1.5">
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {it.href && i < items.length - 1 ? (
+            <a href={it.href} class="inline-flex min-h-[44px] items-center text-accent hover:underline">
+              {it.name}
+            </a>
+          ) : (
+            <span aria-current="page" class="inline-flex min-h-[44px] items-center text-ink">
+              {it.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

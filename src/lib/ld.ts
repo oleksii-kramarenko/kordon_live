@@ -1,0 +1,71 @@
+// schema.org JSON-LD builders (emitted in <head> by BaseLayout).
+import type { Checkpoint, Corridor } from './schemas.ts';
+
+const abs = (site: URL | undefined, path: string) => new URL(path, site ?? 'https://kordon.live').href;
+
+export function breadcrumbLd(site: URL | undefined, items: { name: string; href: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: abs(site, it.href) })),
+  };
+}
+
+export function placeLd(site: URL | undefined, c: Checkpoint, corridor: Corridor) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    '@id': `${abs(site, `/${c.corridor_slug}/${c.slug}`)}#place`,
+    name: `Пункт пропуску ${c.title_ua}`,
+    alternateName: [c.name_en, `${c.name_ua} — ${c.name_neighbor}`],
+    description: c.description_ua,
+    url: abs(site, `/${c.corridor_slug}/${c.slug}`),
+    geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon },
+    address: { '@type': 'PostalAddress', addressCountry: 'UA', addressLocality: c.name_ua },
+    containedInPlace: { '@type': 'Country', name: 'Україна' },
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`,
+    publicAccess: true,
+    isAccessibleForFree: true,
+    ...(c.working_hours === '24/7'
+      ? {
+          openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: '00:00',
+            closes: '23:59',
+          },
+        }
+      : {
+          openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: c.working_hours.split('–')[0],
+            closes: c.working_hours.split('–')[1],
+          },
+        }),
+    additionalProperty: [{ '@type': 'PropertyValue', name: 'Кордон', value: corridor.name_ua }],
+  };
+}
+
+export function faqLd(faq: Checkpoint['faq']) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+}
+
+export function itemListLd(site: URL | undefined, corridor: Corridor, checkpoints: Checkpoint[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Пункти пропуску: ${corridor.name_ua}`,
+    numberOfItems: checkpoints.length,
+    itemListElement: checkpoints.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.title_ua,
+      url: abs(site, `/${c.corridor_slug}/${c.slug}`),
+    })),
+  };
+}

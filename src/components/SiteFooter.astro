@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+
+const corridors = (await getCollection('corridors'))
+  .map((e) => e.data)
+  .sort((a, b) => CORRIDOR_SLUGS.indexOf(a.slug) - CORRIDOR_SLUGS.indexOf(b.slug));
+const year = new Date().getFullYear();
+const link = 'tap inline-flex items-center text-sm text-white/80 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-sky-300';
+---
+
+<footer class="mt-10 bg-brand text-white">
+  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3">
+    <div>
+      <p class="font-bold">Kordon Live</p>
+      <p class="mt-2 text-sm text-white/75">
+        Довідник автомобільних пунктів пропуску України. Дані про черги беремо з офіційних джерел (ДПСУ, єЧерга) і завжди показуємо джерело
+        та час оновлення. Сайт не є офіційним ресурсом державних органів.
+      </p>
+    </div>
+    <nav aria-label="Коридори">
+      <p class="text-xs font-semibold tracking-wide text-white/60 uppercase">Кордони</p>
+      <ul class="mt-1">
+        {corridors.map((c) => <li><a href={`/${c.slug}`} class={link}>{c.name_ua}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Інформація">
+      <p class="text-xs font-semibold tracking-wide text-white/60 uppercase">Інформація</p>
+      <ul class="mt-1">
+        <li><a href="/advertise" class={link}>Реклама біля КПП</a></li>
+        <li><a href="/privacy" class={link}>Політика конфіденційності</a></li>
+        <li><a href="/terms" class={link}>Умови використання</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">© <span class="num">{year}</span> Kordon Live</p>
+</footer>

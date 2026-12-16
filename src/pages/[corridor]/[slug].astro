@@ -1,0 +1,278 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MapPreview from '../../components/MapPreview.astro';
+import type { Checkpoint, Corridor } from '../../lib/schemas.ts';
+import { hoursLabel, toCorridorLite, toKppLite } from '../../lib/home-data.ts';
+import { nearestInCorridor } from '../../lib/geo.ts';
+import { breadcrumbLd, faqLd, placeLd } from '../../lib/ld.ts';
+import { jsonForScript, pickDescription, pickTitle } from '../../lib/seo.ts';
+import { GREEN_CARD, VIGNETTE } from '../../lib/partners.ts';
+
+export const getStaticPaths = (async () => {
+  const checkpoints = (await getCollection('checkpoints')).map((e) => e.data);
+  const corridors = (await getCollection('corridors')).map((e) => e.data);
+  return checkpoints.map((kpp) => ({
+    params: { corridor: kpp.corridor_slug, slug: kpp.slug },
+    props: {
+      kpp,
+      corridor: corridors.find((c) => c.slug === kpp.corridor_slug)!,
+      nearest: nearestInCorridor(kpp, checkpoints, 3),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  kpp: Checkpoint;
+  corridor: Corridor;
+  nearest: { kpp: Checkpoint; km: number }[];
+}
+const { kpp, corridor, nearest } = Astro.props;
+
+// Genitive/instrumental forms for "на кордоні з …".
+const WITH: Record<Corridor['country_to'], string> = { PL: 'Польщею', SK: 'Словаччиною', HU: 'Угорщиною', RO: 'Румунією', MD: 'Молдовою' };
+const withCountry = WITH[kpp.country_to];
+const pagePath = `/${kpp.corridor_slug}/${kpp.slug}`;
+const hours = hoursLabel(kpp.working_hours);
+const hoursLower = kpp.working_hours === '24/7' ? 'цілодобово' : `з ${kpp.working_hours.replace('–', ' до ')}`;
+
+const title = pickTitle([
+  `КПП ${kpp.title_ua}: черга на кордоні онлайн`,
+  `КПП ${kpp.title_ua}: черга онлайн`,
+  `${kpp.title_ua}: черга на КПП`,
+  `${kpp.title_ua}: черга`,
+]);
+const description = pickDescription(
+  [
+    `Черга на КПП ${kpp.title_ua} на кордоні з ${withCountry} онлайн: час очікування, кількість авто, тренд, графік роботи, транспорт і маршрут.`,
+    `КПП ${kpp.title_ua}: черга онлайн, час очікування й кількість авто, графік (${hoursLower}), дозволений транспорт, маршрут і FAQ.`,
+    `Черга на КПП ${kpp.title_ua}: час очікування, авто в черзі, графік і маршрут.`,
+  ],
+  ['Дані ДПСУ та єЧерги.', 'Маршрут у Google Maps і Waze.', 'Відповіді на часті питання.', 'Оновлюється.'],
+);
+
+const h1 = `КПП ${kpp.title_ua}`;
+const crumbs = [
+  { name: 'Головна', href: '/' },
+  { name: corridor.name_ua, href: `/${corridor.slug}` },
+  { name: kpp.title_ua, href: pagePath },
+];
+
+const v = kpp.vehicles;
+const allowed: [boolean, string][] = [
+  [v.car, 'Легкові'],
+  [v.bus, 'Автобуси'],
+  [v.truck_under_7_5t, 'Вантажні до 7,5 т'],
+  [v.truck_over_7_5t, 'Вантажні понад 7,5 т'],
+  [v.pedestrian, 'Пішоходи'],
+];
+const yes = allowed.filter(([ok]) => ok).map(([, l]) => l);
+const no = allowed.filter(([ok]) => !ok).map(([, l]) => l.toLowerCase());
+const verified = kpp.source.vehicles_verified && kpp.source.hours_verified;
+
+const coords = `${kpp.lat.toFixed(5)}, ${kpp.lon.toFixed(5)}`;
+const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${kpp.lat},${kpp.lon}`;
+const waze = `https://waze.com/ul?ll=${kpp.lat},${kpp.lon}&navigate=yes`;
+const vignette = VIGNETTE[kpp.country_to];
+
+const pageData = {
+  kpp: toKppLite(kpp),
+  corridor: toCorridorLite(corridor),
+  nearest: nearest.map((n) => n.kpp.slug),
+};
+
+const mapPoints = [
+  { slug: kpp.slug, name: kpp.name_ua, lat: kpp.lat, lon: kpp.lon, href: pagePath, current: true },
+  ...nearest.map(({ kpp: n }) => ({ slug: n.slug, name: n.name_ua, lat: n.lat, lon: n.lon, href: `/${n.corridor_slug}/${n.slug}` })),
+];
+
+const km = (x: number) => (x < 10 ? x.toFixed(1).replace('.', ',') : String(Math.round(x)));
+
+const cardCls = 'rounded-xl border border-line bg-surface p-4 sm:p-5';
+const h2Cls = 'text-sm font-bold tracking-wide text-brand uppercase';
+const btn = 'tap flex items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const partnerBtn = `${btn} w-full justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs), placeLd(Astro.site, kpp, corridor), faqLd(kpp.faq)]}
+>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="mt-1">
+    <p class="text-xs font-semibold tracking-wide text-ink-muted uppercase">Пункт пропуску · Україна — {corridor.country_to_ua}</p>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight text-brand sm:text-3xl">{h1}</h1>
+    <p class="mt-2 text-ink-muted">
+      {kpp.name_ua} (Україна) — {kpp.name_neighbor} ({corridor.country_to_ua}) · <span class="num">{hours}</span>
+    </p>
+    <p id="kpp-summary" class="mt-3 min-h-[32px]" aria-live="polite"></p>
+  </header>
+
+  <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div class="space-y-4">
+      <!-- 1. Паспорт переходу -->
+      <section class={cardCls} aria-labelledby="b1">
+        <h2 id="b1" class={h2Cls}>Паспорт переходу</h2>
+        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt class="text-ink-muted">Україна</dt>
+          <dd class="font-semibold text-ink">{kpp.name_ua}</dd>
+          <dt class="text-ink-muted">{corridor.country_to_ua}</dt>
+          <dd class="font-semibold text-ink">
+            {kpp.name_neighbor}
+            {kpp.name_neighbor_ua !== kpp.name_neighbor && ' '}
+            {kpp.name_neighbor_ua !== kpp.name_neighbor && <span class="font-normal text-ink-muted">({kpp.name_neighbor_ua})</span>}
+          </dd>
+          <dt class="text-ink-muted">Режим роботи</dt>
+          <dd class="num font-semibold text-ink">{hours}</dd>
+          <dt class="text-ink-muted">Координати</dt>
+          <dd class="num text-ink">{coords}</dd>
+        </dl>
+        <h3 class="mt-4 text-xs font-semibold text-ink-muted">Дозволений транспорт</h3>
+        <ul class="mt-1.5 flex flex-wrap gap-1.5">
+          {yes.map((l) => <li class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-900 ring-1 ring-sky-200 ring-inset">✓ {l}</li>)}
+        </ul>
+        {no.length > 0 && <p class="mt-2 text-xs text-ink-muted">Не обслуговує: {no.join(', ')}.</p>}
+        {!verified && <p class="mt-2 text-xs text-ink-muted">Категорії транспорту й графік ще звіряються з ДПСУ та Мінвідновлення.</p>}
+        <p class="mt-4 text-[15px] leading-relaxed text-ink">{kpp.description_ua}</p>
+        <div class="mt-4 grid grid-cols-[1fr_auto] gap-2 sm:max-w-md">
+          <a href={gmaps} target="_blank" rel="noopener" data-event="click_route" class={`${btn} bg-accent text-white hover:bg-sky-700`}>
+            Відкрити в Google Maps
+          </a>
+          <a href={waze} target="_blank" rel="noopener" data-event="click_route" class={`${btn} border border-line bg-white text-ink hover:bg-slate-50`}>
+            Waze
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. Офіційна черга (fills from live_status.json) -->
+      <section class={cardCls} aria-labelledby="b2">
+        <h2 id="b2" class={h2Cls}>Офіційна черга</h2>
+        <div id="live-queue" aria-live="polite">
+          <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Завантаження…</p>
+          <p class="mt-3 text-xs text-ink-muted">
+            Джерело: <a class="text-accent underline" href="https://echerha.gov.ua/" target="_blank" rel="noopener">єЧерга</a>, ДПСУ
+          </p>
+        </div>
+        <noscript><p class="mt-3 text-sm text-ink-muted">Увімкніть JavaScript, щоб побачити поточну чергу, або перевірте її на echerha.gov.ua.</p></noscript>
+      </section>
+
+      <!-- 3. Тренд -->
+      <section class={cardCls} aria-labelledby="b3">
+        <h2 id="b3" class={h2Cls}>Тренд зміни черги</h2>
+        <div id="live-trend">
+          <p class="mt-3 text-sm text-ink-muted">Завантаження…</p>
+          <p class="mt-2 text-xs text-ink-muted">Розрахунковий індикатор за останні 2–3 години, не прогноз часу проходження.</p>
+        </div>
+      </section>
+
+      <!-- 4. Сервіси та реклама поруч -->
+      <section class={cardCls} aria-labelledby="b4">
+        <h2 id="b4" class={h2Cls}>Корисні сервіси та реклама поруч</h2>
+        <h3 class="mt-3 text-sm font-semibold text-ink">Перед поїздкою</h3>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          <a href={GREEN_CARD.href} target="_blank" rel="sponsored noopener" data-event="click_affiliate" class={partnerBtn}>
+            <span aria-hidden="true" class="text-lg">🛡️</span><span class="flex-1 text-left">{GREEN_CARD.label}</span><span aria-hidden="true" class="text-ink-muted">↗</span>
+          </a>
+          <a href={vignette.href} target="_blank" rel="sponsored noopener" data-event="click_affiliate" class={partnerBtn}>
+            <span aria-hidden="true" class="text-lg">🎫</span><span class="flex-1 text-left">{vignette.label}</span><span aria-hidden="true" class="text-ink-muted">↗</span>
+          </a>
+        </div>
+        <p class="mt-2 text-xs text-ink-muted">
+          <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> Посилання можуть бути партнерськими: ми можемо отримати
+          винагороду, для вас ціна не змінюється.
+        </p>
+
+        <h3 class="mt-5 text-sm font-semibold text-ink">Черга та офіційна інформація</h3>
+        <ul class="mt-1 grid gap-x-4 sm:grid-cols-2">
+          <li><a href="https://echerha.gov.ua/" target="_blank" rel="noopener" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">єЧерга — запис у електронну чергу ↗</a></li>
+          <li><a href="https://dpsu.gov.ua/" target="_blank" rel="noopener" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">ДПСУ — контакти й гаряча лінія ↗</a></li>
+          {
+            corridor.official_sources
+              .filter((s) => !/єЧерга|ДПСУ/.test(s.name))
+              .map((s) => (
+                <li><a href={s.url} target="_blank" rel="noopener" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">{s.name} ↗</a></li>
+              ))
+          }
+        </ul>
+
+        <h3 class="mt-5 text-sm font-semibold text-ink">Сервіси поруч із КПП</h3>
+        <a
+          href={`/advertise?kpp=${encodeURIComponent(kpp.slug)}`}
+          data-event="open_advertise_form"
+          class="mt-2 flex min-h-[44px] items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm text-ink-muted hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl">+</span>
+          <span><span class="block font-semibold text-ink">Розмістити свій бізнес / рекламу тут</span>Паркінг, СТО, страхування, брокер чи готель біля КПП {kpp.name_ua}</span>
+        </a>
+        <p class="mt-2 text-xs text-ink-muted">Рекламні місця позначаються як «Реклама».</p>
+      </section>
+    </div>
+
+    <aside class="space-y-4">
+      <section aria-labelledby="map-h">
+        <h2 id="map-h" class="sr-only">КПП {kpp.title_ua} на карті</h2>
+        <MapPreview points={mapPoints} label={`Карта: КПП ${kpp.title_ua} і найближчі переходи`} caption={coords} />
+      </section>
+
+      <section class={cardCls} aria-labelledby="alt-h">
+        <h2 id="alt-h" class={h2Cls}>Найближчі альтернативні КПП у цьому напрямку</h2>
+        <ul class="mt-2 divide-y divide-line">
+          {
+            nearest.map(({ kpp: n, km: d }) => (
+              <li>
+                <a href={`/${n.corridor_slug}/${n.slug}`} class="flex min-h-[44px] items-center gap-3 py-2.5 hover:bg-slate-50">
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-semibold text-accent">{n.title_ua}</span>
+                    <span class="num block text-xs text-ink-muted">
+                      ≈ {km(d)} км по прямій · {hoursLabel(n.working_hours)}
+                    </span>
+                    <span class="mt-1 block" data-alt-status={n.slug} />
+                  </span>
+                  <span aria-hidden="true" class="text-ink-muted">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={`/${corridor.slug}`} class="tap mt-2 inline-flex items-center text-sm font-semibold text-accent hover:underline">
+          Усі КПП: {corridor.name_ua} ({corridor.checkpoints_count}) →
+        </a>
+      </section>
+    </aside>
+  </div>
+
+  <section class="mt-6" aria-labelledby="faq-h">
+    <h2 id="faq-h" class="text-xl font-bold text-brand">Часті питання про КПП {kpp.title_ua}</h2>
+    <div class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      {
+        kpp.faq.map((f, i) => (
+          <details class="group" open={i === 0}>
+            <summary class="flex min-h-[44px] cursor-pointer list-none items-center gap-3 px-4 py-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <span class="flex-1">{f.q}</span>
+              <span aria-hidden="true" class="text-ink-muted transition-transform group-open:rotate-180">⌄</span>
+            </summary>
+            <p class="px-4 pb-4 text-[15px] leading-relaxed text-ink-muted">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <p class="mt-6 text-xs text-ink-muted">
+    Джерело реєстру КПП: {kpp.source.registry}, стан на <span class="num">{new Date(kpp.source.status_date).toLocaleDateString('uk-UA')}</span>. Kordon Live не є
+    офіційним ресурсом ДПСУ — перед поїздкою перевіряйте інформацію в офіційних джерелах.
+  </p>
+
+  <script id="kpp-data" type="application/json" set:html={jsonForScript(pageData)} />
+</BaseLayout>
+
+<script>
+  import { initKppPage } from '../../scripts/kpp-page.ts';
+  import { initAllMapPreviews } from '../../scripts/map-preview.ts';
+  initKppPage();
+  initAllMapPreviews();
+</script>
