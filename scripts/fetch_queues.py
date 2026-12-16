@@ -279,6 +279,18 @@ def is_main_lane(label: str) -> bool:
     return not any(x in l for x in ("порожн", "паливовоз", "товари 1-24", "уктзед"))
 
 
+def echerha_wait(row: dict) -> Any:
+    """v5 layout (seen 16.12.2026): row["timing"]["header"] = {"label": "Час очікування", "text": "12 год 34 хв"}.
+    Scheduled bus lanes have no «Час очікування» block, so they get no wait. Older/flat layouts: WAIT_KEYS."""
+    timing = row.get("timing")
+    if isinstance(timing, dict):
+        for block in (timing.get("header"), timing.get("additional")):
+            if isinstance(block, dict) and "очікування" in str(block.get("label", "")).lower():
+                return block.get("text")
+        return None
+    return _first(row, WAIT_KEYS)
+
+
 def _echerha_rows(payload: Any) -> list[dict]:
     rows = [d for d in _iter_dicts(payload) if isinstance(_first(d, NAME_KEYS), str)
             and LANE_SPLIT.search(_first(d, NAME_KEYS))]
@@ -311,11 +323,8 @@ def collect_echerha(ctx: Context) -> list[Observation]:
             errors.append(f"{vtype}: no checkpoint rows found (top-level keys: {list(payload)[:10] if isinstance(payload, dict) else type(payload).__name__})")
             continue
         log(f"  echerha/{vtype}: {len(rows)} lanes; keys of first row: {sorted(rows[0].keys())}")
-        sample = next((r for r in rows if r.get("vehicle_in_active_queues_counts")), rows[0])
-        log(f"  echerha/{vtype}: sample row (no lat/lng): " + json.dumps(
-            {k: v for k, v in sample.items() if k not in ("lat", "lng")}, ensure_ascii=False)[:800])
 
-        raw_waits = [_first(r, WAIT_KEYS) for r in rows]
+        raw_waits = [echerha_wait(r) for r in rows]
         unit = wait_unit_env
         if unit == "auto":
             nums = [v for v in raw_waits if isinstance(v, (int, float)) and not isinstance(v, bool)]

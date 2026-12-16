@@ -75,11 +75,14 @@ class GranicaTest(unittest.TestCase):
 
 
 class EcherhaTest(unittest.TestCase):
-    """The real JSON layout of back.echerha.gov.ua/api/v5/workload is undocumented; this payload is SYNTHETIC
-    and only checks that the defensive parser copes with a plausible shape."""
+    """First row: the real v5 layout (16.12.2026). The others: a flat layout the parser also accepts."""
 
     def test_synthetic_payload(self):
         payload = {"data": [
+            # v5 layout as returned on 16.12.2026
+            {"id": 88, "title": "Грушів – Будомєж (для вантажівок ≤ 7,5 тонн)", "is_paused": True, "for_vehicle_type": 1,
+             "timing": {"header": {"text": "12 год 34 хв", "label": "Час очікування"}, "additional": None, "notice": None},
+             "vehicle_in_active_queues_counts": 61},
             {"id": 1, "title": "Ягодин – Дорогуськ (для вантажівок ≥ 7,5 тонн)", "vehicles_count": 1214, "wait_time": 8280},
             {"id": 2, "title": "Ягодин – Дорогуськ (для порожніх вантажівок ≥ 7,5 тонн)", "vehicles_count": 1555, "wait_time": 13740},
             {"id": 3, "title": "Орлівка – Ісакча (для вантажівок ≥ 3,5 тонн)", "vehicles_count": 496, "wait_time": 6240},
@@ -88,8 +91,10 @@ class EcherhaTest(unittest.TestCase):
             (Path(d) / "echerha_workload_1.json").write_text(json.dumps(payload, ensure_ascii=False))
             ctx = fq.Context(CPS, NOW, Path(d), M)
             obs = fq.collect_echerha(ctx)
-        self.assertEqual(len(obs), 1)
-        o = obs[0]
+        self.assertEqual(len(obs), 2)
+        g = next(o for o in obs if o.slug == "hrushiv-budomierz")
+        self.assertEqual((g.vehicles_cnt, g.wait_min), (61, 754))
+        o = next(o for o in obs if o.slug == "yahodyn-dorohusk")
         self.assertEqual((o.slug, o.vehicle_type), ("yahodyn-dorohusk", "truck"))
         self.assertEqual(o.wait_min, 8280)  # main lane only, minutes (max ≤ 20160 → minutes)
         self.assertEqual(o.vehicles_cnt, 1214)
