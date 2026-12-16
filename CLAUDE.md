@@ -1,0 +1,100 @@
+# Kordon Live — правила проєкту (Етап 0–1)
+
+Kordon Live — карта та довідник 43 діючих автомобільних пунктів пропуску (КПП) України на кордонах з Польщею, Словаччиною, Угорщиною, Румунією та Молдовою, з окремими SEO-сторінками для кожного КПП і коридору. Джерело вимог: `Kordon_Live_Blueprint_2.0.docx` (Етап 0 і Етап 1). Мова інтерфейсу — українська.
+
+## Стек (не змінювати без окремого рішення)
+
+- **Astro** у режимі `output: 'static'` (SSG). Кожна сторінка — готовий HTML на етапі збірки.
+- **TypeScript** (`astro/tsconfigs/strict`). Перевірка: `npm run check`.
+- **Tailwind CSS v4** через `@tailwindcss/vite`. Дизайн-токени задані в `src/styles/global.css` (`@theme`), окремого `tailwind.config` немає.
+- **MapLibre GL JS** + безкоштовні векторні тайли **OpenFreeMap** (`https://tiles.openfreemap.org/styles/liberty` або `positron`). Без API-ключів.
+- Шрифт **Inter** самохоститься через `@fontsource-variable/inter` (без Google Fonts).
+
+## Деплой
+
+- **Vercel**, автодеплой з GitHub. Статична збірка у `dist/`, налаштування в `vercel.json`:
+  `framework: astro`, `buildCommand: npm run build`, `outputDirectory: dist`, `cleanUrls: true`, `trailingSlash: false`.
+- `/data/live_status.json` віддається з `Cache-Control: public, max-age=60, s-maxage=300`.
+- В `astro.config.mjs` `trailingSlash: 'never'` і `build.format: 'file'`, щоб URL збігалися з `cleanUrls`/`trailingSlash` у Vercel. Не змінювати одне без іншого.
+
+## Заборонено на Етапі 1
+
+- Бази даних (PostgreSQL/Supabase/KV тощо), Docker, серверні/edge-функції, SSR-адаптери, API-роути Astro.
+- Платні API та сервіси з ключами (Google Maps, Mapbox, TomTom, HERE).
+- Авторизація, кабінети, оплати. Форма заявки рекламодавця — лише зовнішній безкоштовний конструктор (Tally.so / Web3Forms).
+
+## Дані
+
+| Файл | Що містить |
+| --- | --- |
+| `src/data/checkpoints.json` | 43 КПП: `id`, `slug`, `corridor_slug`, `name_ua`, `name_neighbor`, `country_to`, `lat`, `lon`, `vehicles`, `working_hours`, `description_ua`, `faq` та службові поля |
+| `src/data/corridors.json` | 5 коридорів: `ua-pl`, `ua-sk`, `ua-hu`, `ua-ro`, `ua-md` |
+| `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері. Зараз **демо** (`"demo": true`) |
+| `data/source/ukr_border_crossings.xlsx` | Вихідний реєстр (стан на 10.06.2026) |
+
+- Схеми даних — `src/lib/schemas.ts` (Zod). Їх використовують і content collections (`src/content.config.ts`), і `scripts/validate-data.ts`.
+- `npm run build` спершу запускає `npm run validate`: рівно 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21), без дублів `id`/`slug`/координат, коридори та live-статуси узгоджені з КПП. Збірка падає, якщо перевірка не пройшла.
+- `checkpoints.json` генерується скриптом `python3 scripts/build_checkpoints.py` з xlsx і словника `ENRICHMENT` у скрипті. Правки опису, транспорту чи графіку вносити у скрипт і перегенерувати, а не редагувати JSON вручну.
+- `corridors.json` і демо `live_status.json`: `python3 scripts/build_demo_data.py --now <UTC>`.
+- `slug` — стабільна частина URL. Після публікації не змінювати (або додавати редирект у `vercel.json`).
+- Поля `source.vehicles_verified` / `source.hours_verified` = `false`, доки категорії транспорту та графік не звірені з ДПСУ / Мінвідновлення.
+
+## URL-структура
+
+- `/` — головна: карта MapLibre + фільтри (країна, тип транспорту) + таблиця всіх КПП.
+- `/{corridor_slug}` — хаб коридору, напр. `/ua-pl`.
+- `/{corridor_slug}/{slug}` — сторінка КПП, напр. `/ua-pl/krakivets-korczowa`.
+- Сторінки генеруються з `getStaticPaths()` за content collections. На кожній: унікальні Title (≤60 символів), Description (140–155), H1, хлібні крихти, JSON-LD (`BreadcrumbList`, `Place`, `FAQPage`), блок сусідніх КПП.
+
+## Візуальний стиль: Daylight High-Contrast UI
+
+| Токен (Tailwind) | HEX | Призначення |
+| --- | --- | --- |
+| `bg-page` | `#F8FAFC` | фон сторінок |
+| `bg-surface` | `#FFFFFF` | поверхні карток |
+| `border-line` | `#E2E8F0` | рамки, роздільники |
+| `text-ink` | `#0F172A` | основний текст |
+| `text-ink-muted` | `#475569` | другорядний текст |
+| `bg-brand` / `text-brand` | `#0F2942` | брендовий темно-синій (шапка, заголовки) |
+| `text-accent` / `bg-accent` | `#0284C7` | функціональний акцент (посилання, кнопки дій, фокус) |
+
+Статуси черг (колір маркера/іконки + бейдж):
+
+| Статус | Маркер | Бейдж |
+| --- | --- | --- |
+| Зелений — мала черга | `#16A34A` (`status-green`) | `bg-emerald-100 text-emerald-800` |
+| Жовтий — помірна | `#D97706` (`status-yellow`) | `bg-amber-100 text-amber-800` |
+| Червоний — велика | `#DC2626` (`status-red`) | `bg-red-100 text-red-800` |
+| Сірий — немає свіжих даних | `#64748B` (`status-gray`) | `bg-slate-100 text-slate-600` |
+
+- Пороги за `official_wait_min`: < 60 хв — зелений, 60–180 хв — жовтий, > 180 хв — червоний.
+- Сірий, якщо `updated_at` старіший за `stale_after_min` (120 хв) або значення відсутнє. Текст: «Дані не оновлювалися з [час]. Перевірте офіційне джерело». Ніколи не показувати застарілий «зелений».
+- Колір ніколи не єдиний носій інформації: поруч завжди текст статусу та число.
+- Шрифт Inter; усі числа (кількість авто, хвилини, час) — з `tabular-nums` (утиліта `num`).
+- Мінімальний розмір будь-якого клікабельного елемента — **44×44 px** (утиліта `tap`).
+- Mobile-first: понад 80% користувачів — зі смартфона в дорозі.
+
+## Картка КПП — 4 чітко розділені блоки
+
+Кожен блок — окрема картка (`bg-surface border border-line rounded-xl`) з власним заголовком. Дані різних блоків не змішувати в одну цифру.
+
+1. **Паспорт переходу** — назви обох сторін (`name_ua` (UA) — `name_neighbor` (країна)), координати й кнопки «Відкрити в Google Maps / Waze», дозволений транспорт (легкові, автобуси, вантажівки до/понад 7,5 т, пішоходи), режим роботи, опис `description_ua`.
+2. **Офіційна черга** — `official_vehicles_cnt` і `official_wait_min` окремо для кожного типу транспорту; обовʼязково **назва джерела** (`source_name`) і **час оновлення** («Оновлено 14 хв тому»).
+3. **Тренд зміни черги** — ▲ зростає / ▬ стабільна / ▼ зменшується за 2–3 год (`trend`, `trend_delta_3h`). Це розрахунковий індикатор, не прогноз часу.
+4. **Корисні сервіси та реклама поруч** — посилання на єЧергу, гарячі лінії, чати водіїв, сервіси поруч і кнопка «Розмістити свій бізнес / рекламу тут». Партнерські/рекламні посилання позначати явно.
+
+## Продуктивність
+
+- MapLibre (≈ 200 КБ+) не вантажити на сторінках КПП і коридорів, доки карта не потрапила у видиму зону (IntersectionObserver) або користувач не натиснув «Показати на карті». На головній — `client:visible` / динамічний `import()`.
+- Цілі: LCP < 2,0 с, CLS < 0,05, HTML+CSS сторінки КПП ≤ 60–80 КБ.
+- `live_status.json` завантажується в браузері `fetch()` після рендеру; статичний HTML має коректно виглядати й без нього.
+
+## Команди
+
+```bash
+npm install
+npm run dev        # локальний сервер
+npm run validate   # перевірка даних
+npm run check      # перевірка типів Astro/TS
+npm run build      # validate + astro build → dist/
+```

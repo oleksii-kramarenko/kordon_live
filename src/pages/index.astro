@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+
+// Stage 1 placeholder: verifies the data pipeline and design tokens.
+// The MapLibre map, corridor hubs and checkpoint pages are built on top of this.
+const checkpoints = (await getCollection('checkpoints')).sort((a, b) => a.data.id.localeCompare(b.data.id));
+const corridors = (await getCollection('corridors')).sort(
+  (a, b) => CORRIDOR_SLUGS.indexOf(a.data.slug) - CORRIDOR_SLUGS.indexOf(b.data.slug),
+);
+---
+
+<BaseLayout
+  title="Kordon Live — черги на кордоні України онлайн, карта КПП"
+  description="Карта та довідник 43 діючих автомобільних пунктів пропуску України на кордонах з Польщею, Словаччиною, Угорщиною, Румунією та Молдовою."
+>
+  <h1 class="text-2xl font-bold text-brand sm:text-3xl">Пункти пропуску України</h1>
+  <p class="mt-2 text-ink-muted">
+    <span class="num font-semibold text-ink">{checkpoints.length}</span> діючих автомобільних КПП на{' '}
+    <span class="num">{corridors.length}</span> напрямках.
+  </p>
+
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      corridors.map(({ data: c }) => (
+        <li class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="font-semibold text-ink">{c.name_ua}</h2>
+          <p class="num mt-1 text-sm text-ink-muted">{c.checkpoints_count} КПП</p>
+          <ul class="mt-3 space-y-1 text-sm">
+            {checkpoints
+              .filter((cp) => cp.data.corridor_slug === c.slug)
+              .map((cp) => (
+                <li class="text-ink-muted">{cp.data.title_ua}</li>
+              ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

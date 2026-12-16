@@ -1,0 +1,246 @@
+[
+  {
+    "id": "ua-pl",
+    "slug": "ua-pl",
+    "country_from": "UA",
+    "country_to": "PL",
+    "name_ua": "Україна — Польща",
+    "country_to_ua": "Польща",
+    "title_ua": "Кордон Україна — Польща: усі пункти пропуску, черги та правила перетину",
+    "description_ua": "Найзавантаженіший напрямок для легкових авто та вантажного транзиту до ЄС. Дев'ять автомобільних КПП у Волинській та Львівській областях, від Ягодина до Смільниці.",
+    "checkpoints_count": 9,
+    "checkpoint_slugs": [
+      "yahodyn-dorohusk",
+      "ustyluh-zosin",
+      "uhryniv-dolhobyczow",
+      "rava-ruska-hrebenne",
+      "hrushiv-budomierz",
+      "krakivets-korczowa",
+      "shehyni-medyka",
+      "nyzhankovychi-malhowice",
+      "smilnytsia-kroscienko"
+    ],
+    "center": [
+      23.3887,
+      50.2135
+    ],
+    "bounds": [
+      [
+        22.5514,
+        49.3311
+      ],
+      [
+        24.2933,
+        51.3378
+      ]
+    ],
+    "official_sources": [
+      {
+        "name": "єЧерга",
+        "url": "https://echerha.gov.ua/"
+      },
+      {
+        "name": "ДПСУ",
+        "url": "https://dpsu.gov.ua/"
+      },
+      {
+        "name": "Straż Graniczna (granica.gov.pl)",
+        "url": "https://granica.gov.pl/"
+      }
+    ]
+  },
+  {
+    "id": "ua-sk",
+    "slug": "ua-sk",
+    "country_from": "UA",
+    "country_to": "SK",
+    "name_ua": "Україна — Словаччина",
+    "country_to_ua": "Словаччина",
+    "title_ua": "Кордон Україна — Словаччина: пункти пропуску, черги та правила перетину",
+    "description_ua": "Короткий гірський відрізок кордону на Закарпатті з двома автомобільними КПП: вантажним Ужгородом та легковим Малим Березним.",
+    "checkpoints_count": 2,
+    "checkpoint_slugs": [
+      "malyi-bereznyi-ubla",
+      "uzhhorod-vysne-nemecke"
+    ],
+    "center": [
+      22.3432,
+      48.7687
+    ],
+    "bounds": [
+      [
+        22.1157,
+        48.5036
+      ],
+      [
+        22.5706,
+        49.0337
+      ]
+    ],
+    "official_sources": [
+      {
+        "name": "єЧерга",
+        "url": "https://echerha.gov.ua/"
+      },
+      {
+        "name": "ДПСУ",
+        "url": "https://dpsu.gov.ua/"
+      }
+    ]
+  },
+  {
+    "id": "ua-hu",
+    "slug": "ua-hu",
+    "country_from": "UA",
+    "country_to": "HU",
+    "name_ua": "Україна — Угорщина",
+    "country_to_ua": "Угорщина",
+    "title_ua": "Кордон Україна — Угорщина: пункти пропуску, черги та правила перетину",
+    "description_ua": "Шість автомобільних КПП на Закарпатті, від вантажного Чопа (Тиса) до малих денних переходів Дзвінкове та Велика Паладь.",
+    "checkpoints_count": 6,
+    "checkpoint_slugs": [
+      "chop-zahony",
+      "dzvinkove-lonya",
+      "kosyno-barabas",
+      "luzhanka-beregsurany",
+      "vylok-tiszabecs",
+      "velyka-palad-nagyhodos"
+    ],
+    "center": [
+      22.537,
+      48.2029
+    ],
+    "bounds": [
+      [
+        22.0201,
+        47.8292
+      ],
+      [
+        23.0142,
+        48.5686
+      ]
+    ],
+    "official_sources": [
+      {
+        "name": "єЧерга",
+        "url": "https://echerha.gov.ua/"
+      },
+      {
+        "name": "ДПСУ",
+        "url": "https://dpsu.gov.ua/"
+      },
+      {
+        "name": "Rendőrség — Határinfó",
+        "url": "https://www.police.hu/"
+      }
+    ]
+  },
+  {
+    "id": "ua-ro",
+    "slug": "ua-ro",
+    "country_from": "UA",
+    "country_to": "RO",
+    "name_ua": "Україна — Румунія",
+    "country_to_ua": "Румунія",
+    "title_ua": "Кордон Україна — Румунія: пункти пропуску, черги та правила перетину",
+    "description_ua": "П'ять автомобільних КПП на Закарпатті та Буковині, головний з яких — Порубне — Серет на трасі до Сучави і далі на Балкани.",
+    "checkpoints_count": 5,
+    "checkpoint_slugs": [
+      "diakove-halmeu",
+      "solotvyno-sighetu-marmatiei",
+      "krasnoilsk-vicovu-de-sus",
+      "porubne-siret",
+      "diakivtsi-racovat"
+    ],
+    "center": [
+      24.9676,
+      47.9953
+    ],
+    "bounds": [
+      [
+        22.8522,
+        47.7907
+      ],
+      [
+        26.4307,
+        48.2493
+      ]
+    ],
+    "official_sources": [
+      {
+        "name": "єЧерга",
+        "url": "https://echerha.gov.ua/"
+      },
+      {
+        "name": "ДПСУ",
+        "url": "https://dpsu.gov.ua/"
+      },
+      {
+        "name": "Poliția de Frontieră",
+        "url": "https://www.politiadefrontiera.ro/"
+      }
+    ]
+  },
+  {
+    "id": "ua-md",
+    "slug": "ua-md",
+    "country_from": "UA",
+    "country_to": "MD",
+    "name_ua": "Україна — Молдова",
+    "country_to_ua": "Молдова",
+    "title_ua": "Кордон Україна — Молдова: усі пункти пропуску, черги та правила перетину",
+    "description_ua": "Найбільша кількість переходів: 21 автомобільний КПП у Чернівецькій, Вінницькій та Одеській областях, включно з трасою Одеса — Рені через Паланку.",
+    "checkpoints_count": 21,
+    "checkpoint_slugs": [
+      "mamalyha-criva",
+      "podvirivka-lipcani",
+      "zelena-medveja",
+      "kelmentsi-larga",
+      "rossoshany-briceni",
+      "vashkivtsi-grimancauti",
+      "sokyriany-clocusna",
+      "sokyriany-ocnita",
+      "mohyliv-podilskyi-otaci",
+      "bronnytsia-unguri",
+      "maiaky-udobne-palanca",
+      "starokozache-tudora",
+      "lisne-saiti",
+      "serpneve-basarabeasca",
+      "maloiaroslavets-pershyi-ceadir-lunga",
+      "novi-troiany-ceadir-lunga",
+      "zaliznychne-cairaclia",
+      "tabaky-mirnoe",
+      "vynohradivka-vulcanesti",
+      "dolynske-cismichioi",
+      "reni-giurgiulesti"
+    ],
+    "center": [
+      28.1075,
+      47.127
+    ],
+    "bounds": [
+      [
+        26.4732,
+        45.3316
+      ],
+      [
+        30.2374,
+        48.5949
+      ]
+    ],
+    "official_sources": [
+      {
+        "name": "єЧерга",
+        "url": "https://echerha.gov.ua/"
+      },
+      {
+        "name": "ДПСУ",
+        "url": "https://dpsu.gov.ua/"
+      },
+      {
+        "name": "Poliția de Frontieră a Republicii Moldova",
+        "url": "https://www.border.gov.md/"
+      }
+    ]
+  }
+]
