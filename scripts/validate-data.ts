@@ -11,6 +11,7 @@ const EXPECTED_BY_CORRIDOR = { 'ua-pl': 9, 'ua-sk': 2, 'ua-hu': 6, 'ua-ro': 5, '
 const read = (p: string): unknown => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const errors: string[] = [];
 const fail = (msg: string) => errors.push(msg);
+const warnings: string[] = [];
 
 function parse<T extends z.ZodType>(schema: T, data: unknown, label: string): z.infer<T> | null {
   const r = schema.safeParse(data);
@@ -62,9 +63,29 @@ if (live) {
   if (unknown.length) fail(`live_status.json: unknown checkpoints: ${[...new Set(unknown.map((i) => i.slug))].join(', ')}`);
   const pairs = dupes(live.items.map((i) => `${i.slug}/${i.vehicle_type}`));
   if (pairs.length) fail(`live_status.json: duplicate entries: ${pairs.join(', ')}`);
+
+  // ETL metrics (optional: older files have only ok / items / error). When present they must agree with the old fields.
+  const srcs = live.sources ?? [];
+  const sd = dupes(srcs.map((s) => s.id));
+  if (sd.length) fail(`live_status.json: duplicate source id: ${sd.join(', ')}`);
+  for (const s of srcs) {
+    const where = `live_status.json: sources.${s.id}`;
+    if (s.items_count !== undefined && s.items_count !== s.items) fail(`${where}: items_count ${s.items_count} != items ${s.items}`);
+    if (s.status === 'ok' && !s.ok) fail(`${where}: status "ok" but ok: false`);
+    if ((s.status === 'error' || s.status === 'disabled') && s.ok) fail(`${where}: status "${s.status}" but ok: true`);
+    if (s.status && s.status !== 'ok' && !s.error) fail(`${where}: status "${s.status}" without an error message`);
+    if (s.last_success_at && s.last_success_at > live.generated_at)
+      warnings.push(`${where}: last_success_at ${s.last_success_at} is after generated_at ${live.generated_at}`);
+  }
+  if (live.etl) {
+    const problemSources = srcs.filter((s) => s.status === 'error' || s.status === 'degraded').length;
+    if (live.etl.status === 'ok' && (problemSources > 0 || live.etl.problems.length > 0))
+      fail('live_status.json: etl.status is "ok" but there are problems / failing sources');
+    if (live.etl.status === 'alert' && live.etl.problems.length === 0) fail('live_status.json: etl.status is "alert" without problems');
+    if (live.etl.status === 'alert') warnings.push(`live_status.json: last collection run reported problems:\n  ${live.etl.problems.join('\n  ')}`);
+  }
 }
 
-const warnings: string[] = [];
 if (partners) {
   const ads = partners.checkpoint_ads;
   const d = dupes(ads.map((a) => a.id));

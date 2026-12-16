@@ -25,6 +25,11 @@ Architecture (see README → «Збір даних про черги»):
   * The result is validated against the live_status.json schema (src/lib/schemas.ts → liveStatusSchema) and
     written atomically. If it does not validate, nothing is written and the previous file stays live.
     Source errors in the JSON are short public messages: no response bodies, no tracebacks.
+  * ETL metrics: every source in sources[] gets status (ok | degraded | error | disabled), items_count,
+    duration_ms and last_success_at; the run as a whole gets the top-level "etl" block. A source that answers
+    with an error, nothing usable, a partial failure or a sharp drop in records is flagged, and a Telegram
+    alert is sent when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set (scripts/telegram_alert.py). No alert
+    while everything works; an unchanged problem is repeated at most every ALERT_REPEAT_HOURS.
 
 Only the Python standard library is used (see scripts/requirements.txt).
 """
@@ -38,6 +43,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.request
@@ -47,6 +53,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Iterable
 from zoneinfo import ZoneInfo
+
+from telegram_alert import run_url, send_telegram, telegram_config
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKPOINTS = ROOT / "src" / "data" / "checkpoints.json"
@@ -68,6 +76,13 @@ USER_AGENT = os.environ.get(
 )
 
 VEHICLE_TYPES = ("car", "truck", "bus")
+
+# ETL monitoring (see README → «Моніторинг і сповіщення»).
+SOURCE_STATUSES = ("ok", "degraded", "error", "disabled")
+MIN_FRESH_ITEMS = 15        # fewer fresh items than this in one run → alert
+DROP_RATIO = 0.5            # a source that returns less than half of its previous count → degraded
+DROP_MIN_PREVIOUS = 4       # …but only when the previous run had at least this many records
+ALERT_REPEAT_HOURS = 6      # the same unchanged problem is re-sent at most this often
 
 
 def log(msg: str) -> None:
@@ -113,12 +128,19 @@ class SourceUnavailable(Exception):
     """The source cannot be used right now (not configured, blocked, no public endpoint)."""
 
 
+class SourceDisabled(SourceUnavailable):
+    """The source is switched off on purpose (no public endpoint, required secret not set): status "disabled",
+    never an alert. Subclass of SourceUnavailable, so older callers that catch that still work."""
+
+
 @dataclass
 class Context:
     checkpoints: list[dict]
     now: datetime
     offline_dir: Path | None
     matcher: "CheckpointMatcher"
+    # Partial failures of the collector that is running (some sub-requests failed, others gave data).
+    warnings: list[str] = field(default_factory=list)
 
     def http_get(self, url: str, headers: dict[str, str] | None = None, offline_name: str | None = None) -> bytes:
         if self.offline_dir is not None:
@@ -316,7 +338,7 @@ def _echerha_rows(payload: Any) -> list[dict]:
 def collect_echerha(ctx: Context) -> list[Observation]:
     xua = os.environ.get("ECHERHA_X_USER_AGENT", "").strip()
     if not xua and ctx.offline_dir is None:
-        raise SourceUnavailable(
+        raise SourceDisabled(
             "ECHERHA_X_USER_AGENT is not set: back.echerha.gov.ua/api/v5/workload answers HTTP 400 without it"
         )
     wait_unit_env = os.environ.get("ECHERHA_WAIT_UNIT", "auto")  # auto | s | min
@@ -387,6 +409,7 @@ def collect_echerha(ctx: Context) -> list[Observation]:
         raise SourceUnavailable("; ".join(errors))
     for e in errors:
         log(f"  echerha: partial failure: {e}")
+        ctx.warnings.append(f"partial failure: {e}")
     return out
 
 
@@ -401,7 +424,7 @@ def collect_echerha(ctx: Context) -> list[Observation]:
 
 
 def collect_dpsu(ctx: Context) -> list[Observation]:
-    raise SourceUnavailable(
+    raise SourceDisabled(
         "no public queue endpoint: dpsu.gov.ua is behind a Cloudflare challenge (HTTP 403) and publishes no open API"
     )
 
@@ -657,6 +680,7 @@ def collect_ro(ctx: Context) -> list[Observation]:
         raise SourceUnavailable("; ".join(errors) or "politiadefrontiera.ro: no UA–RO crossing found")
     for e in errors:
         log(f"  ro: partial failure: {e}")
+        ctx.warnings.append(f"partial failure: {e}")
     if unmapped:
         log(f"  ro: {len(unmapped)} crossings outside the UA–RO checkpoints skipped")
     return _merge_directions(per_dir, RO_DIRS[2], RO_SOURCE, ctx.now)
@@ -930,9 +954,33 @@ def validate_live(live: dict, checkpoints: list[dict]) -> list[str]:
         if "trend_delta_3h" in it and (not isinstance(it["trend_delta_3h"], int) or it.get("trend_delta_unit") not in ("vehicles", "min")):
             errs.append(f"{where}: trend_delta")
     for s in live.get("sources", []):
+        where = f"sources.{s.get('id')}"
         err = s.get("error")
         if err is not None and (not isinstance(err, str) or err != clean_text(err, 200) or "Traceback" in err):
-            errs.append(f"sources.{s.get('id')}: error text")
+            errs.append(f"{where}: error text")
+        # ETL metrics (optional: files written before they existed have none).
+        if "status" in s and s["status"] not in SOURCE_STATUSES:
+            errs.append(f"{where}: status")
+        for k in ("items_count", "duration_ms"):
+            if k in s and (isinstance(s[k], bool) or not isinstance(s[k], int) or s[k] < 0):
+                errs.append(f"{where}: {k}")
+        if s.get("last_success_at") is not None and not ISO_RE.match(str(s["last_success_at"])):
+            errs.append(f"{where}: last_success_at")
+    etl = live.get("etl")
+    if etl is not None:
+        if not isinstance(etl, dict):
+            errs.append("etl")
+        else:
+            for k in ("duration_ms", "fresh_items"):
+                if isinstance(etl.get(k), bool) or not isinstance(etl.get(k), int) or etl[k] < 0:
+                    errs.append(f"etl.{k}")
+            if etl.get("status") not in ("ok", "alert"):
+                errs.append("etl.status")
+            probs = etl.get("problems")
+            if not isinstance(probs, list) or any(not isinstance(p, str) or p != clean_text(p, 300) for p in probs):
+                errs.append("etl.problems")
+            if etl.get("last_alert_at") is not None and not ISO_RE.match(str(etl["last_alert_at"])):
+                errs.append("etl.last_alert_at")
     return errs
 
 
@@ -1069,18 +1117,183 @@ def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str], Observation
     }
 
 
+# --------------------------------------------------------------------------------------------------
+# ETL metrics, degradation detection and alerts
+# --------------------------------------------------------------------------------------------------
+
+
+def previous_sources(prev: Any) -> dict[str, dict]:
+    """sources[] of the previous real live_status.json by id, with last_success_at filled in for files written
+    before the field existed (a source that was ok then succeeded at that file's generated_at)."""
+    if not isinstance(prev, dict) or prev.get("demo") is not False or not isinstance(prev.get("sources"), list):
+        return {}
+    out: dict[str, dict] = {}
+    gen = prev.get("generated_at")
+    for s in prev["sources"]:
+        if not isinstance(s, dict) or not isinstance(s.get("id"), str):
+            continue
+        s = dict(s)
+        if "last_success_at" not in s and s.get("ok") is True and isinstance(gen, str) and ISO_RE.match(gen):
+            s["last_success_at"] = gen
+        out[s["id"]] = s
+    return out
+
+
+def _prev_count(prev: dict | None) -> int:
+    if not prev:
+        return 0
+    v = prev.get("items_count", prev.get("items"))
+    return v if isinstance(v, int) and not isinstance(v, bool) else 0
+
+
+def source_status(name: str, label: str, *, obs_count: int, rejected: int, exc: BaseException | None,
+                  warnings: list[str], prev: dict | None, duration_ms: int, now: datetime) -> dict:
+    """One sources[] entry. Old fields (ok, items, error) are kept for older readers of the file.
+
+    status:  ok        — data, nothing suspicious
+             degraded  — no exception, but nothing usable / partial failure / sharp drop / mostly anomalous values
+             error     — the collector raised (network, HTTP >= 400, changed markup, bug)
+             disabled  — switched off on purpose (SourceDisabled): no public endpoint or required secret not set
+    """
+    entry: dict[str, Any] = {"id": name, "name": label}
+    msg: str | None = None
+    if isinstance(exc, SourceDisabled):
+        status, msg = "disabled", public_error(exc)
+    elif exc is not None:
+        status, msg = "error", public_error(exc)
+    elif obs_count == 0:
+        status, msg = "degraded", "empty or anomalous response"
+    else:
+        status = "ok"
+        prev_n = _prev_count(prev)
+        if warnings:
+            status, msg = "degraded", clean_text("; ".join(warnings), 200)
+        elif prev_n >= DROP_MIN_PREVIOUS and obs_count < prev_n * DROP_RATIO:
+            status, msg = "degraded", f"records dropped from {prev_n} to {obs_count}"
+        elif rejected and rejected * 2 > obs_count + rejected:
+            status, msg = "degraded", f"{rejected} of {obs_count + rejected} records rejected as anomalous"
+    ok = obs_count > 0
+    last = iso(now) if ok else (prev or {}).get("last_success_at")
+    entry.update({
+        "ok": ok,
+        "items": obs_count,
+        "status": status,
+        "items_count": obs_count,
+        "duration_ms": max(0, int(duration_ms)),
+        "last_success_at": last if isinstance(last, str) and ISO_RE.match(last) else None,
+    })
+    if msg:
+        entry["error"] = msg
+    return entry
+
+
+def run_collector(name: str, label: str, fn: Callable[[Context], list[Observation]], ctx: Context,
+                  slugs: set[str], prev: dict | None) -> tuple[list[Observation], dict]:
+    """Run one collector with timing; never raises. → (valid observations, sources[] entry)."""
+    ctx.warnings = []
+    exc: BaseException | None = None
+    good: list[Observation] = []
+    rejected = 0
+    t0 = time.monotonic()
+    try:
+        obs = fn(ctx)
+    except SourceUnavailable as e:
+        exc = e
+        log(f"[{name}] {'disabled' if isinstance(e, SourceDisabled) else 'unavailable'}: {e}")
+    except Exception as e:  # noqa: BLE001 — a broken collector must never stop the others
+        exc = e
+        log(f"[{name}] FAILED: {type(e).__name__}: {e}")  # details stay in the Actions log
+    else:
+        for o in obs:
+            why = valid_observation(o, slugs, ctx.now)
+            if why:
+                rejected += 1
+                log(f"  skip {o.slug}/{o.vehicle_type}: {why}")
+            else:
+                good.append(o)
+    duration_ms = round((time.monotonic() - t0) * 1000)
+    status = source_status(name, label, obs_count=len(good), rejected=rejected, exc=exc, warnings=ctx.warnings,
+                           prev=prev, duration_ms=duration_ms, now=ctx.now)
+    if exc is None:
+        if good:
+            log(f"[{name}] {status['status']}: {len(good)} observations in {duration_ms} ms"
+                + (f" ({status['error']})" if status.get("error") else ""))
+        else:
+            # Empty or entirely anomalous answer: treated as a failure, the last known values stay.
+            log(f"[{name}] empty or anomalous response: last known values are kept")
+    return good, status
+
+
+def count_fresh(live: dict, now: datetime) -> int:
+    return sum(1 for i in live["items"] if i.get("status") != "no_data"
+               and parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN))
+
+
+def etl_problems(sources: list[dict], fresh_items: int, min_fresh: int = MIN_FRESH_ITEMS) -> list[str]:
+    """Human-readable (Ukrainian) problem lines; [] when the run is healthy. Disabled sources are not problems."""
+    out = []
+    for s in sources:
+        st = s.get("status")
+        if st not in ("error", "degraded"):
+            continue
+        last = s.get("last_success_at")
+        since = f"останній успішний збір {last}" if last else "успішних зборів ще не було"
+        what = "помилка" if st == "error" else "деградація"
+        out.append(clean_text(f"{s.get('name') or s.get('id')} ({s.get('id')}): {what} — "
+                              f"{s.get('error') or 'немає даних'}; записів: {s.get('items_count', 0)}; {since}", 300))
+    if fresh_items < min_fresh:
+        out.append(f"Свіжих записів лише {fresh_items} (мінімум {min_fresh}): на сайті багато сірих КПП")
+    return out
+
+
+def alert_signature(sources: list[dict], fresh_items: int, min_fresh: int = MIN_FRESH_ITEMS) -> str | None:
+    """Identity of the current problem set (not of its exact numbers): a change re-alerts at once."""
+    parts = sorted(f"{s.get('id')}:{s.get('status')}" for s in sources if s.get("status") in ("error", "degraded"))
+    if fresh_items < min_fresh:
+        parts.append("low_fresh")
+    return ",".join(parts) or None
+
+
+def should_alert(signature: str | None, prev_etl: Any, now: datetime,
+                 repeat_hours: float = ALERT_REPEAT_HOURS) -> bool:
+    """Alert on a new or changed problem at once; repeat an unchanged one every `repeat_hours`; never when healthy."""
+    if not signature:
+        return False
+    if not isinstance(prev_etl, dict) or prev_etl.get("alert_signature") != signature:
+        return True
+    last = prev_etl.get("last_alert_at")
+    if not isinstance(last, str) or not ISO_RE.match(last):
+        return True  # the previous alert was not delivered (or Telegram was not configured then)
+    return now - parse_iso(last) >= timedelta(hours=repeat_hours)
+
+
+def build_alert_text(problems: list[str], *, generated_at: str, fresh_items: int, total_items: int,
+                     duration_ms: int, url: str | None = None) -> str:
+    lines = ["⚠️ Kordon Live: проблеми зі збором черг", ""]
+    lines += [f"• {p}" for p in problems]
+    lines += ["", f"Записів: {total_items}, свіжих: {fresh_items}. Тривалість збору: {duration_ms / 1000:.1f} с.",
+              f"Запуск: {generated_at} (UTC)"]
+    if url:
+        lines.append(f"Лог: {url}")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dry-run", action="store_true", help="do not write any file")
+    ap.add_argument("--dry-run", action="store_true", help="do not write any file and send no alert")
     ap.add_argument("--only", help="comma-separated collectors to run: " + ",".join(n for n, _, _ in COLLECTORS))
-    ap.add_argument("--offline", type=Path, help="read saved responses from this directory")
+    ap.add_argument("--offline", type=Path, help="read saved responses from this directory (sends no alert)")
     ap.add_argument("--now", help="override current time (ISO, UTC), for tests")
+    ap.add_argument("--no-alert", action="store_true", help="never send a Telegram alert")
     args = ap.parse_args(argv)
 
+    t_start = time.monotonic()
     now = parse_iso(args.now) if args.now else utcnow()
     checkpoints = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))
     ctx = Context(checkpoints=checkpoints, now=now, offline_dir=args.offline, matcher=CheckpointMatcher(checkpoints))
     only = set(args.only.split(",")) if args.only else None
+    prev_live = load_json(LIVE, None)
+    prev_src = previous_sources(prev_live)
 
     slugs = {c["slug"] for c in checkpoints}
     fresh: dict[tuple[str, str], Observation] = {}
@@ -1089,46 +1302,53 @@ def main(argv: list[str] | None = None) -> int:
         if only and name not in only:
             continue
         log(f"[{name}] collecting…")
-        try:
-            obs = fn(ctx)
-        except SourceUnavailable as e:
-            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": public_error(e)}
-            log(f"[{name}] unavailable: {e}")
-        except Exception as e:  # noqa: BLE001 — a broken collector must never stop the others
-            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": public_error(e)}
-            log(f"[{name}] FAILED: {type(e).__name__}: {e}")  # details stay in the Actions log
-        else:
-            good = []
-            for o in obs:
-                why = valid_observation(o, slugs, now)
-                if why:
-                    log(f"  skip {o.slug}/{o.vehicle_type}: {why}")
-                else:
-                    good.append(o)
-            obs = good
-            if obs:
-                status = {"id": name, "name": label, "ok": True, "items": len(obs)}
-                log(f"[{name}] ok: {len(obs)} observations")
-            else:
-                # Empty or entirely anomalous answer: treated as a failure, the last known values stay.
-                status = {"id": name, "name": label, "ok": False, "items": 0, "error": "empty or anomalous response"}
-                log(f"[{name}] empty or anomalous response: last known values are kept")
+        obs, status = run_collector(name, label, fn, ctx, slugs, prev_src.get(name))
         sources.append(status)
         for o in obs:
             fresh.setdefault((o.slug, o.vehicle_type), o)
 
     history = update_history(load_json(HISTORY, {"series": {}}), list(fresh.values()), now)
-    live = build_live(checkpoints, fresh, history, sources, now, last_known_from_live(load_json(LIVE, None)))
+    live = build_live(checkpoints, fresh, history, sources, now, last_known_from_live(prev_live))
+
+    n_fresh = count_fresh(live, now)
+    with_data = {i["slug"] for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN)}
+    log(f"Result: {len(live['items'])} items, {n_fresh} fresh, "
+        f"{len(with_data)}/{len(checkpoints)} checkpoints with fresh data, the rest grey.")
+
+    # ETL summary + alert (only on problems; an unchanged problem is repeated every ALERT_REPEAT_HOURS).
+    duration_ms = round((time.monotonic() - t_start) * 1000)
+    problems = etl_problems(sources, n_fresh)
+    signature = alert_signature(sources, n_fresh)
+    prev_etl = prev_live.get("etl") if isinstance(prev_live, dict) and prev_live.get("demo") is False else None
+    last_alert_at = prev_etl.get("last_alert_at") if isinstance(prev_etl, dict) and signature \
+        and prev_etl.get("alert_signature") == signature else None
+    for p in problems:
+        log(f"  ETL problem: {p}")
+    if should_alert(signature, prev_etl, now):
+        text = build_alert_text(problems, generated_at=iso(now), fresh_items=n_fresh, total_items=len(live["items"]),
+                                duration_ms=duration_ms, url=run_url())
+        if args.dry_run or args.offline is not None or args.no_alert:
+            log("Telegram alert not sent (dry-run / offline / --no-alert). Text:\n" + text)
+        elif telegram_config() is None:
+            log("Telegram alert skipped: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not set.")
+        elif send_telegram(text):
+            last_alert_at = iso(now)
+    live["etl"] = {
+        "duration_ms": duration_ms,
+        "fresh_items": n_fresh,
+        "min_fresh_items": MIN_FRESH_ITEMS,
+        "status": "alert" if problems else "ok",
+        "problems": problems,
+        "alert_signature": signature,
+        "last_alert_at": last_alert_at,
+    }
+    log(f"ETL: {duration_ms} ms, status {live['etl']['status']}, "
+        + ", ".join(f"{s['id']}={s['status']}({s['items_count']}, {s['duration_ms']} ms)" for s in sources))
 
     errs = validate_live(live, checkpoints)
     if errs:
         log("live_status.json does not validate, nothing written (the previous file stays live):\n  " + "\n  ".join(errs[:30]))
         return 1
-
-    n_fresh = sum(1 for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN))
-    with_data = {i["slug"] for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN)}
-    log(f"Result: {len(live['items'])} items, {n_fresh} fresh, "
-        f"{len(with_data)}/{len(checkpoints)} checkpoints with fresh data, the rest grey.")
 
     if args.dry_run:
         print(json.dumps(live, ensure_ascii=False, indent=2))

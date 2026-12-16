@@ -2,6 +2,8 @@ name: Update border queues
 
 on:
   schedule:
+    # Every 30 min. GitHub runs scheduled workflows on a best-effort basis (delays of 5–30 min at busy times, at
+    # worst a skipped run). For a backup trigger see README → «Підстраховка розкладу» (external cron → workflow_dispatch).
     - cron: '*/30 * * * *'
   workflow_dispatch:
 
@@ -34,6 +36,9 @@ jobs:
         env:
           # Optional: the X-User-Agent header value of the echerha.gov.ua web client (see README).
           ECHERHA_X_USER_AGENT: ${{ secrets.ECHERHA_X_USER_AGENT }}
+          # Optional: Telegram alerts on source errors / degradation / too few fresh records. Empty → no alerts.
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 scripts/fetch_queues.py
 
       - name: Validate data
@@ -43,7 +48,8 @@ jobs:
           import json
           d = json.load(open('public/data/live_status.json', encoding='utf-8'))
           assert d['demo'] is False and isinstance(d['items'], list), 'unexpected live_status.json'
-          print('sources:', [(s['id'], s['ok'], s['items']) for s in d['sources']])
+          print('sources:', [(s['id'], s.get('status'), s['items'], s.get('duration_ms')) for s in d['sources']])
+          print('etl:', d.get('etl', {}).get('status'), d.get('etl', {}).get('duration_ms'), 'ms')
           PY
 
       - name: Commit and push if changed
@@ -64,3 +70,12 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
+
+      # Any failed step above (crash of fetch_queues.py, invalid data, push rejected 4 times): one Telegram message.
+      # Skipped without error when the secrets are not set. The token is passed via env only and never printed.
+      - name: Telegram alert on failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/telegram_alert.py --failure

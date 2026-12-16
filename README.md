@@ -194,7 +194,7 @@ python3 scripts/fetch_queues.py                    # записати public/dat
 python3 scripts/fetch_queues.py --only ro,hu       # лише вибрані колектори: echerha, dpsu, granica, ro, hu
 ECHERHA_X_USER_AGENT='…' python3 scripts/fetch_queues.py --only echerha
 python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run   # зі збережених відповідей
-python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести парсерів, мапінгу і тренду
+python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести парсерів, мапінгу, тренду, ETL-метрик і алертів
 ```
 
 Демо-дані для перевірки інтерфейсу без мережі, як і раніше: `python3 scripts/build_demo_data.py --now <UTC>` (`"demo": true`).
@@ -208,8 +208,66 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 | Секрет | Призначення |
 | --- | --- |
 | `ECHERHA_X_USER_AGENT` | Необовʼязковий. Значення заголовка `X-User-Agent`, яке надсилає сайт echerha.gov.ua: відкрийте echerha.gov.ua/workload/truck/1, DevTools → Network → запит `workload/1` → Request Headers. Без нього дані єЧерги не збираються |
+| `TELEGRAM_BOT_TOKEN` | Необовʼязковий. Токен бота від @BotFather для сповіщень про збої (див. «Моніторинг і сповіщення»). Без нього (або без `TELEGRAM_CHAT_ID`) сповіщення просто не надсилаються |
+| `TELEGRAM_CHAT_ID` | Необовʼязковий. ID чату / каналу, куди бот пише (особистий чат: напишіть боту, потім `https://api.telegram.org/bot<токен>/getUpdates` → `chat.id`; канал — `@назва_каналу`, бот має бути адміністратором) |
 
 Для приватного репозиторію кожен запуск витрачає хвилини GitHub Actions (≈ 1 440 хв/міс при запуску кожні 30 хв; безкоштовний ліміт — 2 000 хв/міс). Для публічного — безкоштовно.
+
+### Моніторинг і сповіщення (ETL-метрики)
+
+Кожен запуск `scripts/fetch_queues.py` пише в `live_status.json` стан кожного джерела і підсумок запуску:
+
+```jsonc
+"sources": [{
+  "id": "echerha", "name": "єЧерга",
+  "ok": true, "items": 31,                  // старі поля, лишаються для сумісності
+  "status": "ok",                           // ok | degraded | error | disabled
+  "items_count": 31,                        // скільки валідних записів дало джерело
+  "duration_ms": 2850,                      // час роботи адаптера
+  "last_success_at": "2026-12-16T21:10:13Z" // останній запуск, у якому джерело дало дані (null — ще ніколи)
+  // "error": "…"                           // коротке пояснення для будь-якого статусу, крім ok
+}],
+"etl": { "duration_ms": 13120, "fresh_items": 62, "min_fresh_items": 15, "status": "ok", "problems": [],
+         "alert_signature": null, "last_alert_at": null }
+```
+
+| Статус | Коли |
+| --- | --- |
+| `ok` | джерело дало дані, нічого підозрілого |
+| `degraded` | без винятку, але: 0 придатних записів (порожня або аномальна відповідь); частковий збій (частина запитів адаптера впала); кількість записів упала більш ніж удвічі порівняно з попереднім запуском (якщо раніше було ≥ 4); понад половину записів відкинуто як аномальні |
+| `error` | адаптер упав: мережа, HTTP ≥ 400, змінена розмітка, помилка в коді |
+| `disabled` | джерело свідомо вимкнене: немає відкритого ендпоінту (ДПСУ) або не задано потрібний секрет (`ECHERHA_X_USER_AGENT`). Не є проблемою й не викликає сповіщень |
+
+`etl.status` = `alert`, а `etl.problems` містить зрозумілий текст, якщо хоча б одне активне джерело має `error` / `degraded` або свіжих (молодших за `stale_after_min`) записів менше ніж 15. Фронтенд старі файли без цих полів читає як і раніше (`sanitizeLiveData` виводить `status` з `ok`), `npm run validate` перевіряє узгодженість нових полів зі старими.
+
+**Telegram.** Якщо задані секрети `TELEGRAM_BOT_TOKEN` і `TELEGRAM_CHAT_ID`, сповіщення надсилаються через Bot API (`sendMessage`, лише стандартна бібліотека Python) у трьох випадках:
+
+1. скрипт або інший крок workflow упав (крок `Telegram alert on failure`, `if: failure()` → `scripts/telegram_alert.py --failure`, з посиланням на лог запуску);
+2. хоча б одне активне джерело повернуло `error` або `degraded`;
+3. свіжих записів менше ніж 15.
+
+При штатній роботі нічого не надсилається. Щоб не спамити кожні 30 хв під час тривалого збою, той самий набір проблем (`etl.alert_signature`, напр. `echerha:error`) повторюється не частіше ніж раз на 6 год (`ALERT_REPEAT_HOURS`); новий чи змінений набір проблем — одразу. Якщо Telegram не прийняв повідомлення, наступний запуск спробує знову. Без секретів крок пропускається без помилки. Токен нікуди не логується й не пишеться у файли: у лозі лише «Telegram alert sent / failed: HTTP 401».
+
+Перевірити вручну: `TELEGRAM_BOT_TOKEN=… TELEGRAM_CHAT_ID=… python3 scripts/telegram_alert.py "тест"`. `--dry-run`, `--offline` і `--no-alert` нічого не надсилають, лише друкують текст алерту в лог.
+
+### Підстраховка розкладу (зовнішній cron → `workflow_dispatch`)
+
+`cron: '*/30 * * * *'` у GitHub Actions — це «best effort»: у години пік запуск відкладається на 5–30 хв, іноді пропускається; новий або змінений розклад може почати спрацьовувати не одразу; у публічному репозиторії розклад вимикається після 60 днів без активності. Через 120 хв без оновлення сайт показує всі КПП сірими, тож пропущені запуски видно одразу. Підстраховка — безкоштовний зовнішній тригер, який викликає той самий workflow через API:
+
+1. GitHub → Settings → Developer settings → **Fine-grained personal access token**: доступ лише до репозиторію `kordon_live`, Permissions → Repository → **Actions: Read and write** (більше нічого). Задайте термін дії й нагадування про продовження.
+2. [cron-job.org](https://cron-job.org) (безкоштовно) → Create cronjob:
+   - URL: `https://api.github.com/repos/oleksii-kramarenko/kordon_live/actions/workflows/update-queues.yml/dispatches`
+   - Schedule: напр. щогодини о `:15` і `:45` (між запусками GitHub) або лише раз на годину як резерв;
+   - Advanced → Request method **POST**, Headers: `Accept: application/vnd.github+json`, `Authorization: Bearer <токен>`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`; Request body: `{"ref":"main"}`.
+   - Успішна відповідь — **HTTP 204** без тіла. Увімкніть у cron-job.org сповіщення про невдалі виклики.
+3. Перевірка з терміналу:
+   ```bash
+   curl -X POST -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" \
+     https://api.github.com/repos/oleksii-kramarenko/kordon_live/actions/workflows/update-queues.yml/dispatches \
+     -d '{"ref":"main"}'
+   ```
+
+Подвійні запуски безпечні: `concurrency: update-queues` не дає двом запускам працювати одночасно (зайвий чекає в черзі), а коміт робиться лише за змін у даних. Для приватного репозиторію кожен додатковий запуск витрачає хвилини Actions (див. вище), тому резерв раз на годину — розумний компроміс.
 
 ## Налаштування Vercel
 

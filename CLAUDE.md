@@ -32,7 +32,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 | `src/data/corridors.json` | 5 коридорів: `ua-pl`, `ua-sk`, `ua-hu`, `ua-ro`, `ua-md` |
 | `src/data/partners.json` | Партнерські CPA-кнопки (`global_cpa`: Зелена картка, віньєтки) і картки рекламодавців (`checkpoint_ads`) з прив'язкою до КПП/коридору. Формат — README → «Партнери й реклама» |
 | `src/data/ads.json` | Слоти Google AdSense (`enabled: false` — нічого не рендериться). Разом із `public/ads.txt`, див. README → «Google AdSense» |
-| `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері (`src/lib/liveStatus.ts`: GitHub Raw → fallback на локальний файл). Реальні дані (`"demo": false`) кожні 30 хв пише `scripts/fetch_queues.py` у GitHub Actions |
+| `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері (`src/lib/liveStatus.ts`: GitHub Raw → fallback на локальний файл). Реальні дані (`"demo": false`) кожні 30 хв пише `scripts/fetch_queues.py` у GitHub Actions; `sources[]` (status / items_count / duration_ms / last_success_at) і `etl` — ETL-метрики, за проблем — Telegram-алерт (`scripts/telegram_alert.py`, README → «Моніторинг і сповіщення») |
 | `data/queue_history.json` | Історія замірів за 24 год для тренду за 3 год |
 
 - Схеми даних — `src/lib/schemas.ts` (Zod). Їх використовують і content collections (`src/content.config.ts`), і `scripts/validate-data.ts`.

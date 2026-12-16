@@ -1,5 +1,5 @@
 // Helpers for live_status.json data (demo rebasing, per-checkpoint index). Loading: ./liveStatus.ts → fetchLiveStatus().
-import type { LiveData, LiveItem, VehicleType } from './status.ts';
+import type { LiveData, LiveItem, LiveSource, SourceStatus, VehicleType } from './status.ts';
 
 // ---------- Strict client-side validation of live_status.json ----------
 // The file comes from GitHub Raw (outside this build), so every field is checked before the page uses it:
@@ -50,9 +50,31 @@ function sanitizeItem(x: unknown): LiveItem | null {
   return item;
 }
 
+const SOURCE_STATUSES: readonly SourceStatus[] = ['ok', 'degraded', 'error', 'disabled'];
+const MAX_DURATION_MS = 3_600_000;
+
+/**
+ * One sources[] entry → LiveSource, or null when unusable. Backward compatible: files written before the ETL
+ * metrics have only `ok` / `items`, so `status` falls back to ok → "ok", otherwise "error".
+ */
+function sanitizeSource(x: unknown): LiveSource | null {
+  if (!x || typeof x !== 'object') return null;
+  const r = x as Record<string, unknown>;
+  const id = typeof r.id === 'string' && /^[a-z0-9_-]{1,30}$/.test(r.id) ? r.id : undefined;
+  const name = shortText(r.name, 120);
+  if (!id || !name) return null;
+  const status = SOURCE_STATUSES.includes(r.status as SourceStatus)
+    ? (r.status as SourceStatus)
+    : r.ok === true ? 'ok' : 'error';
+  const count = intOrNull(r.items_count, MAX_VEHICLES) ?? intOrNull(r.items, MAX_VEHICLES) ?? 0;
+  const duration = intOrNull(r.duration_ms, MAX_DURATION_MS) ?? null;
+  return { id, name, status, items_count: count, duration_ms: duration, last_success_at: isIso(r.last_success_at) ? r.last_success_at : null };
+}
+
 /**
  * Validated copy of a parsed live_status.json, or null when the file itself is unusable.
- * Only the fields the site reads are kept (sources, notes, lanes are dropped).
+ * Only the fields the site reads are kept (notes, lanes, etl are dropped; sources are normalised).
+ * Unknown or missing fields never make the file unusable: older and newer files both load.
  */
 export function sanitizeLiveData(x: unknown): LiveData | null {
   if (!x || typeof x !== 'object') return null;
@@ -67,12 +89,16 @@ export function sanitizeLiveData(x: unknown): LiveData | null {
     seen.add(`${it.slug}/${it.vehicle_type}`);
     items.push(it);
   }
-  return {
+  const data: LiveData = {
     demo: r.demo === true,
     generated_at: r.generated_at,
     stale_after_min: typeof stale === 'number' && Number.isInteger(stale) && stale > 0 && stale <= 1440 ? stale : 120,
     items,
   };
+  if (Array.isArray(r.sources)) {
+    data.sources = r.sources.slice(0, 20).map(sanitizeSource).filter((s): s is LiveSource => s !== null);
+  }
+  return data;
 }
 
 export type LiveIndex = Map<string, Partial<Record<VehicleType, LiveItem>>>;

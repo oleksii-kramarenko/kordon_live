@@ -63,15 +63,46 @@ export const corridorSchema = z.object({
   official_sources: z.array(z.object({ name: z.string(), url: z.url() })),
 });
 
+/** Source health, as scripts/fetch_queues.py → source_status() writes it. */
+export const SOURCE_STATUS = ['ok', 'degraded', 'error', 'disabled'] as const;
+
+/**
+ * One sources[] entry. `ok`, `items`, `error` are the original fields; the ETL metrics (`status`, `items_count`,
+ * `duration_ms`, `last_success_at`) are optional so that files written before they existed still validate.
+ */
+export const liveSourceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  ok: z.boolean(),
+  items: z.number().int().min(0),
+  error: z.string().max(200).optional(),
+  status: z.enum(SOURCE_STATUS).optional(),
+  items_count: z.number().int().min(0).optional(),
+  duration_ms: z.number().int().min(0).optional(),
+  /** Last run in which the source gave usable data; null when it never did (or is disabled). */
+  last_success_at: z.iso.datetime().nullable().optional(),
+});
+
+export const liveEtlSchema = z.object({
+  duration_ms: z.number().int().min(0),
+  fresh_items: z.number().int().min(0),
+  min_fresh_items: z.number().int().min(0).optional(),
+  /** "alert": at least one problem (an active source in error/degraded, or too few fresh items). */
+  status: z.enum(['ok', 'alert']),
+  problems: z.array(z.string().max(300)),
+  alert_signature: z.string().nullable().optional(),
+  last_alert_at: z.iso.datetime().nullable().optional(),
+});
+
 export const liveStatusSchema = z.object({
   demo: z.boolean(),
   note: z.string().optional(),
   generated_at: z.iso.datetime(),
   stale_after_min: z.number().int().positive(),
   /** Per-source result of the last scripts/fetch_queues.py run (real data only). */
-  sources: z
-    .array(z.object({ id: z.string(), name: z.string(), ok: z.boolean(), items: z.number().int().min(0), error: z.string().optional() }))
-    .optional(),
+  sources: z.array(liveSourceSchema).optional(),
+  /** Summary of the last collection run (scripts/fetch_queues.py). Absent in demo data and older files. */
+  etl: liveEtlSchema.optional(),
   items: z.array(
     z.object({
       checkpoint_id: z.string(),
@@ -164,6 +195,7 @@ export const adsConfigSchema = z
 export type Checkpoint = z.infer<typeof checkpointSchema>;
 export type Corridor = z.infer<typeof corridorSchema>;
 export type LiveStatus = z.infer<typeof liveStatusSchema>;
+export type LiveSourceStatus = z.infer<typeof liveSourceSchema>;
 export type CheckpointAd = z.infer<typeof checkpointAdSchema>;
 export type PartnersConfig = z.infer<typeof partnersSchema>;
 export type AdsConfig = z.infer<typeof adsConfigSchema>;

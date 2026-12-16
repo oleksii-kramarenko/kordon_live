@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fetch_queues as fq  # noqa: E402
+import telegram_alert as ta  # noqa: E402
 
 CPS = json.loads(fq.CHECKPOINTS.read_text(encoding="utf-8"))
 M = fq.CheckpointMatcher(CPS)
@@ -255,6 +259,224 @@ class PublicErrorTest(unittest.TestCase):
                            "official_vehicles_cnt": 1, "official_wait_min": 1, "source_name": "<img src=x onerror=alert(1)>",
                            "updated_at": fq.iso(NOW), "trend": "stable"}]}
         self.assertTrue(fq.validate_live(live, CPS))
+
+
+def _obs(slug="krakivets-korczowa", vt="truck", cnt=10, wait=60, when=NOW, src="єЧерга"):
+    return fq.Observation(slug, vt, cnt, wait, when, src)
+
+
+class EtlMetricsTest(unittest.TestCase):
+    """sources[] entries: status, items_count, duration_ms, last_success_at (no network: fake collectors)."""
+
+    SLUGS = {c["slug"] for c in CPS}
+
+    def run_fake(self, fn, prev=None):
+        ctx = fq.Context(CPS, NOW, None, M)
+        return fq.run_collector("granica", "Straż Graniczna RP", fn, ctx, self.SLUGS, prev)
+
+    def test_ok_source(self):
+        obs, s = self.run_fake(lambda ctx: [_obs(), _obs(vt="car")])
+        self.assertEqual(len(obs), 2)
+        self.assertEqual((s["status"], s["ok"], s["items"], s["items_count"]), ("ok", True, 2, 2))
+        self.assertEqual(s["last_success_at"], fq.iso(NOW))
+        self.assertIsInstance(s["duration_ms"], int)
+        self.assertGreaterEqual(s["duration_ms"], 0)
+        self.assertNotIn("error", s)
+
+    def test_duration_is_measured(self):
+        clock = iter([100.0, 100.25])
+        with unittest.mock.patch.object(fq.time, "monotonic", lambda: next(clock)):
+            _, s = self.run_fake(lambda ctx: [_obs()])
+        self.assertEqual(s["duration_ms"], 250)
+
+    def test_error_keeps_previous_last_success(self):
+        def boom(ctx):
+            raise fq.SourceUnavailable("HTTP 503 from https://granica.gov.pl/")
+        prev = {"id": "granica", "status": "ok", "items_count": 25, "last_success_at": "2026-12-16T18:00:00Z"}
+        obs, s = self.run_fake(boom, prev)
+        self.assertEqual(obs, [])
+        self.assertEqual((s["status"], s["ok"], s["items_count"]), ("error", False, 0))
+        self.assertEqual(s["last_success_at"], "2026-12-16T18:00:00Z")
+        self.assertIn("HTTP 503", s["error"])
+
+    def test_crash_in_collector_is_error_without_traceback(self):
+        def bug(ctx):
+            raise KeyError("secret detail")
+        _, s = self.run_fake(bug)
+        self.assertEqual(s["status"], "error")
+        self.assertEqual(s["error"], "internal error (KeyError)")
+        self.assertIsNone(s["last_success_at"])
+
+    def test_zero_records_is_degraded(self):
+        prev = {"id": "granica", "items": 25, "ok": True, "last_success_at": "2026-12-16T20:10:00Z"}
+        _, s = self.run_fake(lambda ctx: [], prev)
+        self.assertEqual((s["status"], s["ok"], s["items_count"]), ("degraded", False, 0))
+        self.assertEqual(s["last_success_at"], "2026-12-16T20:10:00Z")
+
+    def test_all_anomalous_is_degraded(self):
+        _, s = self.run_fake(lambda ctx: [_obs(cnt=-5), _obs(slug="nowhere")])
+        self.assertEqual((s["status"], s["items_count"]), ("degraded", 0))
+
+    def test_sharp_drop_is_degraded(self):
+        prev = {"id": "granica", "items_count": 25}
+        _, s = self.run_fake(lambda ctx: [_obs()], prev)
+        self.assertEqual((s["status"], s["ok"]), ("degraded", True))
+        self.assertIn("from 25 to 1", s["error"])
+        # A small source (previous run < DROP_MIN_PREVIOUS) is not judged by the ratio.
+        _, s = self.run_fake(lambda ctx: [_obs()], {"id": "granica", "items_count": 3})
+        self.assertEqual(s["status"], "ok")
+
+    def test_partial_failure_is_degraded(self):
+        def partial(ctx):
+            ctx.warnings.append("partial failure: bus: HTTP 500")
+            return [_obs()]
+        _, s = self.run_fake(partial)
+        self.assertEqual(s["status"], "degraded")
+        self.assertIn("bus: HTTP 500", s["error"])
+
+    def test_disabled_sources(self):
+        _, s = self.run_fake(fq.collect_dpsu)
+        self.assertEqual((s["status"], s["ok"]), ("disabled", False))
+        with unittest.mock.patch.dict(fq.os.environ, {"ECHERHA_X_USER_AGENT": ""}):
+            _, s = self.run_fake(fq.collect_echerha)
+        self.assertEqual(s["status"], "disabled")
+        self.assertTrue(issubclass(fq.SourceDisabled, fq.SourceUnavailable))
+
+    def test_previous_sources_backfill(self):
+        prev = {"demo": False, "generated_at": "2026-12-16T20:00:00Z", "sources": [
+            {"id": "granica", "name": "g", "ok": True, "items": 25},
+            {"id": "dpsu", "name": "d", "ok": False, "items": 0, "error": "x"}]}
+        p = fq.previous_sources(prev)
+        self.assertEqual(p["granica"]["last_success_at"], "2026-12-16T20:00:00Z")
+        self.assertNotIn("last_success_at", p["dpsu"])
+        self.assertEqual(fq.previous_sources({"demo": True, "sources": []}), {})
+
+    def test_live_with_metrics_validates(self):
+        _, s1 = self.run_fake(lambda ctx: [_obs()])
+        live = fq.build_live(CPS, {}, {"series": {}}, [s1], NOW)
+        live["etl"] = {"duration_ms": 5, "fresh_items": 0, "min_fresh_items": 15, "status": "alert",
+                       "problems": ["x"], "alert_signature": "low_fresh", "last_alert_at": None}
+        self.assertEqual(fq.validate_live(live, CPS), [])
+        live["sources"][0]["status"] = "broken"
+        live["etl"]["duration_ms"] = -1
+        errs = fq.validate_live(live, CPS)
+        self.assertIn("sources.granica: status", errs)
+        self.assertIn("etl.duration_ms", errs)
+
+
+def _src(id_, status, items=0, last=None, error=None):
+    s = {"id": id_, "name": id_.upper(), "ok": items > 0, "items": items, "status": status, "items_count": items,
+         "duration_ms": 10, "last_success_at": last}
+    if error:
+        s["error"] = error
+    return s
+
+
+class AlertTest(unittest.TestCase):
+    HEALTHY = [_src("echerha", "ok", 31), _src("dpsu", "disabled", error="no endpoint"), _src("granica", "ok", 25)]
+
+    def test_no_alert_when_healthy(self):
+        self.assertEqual(fq.etl_problems(self.HEALTHY, 60), [])
+        self.assertIsNone(fq.alert_signature(self.HEALTHY, 60))
+        self.assertFalse(fq.should_alert(None, None, NOW))
+
+    def test_disabled_source_is_not_a_problem(self):
+        self.assertEqual(fq.etl_problems([_src("dpsu", "disabled", error="x")], 40), [])
+
+    def test_error_and_degraded_and_low_fresh(self):
+        srcs = [_src("echerha", "error", last="2026-12-16T19:00:00Z", error="HTTP 503 from https://x.test/"),
+                _src("ro", "degraded", error="empty or anomalous response"), _src("granica", "ok", 25)]
+        probs = fq.etl_problems(srcs, 9)
+        self.assertEqual(len(probs), 3)
+        self.assertIn("ECHERHA (echerha): помилка — HTTP 503", probs[0])
+        self.assertIn("останній успішний збір 2026-12-16T19:00:00Z", probs[0])
+        self.assertIn("RO (ro): деградація — empty or anomalous response", probs[1])
+        self.assertIn("успішних зборів ще не було", probs[1])
+        self.assertIn("Свіжих записів лише 9 (мінімум 15)", probs[2])
+        self.assertEqual(fq.alert_signature(srcs, 9), "echerha:error,ro:degraded,low_fresh")
+
+    def test_low_fresh_alone_alerts(self):
+        self.assertEqual(fq.alert_signature(self.HEALTHY, 14), "low_fresh")
+        self.assertIsNone(fq.alert_signature(self.HEALTHY, 15))
+
+    def test_repeat_throttling(self):
+        sig = "echerha:error"
+        self.assertTrue(fq.should_alert(sig, None, NOW))  # first time
+        sent = {"alert_signature": sig, "last_alert_at": fq.iso(NOW - fq.timedelta(hours=1))}
+        self.assertFalse(fq.should_alert(sig, sent, NOW))  # same problem, sent 1 h ago
+        self.assertTrue(fq.should_alert("echerha:error,ro:degraded", sent, NOW))  # changed → at once
+        old = {"alert_signature": sig, "last_alert_at": fq.iso(NOW - fq.timedelta(hours=fq.ALERT_REPEAT_HOURS))}
+        self.assertTrue(fq.should_alert(sig, old, NOW))  # reminder
+        self.assertTrue(fq.should_alert(sig, {"alert_signature": sig, "last_alert_at": None}, NOW))  # not delivered
+
+    def test_alert_text(self):
+        text = fq.build_alert_text(["єЧерга (echerha): помилка — HTTP 503"], generated_at="2026-12-16T20:40:00Z",
+                                   fresh_items=12, total_items=40, duration_ms=13120,
+                                   url="https://github.com/o/r/actions/runs/1")
+        self.assertTrue(text.startswith("⚠️ Kordon Live: проблеми зі збором черг"))
+        self.assertIn("• єЧерга (echerha): помилка — HTTP 503", text)
+        self.assertIn("Записів: 40, свіжих: 12. Тривалість збору: 13.1 с.", text)
+        self.assertIn("Лог: https://github.com/o/r/actions/runs/1", text)
+
+
+class _FakeResponse:
+    def __init__(self, body: bytes):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return self.body
+
+
+class TelegramTest(unittest.TestCase):
+    ENV = {"TELEGRAM_BOT_TOKEN": "123:SECRET-TOKEN", "TELEGRAM_CHAT_ID": "-100500"}
+
+    def test_skipped_without_secrets(self):
+        called = []
+        self.assertFalse(ta.send_telegram("x", env={}, opener=lambda *a, **k: called.append(1)))
+        self.assertFalse(ta.send_telegram("x", env={"TELEGRAM_BOT_TOKEN": "t"}, opener=lambda *a, **k: called.append(1)))
+        self.assertEqual(called, [])
+
+    def test_request_shape(self):
+        seen = {}
+
+        def opener(req, timeout):
+            seen["url"], seen["data"], seen["method"] = req.full_url, req.data, req.get_method()
+            return _FakeResponse(b'{"ok": true, "result": {}}')
+
+        self.assertTrue(ta.send_telegram("Привіт", env=self.ENV, opener=opener))
+        self.assertEqual(seen["url"], "https://api.telegram.org/bot123:SECRET-TOKEN/sendMessage")
+        self.assertEqual(seen["method"], "POST")
+        form = ta.urllib.parse.parse_qs(seen["data"].decode())
+        self.assertEqual(form["chat_id"], ["-100500"])
+        self.assertEqual(form["text"], ["Привіт"])
+
+    def test_failures_never_raise_or_leak_token(self):
+        def http_error(req, timeout):
+            raise ta.urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, None)
+
+        def net_error(req, timeout):
+            raise ta.urllib.error.URLError("dns")
+
+        for opener in (http_error, net_error, lambda req, timeout: _FakeResponse(b'{"ok": false}')):
+            buf = io.StringIO()
+            with contextlib.redirect_stderr(buf):
+                self.assertFalse(ta.send_telegram("x", env=self.ENV, opener=opener))
+            self.assertNotIn("SECRET-TOKEN", buf.getvalue())
+            self.assertIn("Telegram alert failed", buf.getvalue())
+
+    def test_failure_text(self):
+        env = {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "42",
+               "GITHUB_EVENT_NAME": "schedule", **self.ENV}
+        text = ta.failure_text(env)
+        self.assertIn("збій оновлення черг", text)
+        self.assertIn("Лог: https://github.com/o/r/actions/runs/42", text)
+        self.assertNotIn("SECRET-TOKEN", text)
 
 
 if __name__ == "__main__":

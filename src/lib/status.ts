@@ -19,11 +19,26 @@ export interface LiveItem {
   trend_delta_unit?: 'vehicles' | 'min';
 }
 
+export type SourceStatus = 'ok' | 'degraded' | 'error' | 'disabled';
+
+/** Health of one data source (live_status.json → sources[]), normalised by sanitizeLiveData(). */
+export interface LiveSource {
+  id: string;
+  name: string;
+  /** Derived from `ok` for files written before the ETL metrics existed. */
+  status: SourceStatus;
+  items_count: number;
+  duration_ms: number | null;
+  last_success_at: string | null;
+}
+
 export interface LiveData {
   demo: boolean;
   generated_at: string;
   stale_after_min: number;
   items: LiveItem[];
+  /** Present only when the file has a valid sources[] block (real data). */
+  sources?: LiveSource[];
 }
 
 export const STATUS: Record<StatusKey, { color: string; label: string; badge: string; sev: number }> = {
