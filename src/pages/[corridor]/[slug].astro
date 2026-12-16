@@ -11,6 +11,7 @@ import { breadcrumbLd, faqLd, placeLd } from '../../lib/ld.ts';
 import { jsonForScript, pickDescription, pickTitle } from '../../lib/seo.ts';
 import { GREEN_CARD, VIGNETTE } from '../../lib/partners.ts';
 import { copyButtonHtml } from '../../scripts/copy-coords.ts';
+import { ECHERHA_URL, echerhaFor } from '../../lib/echerha.ts';
 
 export const getStaticPaths = (async () => {
   const checkpoints = (await getCollection('checkpoints')).map((e) => e.data);
@@ -76,6 +77,7 @@ const coords = `${kpp.lat.toFixed(5)}, ${kpp.lon.toFixed(5)}`;
 const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${kpp.lat},${kpp.lon}`;
 const waze = `https://waze.com/ul?ll=${kpp.lat},${kpp.lon}&navigate=yes`;
 const vignette = VIGNETTE[kpp.country_to];
+const echerhaTypes = echerhaFor(kpp.slug);
 
 const pageData = {
   kpp: toKppLite(kpp),
@@ -147,6 +149,16 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
           </a>
           <Fragment set:html={copyButtonHtml(kpp.lat, kpp.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)} />
         </div>
+        {
+          echerhaTypes && (
+            <div class="mt-2 sm:max-w-xl">
+              <a href={ECHERHA_URL} target="_blank" rel="noopener" data-event="click_echerha" class={`${btn} w-full border-2 border-accent bg-sky-50 text-accent hover:bg-sky-100`}>
+                <span aria-hidden="true">🎫</span> Перевірити / Записатися в єЧергу <span aria-hidden="true">↗</span>
+              </a>
+              <p class="mt-1 text-xs text-ink-muted">Електронна черга на цьому КПП діє для {echerhaTypes}.</p>
+            </div>
+          )
+        }
       </section>
 
       <!-- 2. Офіційна черга (fills from live_status.json) -->

@@ -3,12 +3,14 @@ import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { hoursLabel } from '../lib/home-data.ts';
 import { GREEN_CARD, VIGNETTE } from '../lib/partners.ts';
 import { copyButtonHtml } from './copy-coords.ts';
+import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import {
   STATUS,
   VEHICLE_LABEL,
   formatKyivDateTime,
   formatUpdated,
   isFresh,
+  sourceUrl,
   splitWait,
   statusOf,
   type LiveData,
@@ -34,7 +36,16 @@ const card = (title: string, body: string, extra = '') =>
 const btn =
   'tap flex w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-const ECHERHA = 'https://echerha.gov.ua/';
+const ECHERHA = ECHERHA_URL;
+
+/** «Перевірити / Записатися в єЧергу» for checkpoints where the electronic queue operates; '' elsewhere. */
+export function echerhaButtonHtml(slug: string, cls: string): string {
+  const types = echerhaFor(slug);
+  if (!types) return '';
+  return `<a href="${ECHERHA}" target="_blank" rel="noopener" data-event="click_echerha" class="${cls}">
+      <span aria-hidden="true">🎫</span> Перевірити / Записатися в єЧергу <span aria-hidden="true">↗</span></a>
+    <p class="mt-1 text-xs text-ink-muted">Електронна черга на цьому КПП діє для ${types}.</p>`;
+}
 
 export function servedTypes(k: KppLite): VehicleType[] {
   const v = k.vehicles;
@@ -83,7 +94,8 @@ function passport(k: KppLite, corridor: CorridorLite): string {
       </a>
       <a href="${waze}" target="_blank" rel="noopener" data-event="click_route" class="${btn} border border-line bg-white text-ink hover:bg-slate-50">Waze</a>
       ${copyButtonHtml(k.lat, k.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)}
-    </div>`,
+    </div>
+    ${echerhaButtonHtml(k.slug, `${btn} mt-2 border-2 border-accent bg-sky-50 text-accent hover:bg-sky-100`)}`,
   );
 }
 
@@ -118,7 +130,7 @@ export function officialQueueBody(input: DrawerInput): string {
           ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
           : 'Офіційне джерело не публікує дані для цього типу транспорту.';
         return `<li class="py-3">${head}<p class="mt-1.5 text-sm text-ink-muted">${since}</p>
-          <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</p></li>`;
+          <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</p></li>`;
       }
       return `<li class="py-3">${head}
         <div class="mt-2 grid grid-cols-2 gap-3">
@@ -129,7 +141,7 @@ export function officialQueueBody(input: DrawerInput): string {
               : `<span class="num text-3xl font-bold tracking-tight text-ink">${item.official_vehicles_cnt}</span> <span class="text-sm text-ink-muted">авто</span>`
           }</p></div>
         </div>
-        <p class="mt-2 text-xs text-ink-muted">Джерело: ${esc(item.source_name)} • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
+        <p class="mt-2 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
       </li>`;
     })
     .join('');

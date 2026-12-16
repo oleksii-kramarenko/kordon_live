@@ -6,7 +6,8 @@ Usage:
     python3 scripts/fetch_queues.py --dry-run       # fetch, print a summary, write nothing
     python3 scripts/fetch_queues.py --only granica  # run only some collectors (comma-separated)
     python3 scripts/fetch_queues.py --offline DIR   # read saved responses from DIR instead of the network
-                                                    #   (granica_ukraina.html, echerha_workload_{1,2,3}.json)
+                                                    #   (granica_ukraina.html, echerha_workload_{1,2,3}.json,
+                                                    #    ro_traficonline_vt{1,2}_dt{1,2}.html, police_hu_ukraine.html)
 
 Architecture (see README → «Збір даних про черги»):
   * Each source is an independent collector. A collector that fails (network, HTTP error, changed markup,
@@ -534,11 +535,267 @@ def collect_granica(ctx: Context) -> list[Observation]:
     return parse_granica(raw, ctx.matcher, ctx.now)
 
 
+# --------------------------------------------------------------------------------------------------
+# Neighbour-side helpers (Romania, Hungary)
+# --------------------------------------------------------------------------------------------------
+#
+# Neither source publishes a measurement time, so an observation gets the time this script read the page.
+# Both publish two directions. The main value of an item is the direction TOWARDS UKRAINE (exit from the
+# neighbour country), the same direction granica.gov.pl gives, and the source name says so. The other
+# direction is kept in `lanes`, so it is not lost.
+
+NEIGHBOR_WAIT_RE = re.compile(r"(\d+)\s*(ore|oră|ora|h|óra|min|perc)\b", re.I)
+
+
+def parse_neighbor_wait(text: str) -> int | None:
+    """«Timp de așteptare 45 min.», «2 ore», «1 óra 30 perc», «60 perc» → minutes.
+    «Nincs 15 percet meghaladó várakozás» (no wait over 15 min) → 15, the upper bound the police give."""
+    t = _clean(text)
+    if not t:
+        return None
+    if re.search(r"nincs\s+\d+\s+percet\s+meghalad", t, re.I):
+        return int(re.search(r"\d+", t).group())
+    total, found = 0, False
+    for n, u in NEIGHBOR_WAIT_RE.findall(t):
+        found = True
+        total += int(n) * (60 if u.lower() in ("ore", "oră", "ora", "h", "óra") else 1)
+    return total if found else None
+
+
+def _merge_directions(per_dir: dict[str, dict[tuple[str, str], list[Lane]]], main_dir: str,
+                      source_name: str, when: datetime) -> list[Observation]:
+    """per_dir[direction][(slug, vtype)] = lanes. One observation per (slug, vtype) that has a main-direction
+    value: wait = the longest main-direction lane (as for єЧерга); the other direction goes to `lanes` only."""
+    out = []
+    for key, main_lanes in per_dir.get(main_dir, {}).items():
+        waits = [l.wait_min for l in main_lanes if l.wait_min is not None]
+        if not waits:
+            continue
+        lanes = list(main_lanes)
+        for d, groups in per_dir.items():
+            if d != main_dir:
+                lanes += groups.get(key, [])
+        out.append(Observation(slug=key[0], vehicle_type=key[1], vehicles_cnt=None, wait_min=max(waits),
+                               updated_at=when, source_name=source_name, lanes=lanes))
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
+# Collector d) Poliția de Frontieră Română (politiadefrontiera.ro)
+# --------------------------------------------------------------------------------------------------
+#
+# Verified 16.12.2026 in a browser and with plain cookie-less GETs: «Trafic Online» is server-rendered
+# (Apache, no Cloudflare, no captcha). The page embeds `var markers = [{"title": 'Siret', ..., "description":
+# '<span …><i class="fa fa-truck"></i> Timp de așteptare 120 min.</span>…', "marker_color": 'red'}, …]`.
+# Query parameters select the view statelessly: vt=1 cars (Autoturisme), vt=2 trucks (Camioane);
+# dt=1 entry into Romania (Intrare), dt=2 exit from Romania (Ieșire, towards Ukraine/Moldova).
+# Buses are not published. The list also holds RO–MD, RO–HU, RO–RS and RO–BG crossings; only names that
+# match one of our UA–RO checkpoints are used. «Sighetu Marmației» and «Sighetu Marmației II» are two
+# bridges of the one Solotvyno crossing. The Isaccea ferry is not one of the 43 road checkpoints.
+
+RO_URL = os.environ.get("RO_TRAFIC_URL", "https://www.politiadefrontiera.ro/ro/traficonline/?vt={vt}&dt={dt}")
+RO_SOURCE = "Poliția de Frontieră Română (виїзд з Румунії)"
+RO_VTYPES = {1: "car", 2: "truck"}
+RO_DIRS = {2: "виїзд з Румунії", 1: "вʼїзд до Румунії"}  # main direction first
+RO_MARKER_RE = re.compile(
+    r"\"title\"\s*:\s*'(?P<title>[^']*)'.*?\"description\"\s*:\s*'(?P<desc>.*?)',\s*\"marker_color\"\s*:\s*'(?P<color>\w*)'",
+    re.S,
+)
+
+
+def parse_ro_markers(raw: bytes) -> list[tuple[str, int | None, str]]:
+    """→ [(crossing name, wait minutes or None, marker colour)]. Raises if the marker list is missing."""
+    text = raw.decode("utf-8", "replace")
+    if "var markers" not in text:
+        raise SourceUnavailable("politiadefrontiera.ro: `var markers` not found (markup changed?)")
+    out = []
+    for m in RO_MARKER_RE.finditer(text):
+        desc = re.sub(r"<[^>]+>", " ", m.group("desc"))
+        wm = re.search(r"Timp de a\S*teptare\s+([^.<]*)", desc, re.I)
+        out.append((_clean(m.group("title")), parse_neighbor_wait(wm.group(1)) if wm else None, m.group("color")))
+    return out
+
+
+def collect_ro(ctx: Context) -> list[Observation]:
+    per_dir: dict[str, dict[tuple[str, str], list[Lane]]] = {}
+    errors: list[str] = []
+    unmapped: set[str] = set()
+    for vt_id, vtype in RO_VTYPES.items():
+        for dt_id, dir_label in RO_DIRS.items():
+            try:
+                raw = ctx.http_get(RO_URL.format(vt=vt_id, dt=dt_id), headers={"Accept": "text/html"},
+                                   offline_name=f"ro_traficonline_vt{vt_id}_dt{dt_id}.html")
+                markers = parse_ro_markers(raw)
+            except SourceUnavailable as e:
+                errors.append(f"vt={vt_id} dt={dt_id}: {e}")
+                continue
+            for name, wait, _color in markers:
+                cp = ctx.matcher.by_neighbor(re.sub(r"\s+II$", "", name), "RO")
+                if not cp:
+                    unmapped.add(name)
+                    continue
+                if wait is None:
+                    continue  # «trafic suspendat temporar» or no value: no queue figure to show
+                per_dir.setdefault(dir_label, {}).setdefault((cp["slug"], vtype), []).append(
+                    Lane(label=f"{name} · {dir_label}", vehicles_cnt=None, wait_min=wait))
+    if not per_dir:
+        raise SourceUnavailable("; ".join(errors) or "politiadefrontiera.ro: no UA–RO crossing found")
+    for e in errors:
+        log(f"  ro: partial failure: {e}")
+    if unmapped:
+        log(f"  ro: {len(unmapped)} crossings outside the UA–RO checkpoints skipped")
+    return _merge_directions(per_dir, RO_DIRS[2], RO_SOURCE, ctx.now)
+
+
+# --------------------------------------------------------------------------------------------------
+# Collector e) Rendőrség — Határinfó (police.hu)
+# --------------------------------------------------------------------------------------------------
+#
+# Verified 16.12.2026 in a browser and with plain cookie-less GETs: the Határinfó page is server-rendered
+# Drupal (nginx, no Cloudflare, no captcha). ?field_hat_rszakasz_value=ukrán határszakasz lists the 6 UA–HU
+# crossings as accordion panels: «Záhony - Čop-» with «Várakozási idő Magyarország felől (ki)» (exit from
+# Hungary, towards Ukraine) and «… felé (be)» (entry into Hungary). A value is either one text for the whole
+# crossing («Nincs 15 percet meghaladó várakozás», «60 perc») or split by vehicle type in
+# <div class="szgk"> (cars), <div class="busz">, <div class="tgk"> (trucks); an empty split div is left out.
+# A whole-crossing value is applied to every vehicle type the checkpoint serves (src/data/checkpoints.json).
+
+HU_URL = os.environ.get(
+    "HU_HATARINFO_URL",
+    "https://www.police.hu/hu/hirek-es-informaciok/hatarinfo?field_hat_rszakasz_value=ukr%C3%A1n%20hat%C3%A1rszakasz",
+)
+HU_SOURCE = "Rendőrség — Határinfó (виїзд з Угорщини)"
+HU_DIRS = {"ki": "виїзд з Угорщини", "be": "вʼїзд до Угорщини"}
+HU_SPLIT = {"szgk": "car", "busz": "bus", "tgk": "truck"}
+
+
+class _HuParser(HTMLParser):
+    """→ panels: [{"name": str, "waits": {"ki"|"be": {"all"|"szgk"|"busz"|"tgk": text}}}]."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.panels: list[dict] = []
+        self.in_title = False
+        self.spans: list[str] = []
+        self.capture: str | None = None  # "span" | "label" | "value"
+        self.buf = ""
+        self.dir: str | None = None
+        self.value_depth = 0
+        self.split: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = {k: (v or "") for k, v in attrs}
+        cls = a.get("class", "")
+        if tag == "div" and "panel-primary" in cls.split():
+            self.panels.append({"name": "", "waits": {}})
+        elif tag == "h5" and "panel-title" in cls:
+            self.in_title, self.spans = True, []
+        elif tag == "span" and self.in_title:
+            self.capture, self.buf = "span", ""
+        elif tag == "div" and "label" in cls.split():
+            self.capture, self.buf = "label", ""
+        elif tag == "div" and self.dir and self.capture is None and self.value_depth == 0:
+            self.capture, self.buf, self.value_depth = "value", "", 1
+            self.panels[-1]["waits"].setdefault(self.dir, {})
+        elif tag == "div" and self.capture == "value":
+            self.value_depth += 1
+            if cls in HU_SPLIT:
+                self.split, self.buf = cls, ""
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "h5" and self.in_title:
+            self.in_title = False
+            if self.panels and self.spans:
+                self.panels[-1]["name"] = self.spans[0]
+        elif tag == "span" and self.capture == "span":
+            self.spans.append(_clean(self.buf))
+            self.capture = None
+        elif tag == "div" and self.capture == "label":
+            label = _clean(self.buf).lower()
+            self.capture = None
+            m = re.search(r"várakozási idő .*\((ki|be)\)", label)
+            self.dir = m.group(1) if m and self.panels else None
+        elif tag == "div" and self.capture == "value":
+            self.value_depth -= 1
+            waits = self.panels[-1]["waits"][self.dir]
+            if self.split:
+                if _clean(self.buf):
+                    waits[self.split] = _clean(self.buf)
+                self.split, self.buf = None, ""
+            if self.value_depth == 0:
+                if not waits and _clean(self.buf):
+                    waits["all"] = _clean(self.buf)
+                self.capture, self.dir = None, None
+
+    def handle_data(self, data: str) -> None:
+        if self.capture:
+            self.buf += data
+
+
+def parse_hu(raw: bytes) -> list[dict]:
+    p = _HuParser()
+    p.feed(raw.decode("utf-8", "replace"))
+    panels = [x for x in p.panels if x["name"] and x["waits"]]
+    if not panels:
+        raise SourceUnavailable("police.hu: no Határinfó panels with waiting times found (markup changed?)")
+    return panels
+
+
+def _served_types(cp: dict) -> list[str]:
+    v = cp.get("vehicles") or {}
+    types = []
+    if v.get("car"):
+        types.append("car")
+    if v.get("truck_under_7_5t") or v.get("truck_over_7_5t"):
+        types.append("truck")
+    if v.get("bus"):
+        types.append("bus")
+    return types
+
+
+def collect_hu(ctx: Context) -> list[Observation]:
+    raw = ctx.http_get(HU_URL, headers={"Accept": "text/html"}, offline_name="police_hu_ukraine.html")
+    per_dir: dict[str, dict[tuple[str, str], list[Lane]]] = {}
+    unmapped = []
+    for panel in parse_hu(raw):
+        hu_name = re.split(r"\s*[-–—]\s*", panel["name"].strip(" -–—"), maxsplit=1)[0]
+        cp = ctx.matcher.by_neighbor(hu_name, "HU")
+        if not cp:
+            unmapped.append(panel["name"])
+            continue
+        for d, values in panel["waits"].items():
+            dir_label = HU_DIRS[d]
+            if "all" in values:
+                pairs = [(vt, values["all"]) for vt in _served_types(cp)]
+            else:
+                pairs = [(HU_SPLIT[k], txt) for k, txt in values.items()]
+            for vt, txt in pairs:
+                wait = parse_neighbor_wait(txt)
+                if wait is None:
+                    continue
+                per_dir.setdefault(dir_label, {}).setdefault((cp["slug"], vt), []).append(
+                    Lane(label=f"{hu_name} · {dir_label}: {txt}", vehicles_cnt=None, wait_min=wait))
+    if unmapped:
+        log(f"  hu: unmapped crossings: {unmapped}")
+    return _merge_directions(per_dir, HU_DIRS["ki"], HU_SOURCE, ctx.now)
+
+
+# --------------------------------------------------------------------------------------------------
+# Moldova (border.gov.md) — no adapter
+# --------------------------------------------------------------------------------------------------
+#
+# Checked 16.12.2026: border.gov.md publishes news, daily traffic totals («Situația la frontieră pentru 24 ore»)
+# and a static Google My Maps of the crossings, but no waiting times per crossing and no open endpoint.
+# There is nothing structured to parse, so no collector is registered. Moldovan checkpoints get data from
+# єЧерга (trucks, buses, Reni – Giurgiulești cars) or stay grey.
+
+
 # Priority order: the first source with an observation for (checkpoint, type) wins.
 COLLECTORS: list[tuple[str, str, Callable[[Context], list[Observation]]]] = [
     ("echerha", ECHERHA_SOURCE, collect_echerha),
     ("dpsu", "ДПСУ", collect_dpsu),
     ("granica", "Straż Graniczna RP", collect_granica),
+    ("ro", "Poliția de Frontieră Română", collect_ro),
+    ("hu", "Rendőrség — Határinfó", collect_hu),
 ]
 
 
@@ -632,7 +889,8 @@ def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str], Observation
             items.append(item)
     return {
         "demo": False,
-        "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl). "
+        "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl), "
+                "Poliția de Frontieră Română (politiadefrontiera.ro), Rendőrség (police.hu). "
                 "Оновлюється автоматично кожні 30 хв через GitHub Actions.",
         "generated_at": iso(now),
         "stale_after_min": STALE_AFTER_MIN,

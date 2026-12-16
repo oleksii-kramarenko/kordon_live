@@ -17,9 +17,11 @@ npm run build   # перевіряє дані та збирає сайт у dist
 ```
 GitHub Actions (кожні 30 хв)                      Браузер відвідувача
   scripts/fetch_queues.py                           src/lib/liveStatus.ts → fetchLiveStatus()
-   ├─ єЧерга      ┐                                  1) raw.githubusercontent.com/…/main/public/data/live_status.json?v=<5-хв інтервал>
-   ├─ ДПСУ        ├─ злиття за пріоритетом           2) якщо помилка або > 4 с — /data/live_status.json з останнього деплою
-   └─ granica.pl  ┘   + історія 24 год + тренд 3 год
+   ├─ єЧерга            ┐                            1) raw.githubusercontent.com/…/main/public/data/live_status.json?v=<5-хв інтервал>
+   ├─ ДПСУ              │                            2) якщо помилка або > 4 с — /data/live_status.json з останнього деплою
+   ├─ granica.gov.pl    ├─ злиття за пріоритетом
+   ├─ politiadefrontiera.ro │  + історія 24 год + тренд 3 год
+   └─ police.hu         ┘
         │
         └─ git commit «chore: update border queue statuses [skip ci]» → main
              (Vercel не перезбирає сайт: ignoreCommand у vercel.json)
@@ -39,10 +41,13 @@ GitHub Actions (кожні 30 хв)                      Браузер відв
 | 1 | **єЧерга** — `back.echerha.gov.ua/api/v5/workload/{1,2,3}` (1 вантажівки, 2 автобуси, 3 легкові) | авто в черзі, час очікування, окремі черги («≤ 7,5 т», «порожні», «паливовози», «УКТЗЕД 1–24») | Ендпоінт існує, але без заголовка `X-User-Agent` вебклієнта відповідає HTTP 400. Значення заголовка не документоване, тому в коді його немає: задайте секрет `ECHERHA_X_USER_AGENT`. Без нього колектор пропускається. Час очікування береться з `timing.header.text` («12 год 34 хв»), кількість авто — з `vehicle_in_active_queues_counts` |
 | 2 | **ДПСУ** — `dpsu.gov.ua` | — | Відкритого API черг немає, сайт віддає перевірку Cloudflare (HTTP 403). Колектор чесно звітує «недоступно» |
 | 3 | **Straż Graniczna RP** — `granica.gov.pl` (Україна, WYJAZD Z RP) | очікуваний час (години) для 9 польських КПП: вантажівки, автобуси, легкові; без кількості авто | Працює: статична HTML-таблиця, оновлюється 8 разів на добу. Напрямок — **виїзд з Польщі** (в Україну), це вказано в назві джерела |
+| 4 | **Poliția de Frontieră Română** — `politiadefrontiera.ro/ro/traficonline/?vt={1,2}&dt={1,2}` | час очікування (хв) для 5 КПП з Румунією: легкові (`vt=1`) і вантажівки (`vt=2`); без кількості авто й автобусів | Працює: серверна HTML-сторінка (Apache, без Cloudflare і капчі), дані в `var markers = [...]`, параметри працюють без cookies. Основне значення — **виїзд з Румунії** (`dt=2`, в Україну), вʼїзд (`dt=1`) — у `lanes`. «Sighetu Marmației» і «… II» — два мости одного КПП Солотвино. Часу заміру сторінка не публікує, тому `updated_at` = час збору |
+| 5 | **Rendőrség — Határinfó** — `police.hu/hu/hirek-es-informaciok/hatarinfo?field_hat_rszakasz_value=ukrán határszakasz` | час очікування для 6 КПП з Угорщиною; одне значення на весь КПП або окремо легкові / автобуси / вантажівки (`szgk` / `busz` / `tgk`) | Працює: серверна HTML-сторінка Drupal (без Cloudflare і капчі). Основне значення — **виїзд з Угорщини** («felől (ki)»), вʼїзд («felé (be)») — у `lanes`. «Nincs 15 percet meghaladó várakozás» (немає очікування понад 15 хв) записується як 15 хв. Значення на весь КПП застосовується до всіх типів транспорту, які КПП обслуговує. `updated_at` = час збору |
+| — | **Прикордонна поліція Молдови** — `border.gov.md` | — | Адаптера немає: сайт публікує новини, добову статистику перетинів і статичну карту Google My Maps, але не час очікування по КПП і не має відкритого ендпоінту. КПП з Молдовою отримують дані з єЧерги (вантажівки, частина автобусів, легкові в Рені) або лишаються сірими |
 
 КПП або тип транспорту без даних від жодного джерела показується сірим. Якщо джерело раніше давало значення, воно зберігається з **початковим** часом оновлення (до 24 год), тож сайт показує «Дані не оновлювалися з …», а не застарілий «зелений».
 
-Відповідність назв джерел 43 КПП (`src/data/checkpoints.json`): єЧерга — за українськими назвами обох сторін («Ягодин – Дорогуськ…»), granica.gov.pl — за назвою польської сторони. Назви, яких немає серед 43 КПП (наприклад, пором Орлівка – Ісакча), пишуться в лог як «not one of the 43 checkpoints».
+Відповідність назв джерел 43 КПП (`src/data/checkpoints.json`): єЧерга — за українськими назвами обох сторін («Ягодин – Дорогуськ…»), granica.gov.pl, politiadefrontiera.ro і police.hu — за назвою сусідньої сторони (лише серед КПП відповідної країни; переходи RO–MD, RO–HU тощо пропускаються). Назви, яких немає серед 43 КПП (наприклад, пором Орлівка – Ісакча), пишуться в лог як «not one of the 43 checkpoints».
 
 ### Історія і тренд
 
@@ -54,7 +59,7 @@ GitHub Actions (кожні 30 хв)                      Браузер відв
 pip install -r scripts/requirements.txt            # лише tzdata; решта — стандартна бібліотека Python 3.11+
 python3 scripts/fetch_queues.py --dry-run          # зібрати й показати результат, нічого не записуючи
 python3 scripts/fetch_queues.py                    # записати public/data/live_status.json і data/queue_history.json
-python3 scripts/fetch_queues.py --only granica     # лише вибрані колектори: echerha, dpsu, granica
+python3 scripts/fetch_queues.py --only ro,hu       # лише вибрані колектори: echerha, dpsu, granica, ro, hu
 ECHERHA_X_USER_AGENT='…' python3 scripts/fetch_queues.py --only echerha
 python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run   # зі збережених відповідей
 python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести парсерів, мапінгу і тренду

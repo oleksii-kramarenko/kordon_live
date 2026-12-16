@@ -51,7 +51,7 @@ CORRIDOR_META = [
         "official_sources": [
             {"name": "єЧерга", "url": "https://echerha.gov.ua/"},
             {"name": "ДПСУ", "url": "https://dpsu.gov.ua/"},
-            {"name": "Rendőrség — Határinfó", "url": "https://www.police.hu/"},
+            {"name": "Rendőrség — Határinfó", "url": "https://www.police.hu/hu/hirek-es-informaciok/hatarinfo"},
         ],
     },
     {
@@ -62,7 +62,7 @@ CORRIDOR_META = [
         "official_sources": [
             {"name": "єЧерга", "url": "https://echerha.gov.ua/"},
             {"name": "ДПСУ", "url": "https://dpsu.gov.ua/"},
-            {"name": "Poliția de Frontieră", "url": "https://www.politiadefrontiera.ro/"},
+            {"name": "Poliția de Frontieră", "url": "https://www.politiadefrontiera.ro/ro/traficonline/"},
         ],
     },
     {

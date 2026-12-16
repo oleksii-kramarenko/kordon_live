@@ -41,6 +41,19 @@ export const VEHICLE_LABEL: Record<VehicleType, string> = {
 
 export const DEFAULT_STALE_MIN = 120;
 
+/** Public page of the source named in live_status.json `source_name` (names as scripts/fetch_queues.py writes them). */
+const SOURCE_URLS: [RegExp, string][] = [
+  [/^єЧерга/, 'https://echerha.gov.ua/'],
+  [/^Straż Graniczna/, 'https://granica.gov.pl/index.php?option=com_content&view=article&id=208&p=u&c=t&v=pl&k=w'],
+  [/^Poliția de Frontieră/, 'https://www.politiadefrontiera.ro/ro/traficonline/'],
+  [/^Rendőrség/, 'https://www.police.hu/hu/hirek-es-informaciok/hatarinfo'],
+  [/^ДПСУ/, 'https://dpsu.gov.ua/'],
+];
+
+export function sourceUrl(name: string | undefined): string {
+  return SOURCE_URLS.find(([re]) => name && re.test(name))?.[1] ?? 'https://echerha.gov.ua/';
+}
+
 /** Minutes since `iso`, never negative. */
 export function ageMin(iso: string, now: number = Date.now()): number {
   return Math.max(0, Math.round((now - Date.parse(iso)) / 60000));

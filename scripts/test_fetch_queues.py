@@ -101,6 +101,70 @@ class EcherhaTest(unittest.TestCase):
         self.assertEqual(len(o.lanes), 2)
 
 
+class NeighborWaitTest(unittest.TestCase):
+    def test_strings(self):
+        self.assertEqual(fq.parse_neighbor_wait("120 min."), 120)
+        self.assertEqual(fq.parse_neighbor_wait("2 ore"), 120)
+        self.assertEqual(fq.parse_neighbor_wait("60 perc"), 60)
+        self.assertEqual(fq.parse_neighbor_wait("1 óra 30 perc"), 90)
+        self.assertEqual(fq.parse_neighbor_wait("Nincs 15 percet meghaladó várakozás"), 15)
+        self.assertIsNone(fq.parse_neighbor_wait("Trafic suspendat temporar"))
+        self.assertIsNone(fq.parse_neighbor_wait(""))
+
+
+class RomaniaTest(unittest.TestCase):
+    def test_fixture(self):
+        obs = fq.collect_ro(fq.Context(CPS, NOW, FIXTURES, M))
+        by = {(o.slug, o.vehicle_type): o for o in obs}
+        # Siret: exit from Romania (towards Ukraine) is the main value; entry is kept as a lane.
+        siret = by[("porubne-siret", "truck")]
+        self.assertEqual(siret.wait_min, 120)
+        self.assertEqual(siret.source_name, fq.RO_SOURCE)
+        self.assertIn(("Siret · вʼїзд до Румунії", 30), [(l.label, l.wait_min) for l in siret.lanes])
+        self.assertEqual(by[("porubne-siret", "car")].wait_min, 20)
+        # Sighetu Marmației I and II are one checkpoint (Solotvyno).
+        self.assertEqual(len(by[("solotvyno-sighetu-marmatiei", "car")].lanes), 4)
+        # RO–MD crossings (Albița) and the Isaccea ferry are not among the UA–RO checkpoints.
+        self.assertEqual({o.slug for o in obs} - {c["slug"] for c in CPS if c["country_to"] == "RO"}, set())
+        # «Trafic suspendat temporar» gives no truck value for Vicovu de Sus.
+        self.assertNotIn(("krasnoilsk-vicovu-de-sus", "truck"), by)
+        self.assertTrue(all(o.updated_at == NOW and o.vehicles_cnt is None for o in obs))
+
+    def test_missing_markers(self):
+        with self.assertRaises(fq.SourceUnavailable):
+            fq.parse_ro_markers(b"<html>Just a moment...</html>")
+
+
+class HungaryTest(unittest.TestCase):
+    def test_fixture(self):
+        obs = fq.collect_hu(fq.Context(CPS, NOW, FIXTURES, M))
+        by = {(o.slug, o.vehicle_type): o for o in obs}
+        self.assertEqual({o.slug for o in obs} | {"chop-zahony"},
+                         {c["slug"] for c in CPS if c["country_to"] == "HU"})
+        # Záhony: only trucks have a split value in the exit direction (60 perc); cars/buses have no
+        # exit value, so they get no observation (the entry value alone is not shown as the main one).
+        self.assertEqual(by[("chop-zahony", "truck")].wait_min, 60)
+        self.assertNotIn(("chop-zahony", "car"), by)
+        # Whole-crossing value «Nincs 15 percet…» → 15 min for every type the crossing serves.
+        self.assertEqual(by[("luzhanka-beregsurany", "truck")].wait_min, 15)
+        self.assertEqual(by[("kosyno-barabas", "bus")].wait_min, 15)
+        self.assertNotIn(("kosyno-barabas", "truck"), by)  # Barabás serves no trucks
+        self.assertEqual(by[("vylok-tiszabecs", "car")].source_name, fq.HU_SOURCE)
+
+    def test_no_panels(self):
+        with self.assertRaises(fq.SourceUnavailable):
+            fq.parse_hu(b"<html><body>Access denied</body></html>")
+
+
+class GracefulFallbackTest(unittest.TestCase):
+    def test_offline_without_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            ctx = fq.Context(CPS, NOW, Path(d), M)
+            for fn in (fq.collect_ro, fq.collect_hu):
+                with self.assertRaises(fq.SourceUnavailable):
+                    fn(ctx)
+
+
 class TrendTest(unittest.TestCase):
     def test_up_down_stable(self):
         pts = [{"t": "2026-12-16T17:30:00Z", "cnt": 100, "wait": 60, "src": "єЧерга"}]

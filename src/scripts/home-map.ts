@@ -20,6 +20,11 @@ import {
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const SRC = 'kpp';
+/** Overview of the whole western border (Poland → Moldova): the start view and the «Усі» chip. */
+const OVERVIEW: [[number, number], [number, number]] = [
+  [22.1, 45.4],
+  [30.2, 51.6],
+];
 
 type PointGeometry = { type: 'Point'; coordinates: [number, number] };
 type KppFeatureCollection = {
@@ -102,6 +107,13 @@ export function initHome(): void {
       (c) => (state.country === 'all' || c.country === state.country) && servesTransport(c.vehicles, state.transport),
     );
 
+  // A click on the chip that is already selected does not fire `change`: re-center on that country anyway
+  // (e.g. after the user panned away). `click` runs before `change`, so state.country is still the old value.
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'country' && t.value === state.country) fitCountry(state.country);
+  });
+
   form.addEventListener('change', (e) => {
     if ((e.target as HTMLElement).id === 'kpp-search') return;
     const fd = new FormData(form);
@@ -145,7 +157,7 @@ export function initHome(): void {
 
     if (!map) return;
     (map.getSource(SRC) as GeoJSONSource | undefined)?.setData(toGeoJSON(list));
-    if (fit && list.length) fitTo(list);
+    if (fit) fitCountry(state.country);
   }
 
   function statusCell(c: KppLite): string {
@@ -347,8 +359,21 @@ export function initHome(): void {
       : { top: panel.height + 24, bottom: drawerOpen() ? Math.round(mapEl.clientHeight * 0.62) : 70, left: 28, right: 28 };
   };
 
-  function fitTo(list: KppLite[], animate = true) {
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /**
+   * Country chip → smoothly fit the map to ALL checkpoints of that country (the transport filter does not
+   * shrink the view, so the whole border section stays in sight); «Усі» → the overview of the western border.
+   */
+  function fitCountry(country: State['country'], animate = true) {
     if (!map) return;
+    const duration = animate && !reducedMotion() ? 900 : 0;
+    if (country === 'all') {
+      map.fitBounds(OVERVIEW, { padding: basePadding(), duration, essential: true });
+      return;
+    }
+    const list = data.checkpoints.filter((c) => c.country === country);
+    if (!list.length) return;
     const lons = list.map((c) => c.lon);
     const lats = list.map((c) => c.lat);
     map.fitBounds(
@@ -356,7 +381,8 @@ export function initHome(): void {
         [Math.min(...lons), Math.min(...lats)],
         [Math.max(...lons), Math.max(...lats)],
       ],
-      { padding: basePadding(), maxZoom: 10, duration: animate ? 700 : 0 },
+      // maxZoom 9 keeps a little context around two-checkpoint borders (Slovakia).
+      { padding: basePadding(), maxZoom: 9, duration, essential: true },
     );
   }
 
@@ -371,10 +397,7 @@ export function initHome(): void {
     const m = new ml.Map({
       container: mapEl,
       style: STYLE_URL,
-      bounds: [
-        [22.1, 45.4],
-        [30.2, 51.6],
-      ],
+      bounds: OVERVIEW,
       fitBoundsOptions: { padding: basePadding() },
       maxBounds: [
         [12, 40],
@@ -496,7 +519,8 @@ export function initHome(): void {
         m.getCanvas().style.cursor = hit.length ? 'pointer' : '';
       });
 
-      refresh(false);
+      // A country chosen while the map was still loading: show that country, unless a card is already open.
+      refresh(state.country !== 'all' && !state.selected);
       if (state.selected) highlight(state.selected);
     });
   }
