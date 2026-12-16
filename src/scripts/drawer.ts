@@ -1,7 +1,7 @@
 // HTML for the checkpoint drawer: four separate cards (CLAUDE.md → «Картка КПП — 4 чітко розділені блоки»).
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { hoursLabel } from '../lib/home-data.ts';
-import { GREEN_CARD, VIGNETTE } from '../lib/partners.ts';
+import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaRel, kyivToday, partnerSlotHtml } from '../lib/partners.ts';
 import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import {
@@ -235,9 +235,9 @@ const trend = (input: DrawerInput) => card('Тренд зміни черги', t
 function services(input: DrawerInput): string {
   const { kpp, corridor } = input;
   const vignette = VIGNETTE[corridor.country];
-  const partnerBtn = (label: string, href: string, icon: string) =>
-    `<a href="${href}" target="_blank" rel="sponsored noopener" data-event="click_affiliate" class="${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50">
-      <span aria-hidden="true" class="text-lg">${icon}</span><span class="flex-1 text-left">${esc(label)}</span><span aria-hidden="true" class="text-ink-muted">↗</span></a>`;
+  const partnerBtn = (link: typeof GREEN_CARD, icon: string) =>
+    `<a href="${link.href}" target="_blank" rel="${cpaRel(link)}" data-event="click_affiliate" class="${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50">
+      <span aria-hidden="true" class="text-lg">${icon}</span><span class="flex-1 text-left">${esc(link.label)}</span><span aria-hidden="true" class="text-ink-muted">↗</span></a>`;
   const sources = corridor.sources
     .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">${esc(s.name)} ↗</a></li>`)
     .join('');
@@ -246,17 +246,13 @@ function services(input: DrawerInput): string {
     'Сервіси поруч та корисне',
     `
     <div class="mt-3 space-y-2">
-      ${partnerBtn(GREEN_CARD.label, GREEN_CARD.href, '🛡️')}
-      ${partnerBtn(vignette.label, vignette.href, '🎫')}
-      <p class="text-xs text-ink-muted"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> Посилання можуть бути партнерськими.</p>
+      ${partnerBtn(GREEN_CARD, '🛡️')}
+      ${partnerBtn(vignette, '🎫')}
+      <p class="text-xs text-ink-muted"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> ${esc(CPA_DISCLOSURE)}</p>
     </div>
 
     <h4 class="mt-5 text-sm font-semibold text-ink">Сервіси поруч із КПП</h4>
-    <a href="/advertise?kpp=${encodeURIComponent(kpp.slug)}" data-event="open_advertise_form"
-       class="mt-2 flex min-h-[44px] items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm text-ink-muted hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
-      <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl">+</span>
-      <span><span class="block font-semibold text-ink">Тут може бути ваша реклама</span>Паркінг, СТО, брокер — розмістіть свій бізнес біля цього КПП</span>
-    </a>
+    ${partnerSlotHtml(kpp, kyivToday())}
 
     <h4 class="mt-5 text-sm font-semibold text-ink">Офіційні джерела</h4>
     <ul class="mt-1 flex flex-wrap gap-x-4">${sources}</ul>

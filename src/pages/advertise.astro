@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
-import { AD_CATEGORIES } from '../lib/partners.ts';
+import { AD_CATEGORIES, adCardHtml, founderCategoriesBySlug } from '../lib/partners.ts';
+import type { CheckpointAd } from '../lib/schemas.ts';
+import { jsonForScript } from '../lib/seo.ts';
 
 // Free form backend (Web3Forms). Set PUBLIC_WEB3FORMS_KEY in Vercel → Environment Variables.
 // The access key is public by design: it only allows sending submissions to the owner's e-mail.
@@ -17,15 +19,43 @@ const groups = corridors.map((c) => ({
   items: checkpoints.filter((k) => k.corridor_slug === c.slug).sort((a, b) => a.title_ua.localeCompare(b.title_ua, 'uk')),
 }));
 
+// Categories already taken by an active «Партнер-засновник» on each checkpoint (exclusivity).
+const taken = founderCategoriesBySlug(Object.fromEntries(corridors.map((c) => [c.slug, checkpoints.filter((k) => k.corridor_slug === c.slug).map((k) => k.slug)])));
+const titles = Object.fromEntries(checkpoints.map((k) => [k.slug, k.title_ua]));
+const exclusiveCategories = AD_CATEGORIES.filter((c) => c !== 'Інше');
+
+// Sample card for the preview: rendered by the same code as on checkpoint pages, with inert buttons.
+const sampleAd: CheckpointAd = {
+  id: 'preview',
+  checkpoint_slug: 'krakivets-korczowa',
+  title: 'TIR-паркінг «Ваша назва»',
+  category: 'Паркінг',
+  description: 'Охоронювана стоянка для легкових і вантажних авто, душ, кафе, Wi-Fi. 2 км до КПП, працюємо цілодобово.',
+  phone_or_tg: '+380 00 000 00 00',
+  map_url: 'https://www.google.com/maps',
+  is_founder_partner: true,
+  active_until: '2099-12-31',
+};
+
+const terms: [string, string][] = [
+  ['Термін', '3 місяці з дня публікації картки.'],
+  ['Ціна', '1 500 грн одразу за 3 місяці або 500–800 грн/міс. Ціна фіксується на весь термін і не зростає разом із трафіком.'],
+  ['Ексклюзив', 'Лише один «Партнер-засновник» у кожній категорії (Паркінг, СТО, Брокер, Страхування, Готель) на конкретному пункті пропуску.'],
+  ['Місце', 'Нагорі блоку «Сервіси поруч із КПП», над звичайними рекламними картками: на сторінці переходу та в картці КПП на карті головної.'],
+  ['Що в картці', 'Назва, категорія, короткий опис, кнопка дзвінка або Telegram і кнопка маршруту до вашої точки.'],
+  ['Позначення', 'Картка має бейджі «Партнер КПП», «Партнер-засновник» і позначку «Реклама».'],
+];
+
 const input =
   'tap w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-slate-400 focus:border-accent focus:outline-2 focus:outline-accent/30';
 const label = 'block text-sm font-semibold text-ink';
 
 const perks = [
-  ['📌', 'Закріплене перше місце', 'у блоці «Сервіси поруч із КПП» на сторінці переходу та в картці КПП на карті.'],
-  ['⭐', 'Значок «Рекомендований партнер»', 'щоб водії одразу бачили перевірений сервіс.'],
+  ['📌', 'Закріплене місце нагорі', 'у блоці «Сервіси поруч із КПП» на сторінці переходу та в картці КПП на карті.'],
+  ['⭐', 'Бейджі «Партнер КПП» і «Партнер-засновник»', 'щоб водії одразу бачили сервіс, рекомендований на цьому переході.'],
   ['📞', 'Кнопки дзвінка та маршруту', 'до вашої точки — водієві достатньо одного дотику.'],
-  ['🔒', 'Фіксована ціна на рік', 'пільгова ціна партнера-засновника не зростає, коли зростатиме трафік.'],
+  ['🏆', 'Ексклюзив у своїй категорії', 'на обраному КПП: інший паркінг чи СТО не отримає статус партнера-засновника на цьому переході.'],
+  ['🔒', 'Фіксована ціна на 3 місяці', 'пільгова ціна партнера-засновника не зростає, коли зростатиме трафік.'],
   ['📊', 'Прозора статистика', 'унікальне UTM-посилання або окремий номер, щоб ви самі бачили переходи з сайту.'],
 ];
 ---
@@ -85,6 +115,29 @@ const perks = [
         }
       </ul>
 
+      <h3 class="mt-6 text-base font-bold text-brand">Умови тарифу «Партнер-засновник КПП»</h3>
+      <dl class="mt-2 divide-y divide-line rounded-xl border border-line">
+        {
+          terms.map(([k, v]) => (
+            <div class="grid gap-1 px-4 py-3 sm:grid-cols-[120px_1fr] sm:gap-3">
+              <dt class="text-sm font-semibold text-ink">{k}</dt>
+              <dd class="text-sm text-ink-muted">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h3 class="mt-6 text-base font-bold text-brand">Як виглядатиме ваша картка</h3>
+      <p class="mt-1 text-sm text-ink-muted">Приклад блоку на сторінці КПП. Водій, який перевіряє чергу на своєму переході, бачить вашу точку й одним дотиком тисне «Подзвонити» чи «Маршрут».</p>
+      <figure class="mt-3 rounded-xl border border-line bg-page p-3 sm:p-4" aria-label="Приклад картки партнера на сторінці КПП">
+        <div class="rounded-xl border border-line bg-surface p-4">
+          <p class="text-sm font-bold tracking-wide text-brand uppercase">Корисні сервіси та реклама поруч</p>
+          <p class="mt-3 text-sm font-semibold text-ink">Сервіси поруч із КПП <span id="preview-kpp">{titles['krakivets-korczowa']}</span></p>
+          <div class="mt-2" set:html={adCardHtml(sampleAd, { preview: true })} />
+        </div>
+        <figcaption class="mt-2 text-xs text-ink-muted">Приклад: назва, опис і контакти тут умовні.</figcaption>
+      </figure>
+
       <div class="mt-5 rounded-lg bg-page p-4 text-sm text-ink-muted">
         <p class="font-semibold text-ink">Чесно про результат</p>
         <p class="mt-1">
@@ -124,6 +177,7 @@ const perks = [
               ))
             }
           </select>
+          <p id="kpp-availability" class="mt-1.5 hidden text-xs text-ink-muted" aria-live="polite"></p>
         </div>
 
         <fieldset>
@@ -179,6 +233,7 @@ const perks = [
       </form>
     </section>
   </div>
+  <script id="advertise-data" type="application/json" set:html={jsonForScript({ taken, titles, categories: exclusiveCategories })} />
 </BaseLayout>
 
 <script>
@@ -186,9 +241,35 @@ const perks = [
   const status = document.getElementById('form-status') as HTMLParagraphElement;
   const select = form.querySelector<HTMLSelectElement>('#kpp')!;
 
-  // Preselect the checkpoint when coming from a checkpoint card: /advertise?kpp=<slug>
-  const preset = new URL(location.href).searchParams.get('kpp');
-  if (preset && [...select.options].some((o) => o.value === preset)) select.value = preset;
+  const meta = JSON.parse(document.getElementById('advertise-data')!.textContent!) as {
+    taken: Record<string, string[]>;
+    titles: Record<string, string>;
+    categories: string[];
+  };
+  const availability = document.getElementById('kpp-availability')!;
+  const previewKpp = document.getElementById('preview-kpp');
+
+  // Free «Партнер-засновник» categories for the chosen checkpoint + the preview heading.
+  const onKppChange = () => {
+    const slug = select.value;
+    if (previewKpp && meta.titles[slug]) previewKpp.textContent = meta.titles[slug];
+    if (!slug) return availability.classList.add('hidden');
+    const taken = meta.taken[slug] ?? [];
+    const free = meta.categories.filter((c) => !taken.includes(c));
+    availability.textContent = taken.length
+      ? `Вільні категорії «Партнер-засновник» на цьому КПП: ${free.join(', ') || 'немає'}. Зайнято: ${taken.join(', ')}.`
+      : 'На цьому КПП усі категорії «Партнер-засновник» ще вільні.';
+    availability.classList.remove('hidden');
+  };
+  select.addEventListener('change', onKppChange);
+
+  // Preselect the checkpoint when coming from a checkpoint card: /advertise?checkpoint=<slug> (legacy: ?kpp=<slug>)
+  const params = new URL(location.href).searchParams;
+  const preset = params.get('checkpoint') ?? params.get('kpp');
+  if (preset && [...select.options].some((o) => o.value === preset)) {
+    select.value = preset;
+    onKppChange();
+  }
 
   const show = (text: string, ok: boolean) => {
     status.textContent = text;
@@ -216,6 +297,7 @@ const perks = [
       const json = (await res.json().catch(() => ({}))) as { success?: boolean };
       if (!res.ok || !json.success) throw new Error(String(res.status));
       form.reset();
+      onKppChange();
       show('Дякуємо! Заявку отримано, ми звʼяжемося з вами найближчим часом.', true);
     } catch {
       show('Не вдалося надіслати заявку. Перевірте зʼєднання та спробуйте ще раз.', false);

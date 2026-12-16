@@ -91,6 +91,53 @@ export const liveStatusSchema = z.object({
   ),
 });
 
+// ---------- Partners & ads (src/data/partners.json) ----------
+export const AD_CATEGORY = ['Паркінг', 'СТО', 'Брокер', 'Страхування', 'Готель'] as const;
+
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD');
+const cpaLink = z.object({ label: z.string().min(3).max(60), href: z.url(), is_affiliate: z.boolean() });
+
+export const checkpointAdSchema = z
+  .object({
+    /** Stable unique id, e.g. "krakivets-parking-2027". */
+    id: slug,
+    /** Bind the card to one checkpoint… */
+    checkpoint_slug: slug.optional(),
+    /** …or to every checkpoint of a corridor. Exactly one of the two. */
+    corridor_slug: z.enum(CORRIDOR_SLUGS).optional(),
+    title: z.string().min(2).max(70),
+    category: z.enum(AD_CATEGORY),
+    description: z.string().min(10).max(220),
+    /** Phone (+380 67 123 45 67) or Telegram (@username or https://t.me/username). */
+    phone_or_tg: z
+      .string()
+      .regex(/^(\+?[0-9 ()-]{9,20}|@[A-Za-z0-9_]{5,32}|https:\/\/t\.me\/[A-Za-z0-9_]{5,32})$/, 'phone_or_tg must be a phone number, @username or https://t.me/username'),
+    /** Google Maps / Waze link to the business location. */
+    map_url: z.url(),
+    is_founder_partner: z.boolean(),
+    /** First day the card is shown (Kyiv date). Optional: shown right away. */
+    active_from: date.optional(),
+    /** Last day the card is shown (Kyiv date, inclusive). */
+    active_until: date,
+    /** Draft / paused: kept in the file but never shown. */
+    hidden: z.boolean().optional(),
+  })
+  .refine((a) => Boolean(a.checkpoint_slug) !== Boolean(a.corridor_slug), {
+    message: 'set exactly one of checkpoint_slug or corridor_slug',
+  })
+  .refine((a) => !a.active_from || a.active_from <= a.active_until, { message: 'active_from is after active_until' });
+
+export const partnersSchema = z.object({
+  global_cpa: z.object({
+    disclosure: z.string().min(10),
+    green_card: cpaLink,
+    vignette: z.object({ PL: cpaLink, SK: cpaLink, HU: cpaLink, RO: cpaLink, MD: cpaLink }),
+  }),
+  checkpoint_ads: z.array(checkpointAdSchema),
+});
+
 export type Checkpoint = z.infer<typeof checkpointSchema>;
 export type Corridor = z.infer<typeof corridorSchema>;
 export type LiveStatus = z.infer<typeof liveStatusSchema>;
+export type CheckpointAd = z.infer<typeof checkpointAdSchema>;
+export type PartnersConfig = z.infer<typeof partnersSchema>;

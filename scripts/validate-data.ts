@@ -1,7 +1,7 @@
-// Validates src/data/*.json and public/data/live_status.json. Runs before every build.
+// Validates src/data/*.json (checkpoints, corridors, partners) and public/data/live_status.json. Runs before every build.
 import { readFileSync } from 'node:fs';
 import { z } from 'astro/zod';
-import { checkpointSchema, corridorSchema, liveStatusSchema } from '../src/lib/schemas.ts';
+import { checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
 
 const EXPECTED_CHECKPOINTS = 43;
 const EXPECTED_BY_CORRIDOR = { 'ua-pl': 9, 'ua-sk': 2, 'ua-hu': 6, 'ua-ro': 5, 'ua-md': 21 };
@@ -19,6 +19,7 @@ function parse<T extends z.ZodType>(schema: T, data: unknown, label: string): z.
 const checkpoints = parse(z.array(checkpointSchema), read('src/data/checkpoints.json'), 'checkpoints.json') ?? [];
 const corridors = parse(z.array(corridorSchema).length(5), read('src/data/corridors.json'), 'corridors.json') ?? [];
 const live = parse(liveStatusSchema, read('public/data/live_status.json'), 'live_status.json');
+const partners = parse(partnersSchema, read('src/data/partners.json'), 'partners.json');
 
 if (checkpoints.length !== EXPECTED_CHECKPOINTS) fail(`checkpoints.json: expected ${EXPECTED_CHECKPOINTS}, got ${checkpoints.length}`);
 
@@ -49,8 +50,34 @@ if (live) {
   if (pairs.length) fail(`live_status.json: duplicate entries: ${pairs.join(', ')}`);
 }
 
+const warnings: string[] = [];
+if (partners) {
+  const ads = partners.checkpoint_ads;
+  const d = dupes(ads.map((a) => a.id));
+  if (d.length) fail(`partners.json: duplicate ad id: ${d.join(', ')}`);
+  for (const a of ads) {
+    if (a.checkpoint_slug && !checkpoints.some((c) => c.slug === a.checkpoint_slug)) fail(`partners.json: ${a.id}: unknown checkpoint_slug "${a.checkpoint_slug}"`);
+  }
+  // «Партнер-засновник КПП» is exclusive: one founder per category per checkpoint at any time.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
+  const slugsOf = (a: (typeof ads)[number]) =>
+    a.checkpoint_slug ? [a.checkpoint_slug] : checkpoints.filter((c) => c.corridor_slug === a.corridor_slug).map((c) => c.slug);
+  const founders = ads.filter((a) => a.is_founder_partner && !a.hidden && a.active_until >= today);
+  founders.forEach((a, i) =>
+    founders.slice(i + 1).forEach((b) => {
+      const overlap = (a.active_from ?? '0000') <= b.active_until && (b.active_from ?? '0000') <= a.active_until;
+      const shared = slugsOf(a).filter((s) => slugsOf(b).includes(s));
+      if (a.category === b.category && overlap && shared.length)
+        fail(`partners.json: founder exclusivity: ${a.id} and ${b.id} are both «${a.category}» founders at ${shared.join(', ')}`);
+    }),
+  );
+  const expired = ads.filter((a) => !a.hidden && a.active_until < today);
+  if (expired.length) warnings.push(`partners.json: expired (not shown, can be removed): ${expired.map((a) => a.id).join(', ')}`);
+}
+
+if (warnings.length) console.warn(`! ${warnings.join('\n! ')}`);
 if (errors.length) {
   console.error(`✗ Data validation failed:\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`✓ Data OK: ${checkpoints.length} checkpoints (unique slugs), ${corridors.length} corridors, ${live?.items.length ?? 0} live status items`);
+console.log(`✓ Data OK: ${checkpoints.length} checkpoints (unique slugs), ${corridors.length} corridors, ${live?.items.length ?? 0} live status items, ${partners?.checkpoint_ads.length ?? 0} partner ads`);

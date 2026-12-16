@@ -1,22 +1,151 @@
-// Partner (CPA) buttons shown in block 4 of a checkpoint card.
-// TODO(monetization): replace the URLs with affiliate links once partner programmes are signed.
-// Until then they point to official services. Keep `rel="sponsored"` and the visible «Партнерський сервіс» note.
-import type { Corridor } from './schemas.ts';
+// Partners & ads: one place for every monetised link and card on the site.
+// Data lives in src/data/partners.json (format and an example entry: README → «Партнери й реклама»).
+// The file is validated by scripts/validate-data.ts before every build (schema: partnersSchema in schemas.ts).
+//
+// This module is shared by the static pages (Astro, `set:html`) and the home-page Drawer (browser),
+// so it only returns HTML strings and imports no runtime dependencies.
+import raw from '../data/partners.json';
+import type { CheckpointAd, Corridor, PartnersConfig } from './schemas.ts';
 
 type CountryTo = Corridor['country_to'];
+type CpaLink = PartnersConfig['global_cpa']['green_card'];
 
-export const GREEN_CARD = {
-  label: 'Оформити Зелену картку',
-  href: 'https://mtsbu.ua/',
+const config = raw as PartnersConfig;
+
+// ---------- Global CPA buttons (Зелена картка / е-віньєтка) ----------
+export const GREEN_CARD: CpaLink = config.global_cpa.green_card;
+export const VIGNETTE: Record<CountryTo, CpaLink> = config.global_cpa.vignette;
+export const CPA_DISCLOSURE = config.global_cpa.disclosure;
+/** `rel` for a CPA button: affiliate links must carry `sponsored`. */
+export const cpaRel = (l: CpaLink) => (l.is_affiliate ? 'sponsored noopener' : 'noopener');
+
+/** Categories offered in the advertiser form (the ad cards themselves use AD_CATEGORY from schemas.ts). */
+export const AD_CATEGORIES = ['Паркінг', 'СТО', 'Брокер', 'Страхування', 'Готель', 'Інше'] as const;
+
+export const CATEGORY_ICON: Record<CheckpointAd['category'], string> = {
+  Паркінг: '🅿️',
+  СТО: '🔧',
+  Брокер: '📑',
+  Страхування: '🛡️',
+  Готель: '🛏️',
 };
 
-export const VIGNETTE: Record<CountryTo, { label: string; href: string }> = {
-  PL: { label: 'e-TOLL: платні дороги Польщі', href: 'https://etoll.gov.pl/' },
-  SK: { label: 'Е-віньєтка Словаччини', href: 'https://eznamka.sk/' },
-  HU: { label: 'Е-віньєтка Угорщини', href: 'https://ematrica.nemzetiutdij.hu/' },
-  RO: { label: 'Е-віньєтка Румунії (rovinietă)', href: 'https://www.erovinieta.ro/' },
-  MD: { label: 'Е-віньєтка Молдови', href: 'https://evinieta.gov.md/' },
-};
+/** /advertise with the checkpoint preselected in the form. */
+export const advertiseUrl = (slug: string) => `/advertise?checkpoint=${encodeURIComponent(slug)}`;
 
-/** Ad categories for the advertiser form and the «Сервіси поруч» slot. */
-export const AD_CATEGORIES = ['Паркінг', 'СТО', 'Страхування', 'Брокер', 'Готель', 'Інше'] as const;
+// ---------- Schedule ----------
+/** Today's date in Kyiv as YYYY-MM-DD (ad dates are Kyiv calendar days). */
+export const kyivToday = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+export const isAdActive = (ad: Pick<CheckpointAd, 'hidden' | 'active_from' | 'active_until'>, today: string) =>
+  !ad.hidden && (!ad.active_from || ad.active_from <= today) && today <= ad.active_until;
+
+/**
+ * Ads for a checkpoint: its own cards first, then corridor-wide ones; founder partners on top.
+ * With `today` set, only cards active that day; without it, every card that is not hidden
+ * (static pages render those and let `applyAdSchedule` drop the ones outside their dates in the browser).
+ */
+export function adsFor(kpp: { slug: string; corridor: string }, today?: string): CheckpointAd[] {
+  return config.checkpoint_ads
+    .filter((a) => a.checkpoint_slug === kpp.slug || (!a.checkpoint_slug && a.corridor_slug === kpp.corridor))
+    .filter((a) => (today ? isAdActive(a, today) : !a.hidden && kyivToday() <= a.active_until))
+    .sort((a, b) => Number(!a.checkpoint_slug) - Number(!b.checkpoint_slug) || Number(b.is_founder_partner) - Number(a.is_founder_partner));
+}
+
+/** Categories already taken by an active founder partner, per checkpoint slug (for the /advertise form). */
+export function founderCategoriesBySlug(slugsByCorridor: Record<string, string[]>, today = kyivToday()): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const a of config.checkpoint_ads) {
+    if (!a.is_founder_partner || a.hidden || today > a.active_until) continue;
+    const slugs = a.checkpoint_slug ? [a.checkpoint_slug] : (slugsByCorridor[a.corridor_slug!] ?? []);
+    for (const s of slugs) (out[s] ??= []).includes(a.category) || out[s].push(a.category);
+  }
+  return out;
+}
+
+// ---------- HTML ----------
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+
+const btn =
+  'tap flex items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+
+function contactLink(v: string): { href: string; label: string; icon: string } {
+  if (v.startsWith('@') || v.startsWith('https://t.me/')) {
+    const user = v.replace(/^@|^https:\/\/t\.me\//, '');
+    return { href: `https://t.me/${user}`, label: 'Telegram', icon: '✈️' };
+  }
+  return { href: `tel:${v.replace(/[^\d+]/g, '')}`, label: 'Подзвонити', icon: '📞' };
+}
+
+/**
+ * Advertiser card for block 4. `preview: true` renders the same card with inert buttons
+ * (used on /advertise as a sample of what a business gets).
+ */
+export function adCardHtml(ad: CheckpointAd, opts: { preview?: boolean } = {}): string {
+  const c = contactLink(ad.phone_or_tg);
+  const tag = (label: string, cls: string) => `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${cls}">${label}</span>`;
+  const action = (href: string, inner: string, cls: string, ext: boolean) =>
+    opts.preview
+      ? `<span class="${btn} ${cls}" aria-hidden="true">${inner}</span>`
+      : `<a href="${esc(href)}" ${ext ? 'target="_blank" rel="sponsored noopener"' : 'rel="sponsored"'} data-event="click_partner" data-partner="${esc(ad.id)}" class="${btn} ${cls}">${inner}</a>`;
+  const contactLine = c.label === 'Подзвонити' ? ` · <span class="num whitespace-nowrap">${esc(ad.phone_or_tg)}</span>` : '';
+
+  return `<article class="rounded-xl border border-sky-200 bg-sky-50/60 p-3" data-ad data-active-until="${ad.active_until}"${ad.active_from ? ` data-active-from="${ad.active_from}"` : ''}>
+    <div class="flex flex-wrap items-center gap-1.5">
+      ${tag('Партнер КПП', 'bg-brand text-white')}
+      ${ad.is_founder_partner ? tag('★ Партнер-засновник', 'bg-amber-100 text-amber-800') : ''}
+      <span class="ml-auto text-xs text-ink-muted">Реклама</span>
+    </div>
+    <div class="mt-2 flex items-start gap-3">
+      <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-xl ring-1 ring-line">${CATEGORY_ICON[ad.category]}</span>
+      <div class="min-w-0">
+        <p class="font-semibold text-ink">${esc(ad.title)}</p>
+        <p class="text-xs font-medium text-ink-muted">${esc(ad.category)}${contactLine}</p>
+        <p class="mt-1 text-sm text-ink-muted">${esc(ad.description)}</p>
+      </div>
+    </div>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      ${action(c.href, `<span aria-hidden="true">${c.icon}</span> ${c.label}`, 'bg-accent text-white hover:bg-sky-700', c.label === 'Telegram')}
+      ${action(ad.map_url, '<span aria-hidden="true">🧭</span> Маршрут', 'border border-line bg-white text-ink hover:border-accent hover:bg-sky-50', true)}
+    </div>
+  </article>`;
+}
+
+/** Dashed native slot that leads to /advertise with the checkpoint preselected. */
+export function freeSlotHtml(slug: string, hidden = false): string {
+  return `<a href="${advertiseUrl(slug)}" data-event="open_advertise_form" data-free-slot${hidden ? ' hidden' : ''}
+    class="flex min-h-[44px] items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 p-3 text-sm text-ink-muted hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+    <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl">+</span>
+    <span><span class="block font-semibold text-ink">Вільне місце для бізнесу біля цього КПП</span>Паркінг, СТО, Брокер: ваша точка з кнопками дзвінка й маршруту</span>
+  </a>`;
+}
+
+/**
+ * «Сервіси поруч із КПП»: active advertiser cards, or the free slot when there are none.
+ * Pass `today` in the browser; static pages omit it and call `applyAdSchedule` on load.
+ */
+export function partnerSlotHtml(kpp: { slug: string; corridor: string }, today?: string): string {
+  const ads = adsFor(kpp, today);
+  const more = `<a href="${advertiseUrl(kpp.slug)}" data-event="open_advertise_form" data-more-link${ads.length ? '' : ' hidden'}
+    class="tap inline-flex items-center text-sm font-semibold text-accent hover:underline">Розмістити свій бізнес / рекламу тут →</a>`;
+  return `<div class="mt-2 space-y-2" data-partner-slot>
+    ${ads.map((a) => adCardHtml(a)).join('')}
+    ${freeSlotHtml(kpp.slug, ads.length > 0)}
+    ${more}
+  </div>`;
+}
+
+/** Browser: drop ad cards outside their dates (static HTML may be older than today) and show the free slot if none remain. */
+export function applyAdSchedule(root: ParentNode = document, today = kyivToday()): void {
+  root.querySelectorAll<HTMLElement>('[data-partner-slot]').forEach((slot) => {
+    slot.querySelectorAll<HTMLElement>('[data-ad]').forEach((el) => {
+      const from = el.dataset.activeFrom;
+      if ((from && from > today) || today > (el.dataset.activeUntil ?? '')) el.remove();
+    });
+    const any = slot.querySelector('[data-ad]') !== null;
+    slot.querySelector<HTMLElement>('[data-free-slot]')?.toggleAttribute('hidden', any);
+    slot.querySelector<HTMLElement>('[data-more-link]')?.toggleAttribute('hidden', !any);
+  });
+}

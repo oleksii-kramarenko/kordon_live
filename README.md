@@ -48,7 +48,7 @@ npm run build      # validate + astro build → dist/
 | `/` | `src/pages/index.astro` + `src/scripts/home-map.ts` | карта з фільтрами (країна, транспорт), Drawer КПП із 4 блоками, таблиця всіх 43 КПП |
 | `/{corridor}` (5) | `src/pages/[corridor]/index.astro` | хаб коридору: `/ua-pl`, `/ua-sk`, `/ua-hu`, `/ua-ro`, `/ua-md` |
 | `/{corridor}/{slug}` (43) | `src/pages/[corridor]/[slug].astro` + `src/scripts/kpp-page.ts` | сторінка КПП: паспорт, офіційна черга, тренд, сервіси, FAQ, сусідні КПП |
-| `/advertise` | `src/pages/advertise.astro` | заявка рекламодавця (Web3Forms) |
+| `/advertise` | `src/pages/advertise.astro` | тариф «Партнер-засновник КПП», прев'ю картки, заявка рекламодавця (Web3Forms); `?checkpoint=<slug>` підставляє КПП |
 | `/privacy`, `/terms` | `src/pages/*.astro` | політика конфіденційності, умови |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | пререндериться у файл; на нього посилається `public/robots.txt` |
 
@@ -68,6 +68,47 @@ npm run build      # validate + astro build → dist/
 | `scripts/build_checkpoints.py` | генерує `src/data/checkpoints.json` з xlsx і словника `ENRICHMENT` (транспорт, графік, опис, FAQ) |
 | `scripts/validate-data.ts` | перевірка даних перед кожною збіркою |
 | `scripts/build_og_image.mjs` | рендерить `public/og-default.png` |
+
+### Партнери й реклама (`src/data/partners.json`)
+
+Усі монетизаційні посилання та картки рекламодавців живуть в одному файлі. Схема — `partnersSchema` у `src/lib/schemas.ts`, перевірка — `npm run validate` (запускається перед кожною збіркою). Код відображення — `src/lib/partners.ts`, спільний для сторінки КПП і Drawer на головній.
+
+- `global_cpa` — кнопки «Перед поїздкою» на всіх КПП: `green_card` (Зелена картка) і `vignette` за країною (`PL`, `SK`, `HU`, `RO`, `MD`). Поля: `label`, `href`, `is_affiliate`. Щоб підключити партнерську програму, замініть `href` на UTM/реферальне посилання і поставте `is_affiliate: true` (тоді посилання отримає `rel="sponsored"`). `disclosure` — текст примітки «Партнерський сервіс».
+- `checkpoint_ads` — картки бізнесів у блоці «Сервіси поруч із КПП». Якщо для КПП немає активної картки, показується слот «Вільне місце для бізнесу біля цього КПП» з переходом на `/advertise?checkpoint=<slug>` (КПП підставляється у форму).
+
+| Поле | Обовʼязкове | Опис |
+| --- | --- | --- |
+| `id` | так | унікальний латинський ідентифікатор, напр. `krakivets-parking-2027` |
+| `checkpoint_slug` або `corridor_slug` | одне з двох | конкретний КПП (`krakivets-korczowa`) або весь коридор (`ua-pl`) |
+| `title` | так | назва бізнесу (до 70 символів) |
+| `category` | так | `Паркінг`, `СТО`, `Брокер`, `Страхування` або `Готель` |
+| `description` | так | 10–220 символів |
+| `phone_or_tg` | так | `+380 67 123 45 67`, `@username` або `https://t.me/username` |
+| `map_url` | так | посилання на точку в Google Maps / Waze (кнопка «Маршрут») |
+| `is_founder_partner` | так | тариф «Партнер-засновник КПП»: бейдж і місце нагорі; валідатор не пропустить двох активних засновників однієї категорії на одному КПП |
+| `active_from` | ні | перший день показу (YYYY-MM-DD, за Києвом) |
+| `active_until` | так | останній день показу включно; після нього картка зникає сама (браузер перевіряє дату, навіть якщо сайт давно не перезбирався) |
+| `hidden` | ні | `true` — чернетка або пауза: запис лишається у файлі, але не показується |
+
+Приклад запису (тестовий, вигаданий; `hidden: true`, тож на сайті не зʼявиться). Щоб додати справжнього партнера, скопіюйте його в масив `checkpoint_ads`, заповніть реальні дані й приберіть `hidden`:
+
+```json
+{
+  "id": "demo-krakivets-parking",
+  "checkpoint_slug": "krakivets-korczowa",
+  "title": "TIR-паркінг «Приклад»",
+  "category": "Паркінг",
+  "description": "Охоронювана стоянка для легкових і вантажних авто, душ, кафе. 2 км до КПП.",
+  "phone_or_tg": "+380 00 000 00 00",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=49.9546,23.1162",
+  "is_founder_partner": true,
+  "active_from": "2027-01-01",
+  "active_until": "2027-03-31",
+  "hidden": true
+}
+```
+
+Після правки: `npm run validate`, коміт у `main` — Vercel перезбере сайт.
 
 ### Соціальні превʼю (Telegram, Viber, Facebook, X)
 

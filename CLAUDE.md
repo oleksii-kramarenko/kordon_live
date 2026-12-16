@@ -29,6 +29,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 | --- | --- |
 | `src/data/checkpoints.json` | 43 КПП: `id`, `slug`, `corridor_slug`, `name_ua`, `name_neighbor`, `country_to`, `lat`, `lon`, `vehicles`, `working_hours`, `description_ua`, `faq` та службові поля |
 | `src/data/corridors.json` | 5 коридорів: `ua-pl`, `ua-sk`, `ua-hu`, `ua-ro`, `ua-md` |
+| `src/data/partners.json` | Партнерські CPA-кнопки (`global_cpa`: Зелена картка, віньєтки) і картки рекламодавців (`checkpoint_ads`) з прив'язкою до КПП/коридору. Формат — README → «Партнери й реклама» |
 | `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері (`src/lib/liveStatus.ts`: GitHub Raw → fallback на локальний файл). Реальні дані (`"demo": false`) кожні 30 хв пише `scripts/fetch_queues.py` у GitHub Actions |
 | `data/queue_history.json` | Історія замірів за 24 год для тренду за 3 год |
 | `data/source/ukr_border_crossings.xlsx` | Вихідний реєстр (стан на 10.06.2026) |
