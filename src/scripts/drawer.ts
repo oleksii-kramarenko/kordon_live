@@ -2,6 +2,7 @@
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { hoursLabel } from '../lib/home-data.ts';
 import { GREEN_CARD, VIGNETTE } from '../lib/partners.ts';
+import { copyButtonHtml } from './copy-coords.ts';
 import {
   STATUS,
   VEHICLE_LABEL,
@@ -74,13 +75,14 @@ function passport(k: KppLite, corridor: CorridorLite): string {
       ${yes.map(([, l]) => `<li class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-900 ring-1 ring-sky-200 ring-inset">✓ ${l}</li>`).join('')}
     </ul>
     ${no.length ? `<p class="mt-2 text-xs text-ink-muted">Не обслуговує: ${no.map(([, l]) => l.toLowerCase()).join(', ')}.</p>` : ''}
-    ${k.verified ? '' : '<p class="mt-2 text-xs text-ink-muted">Категорії транспорту й графік ще звіряються з ДПСУ.</p>'}
-    <div class="mt-4 grid grid-cols-[1fr_auto] gap-2">
-      <a href="${gmaps}" target="_blank" rel="noopener" data-event="click_route" class="${btn} bg-accent text-white hover:bg-sky-700">
+    ${k.notes ? `<p class="mt-2 text-xs text-ink-muted">Примітка: ${esc(k.notes)}</p>` : ''}
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <a href="${gmaps}" target="_blank" rel="noopener" data-event="click_route" class="${btn} col-span-2 bg-accent text-white hover:bg-sky-700">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4ZM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5Z"/></svg>
         Маршрут у Google Maps
       </a>
       <a href="${waze}" target="_blank" rel="noopener" data-event="click_route" class="${btn} border border-line bg-white text-ink hover:bg-slate-50">Waze</a>
+      ${copyButtonHtml(k.lat, k.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)}
     </div>`,
   );
 }

@@ -32,6 +32,8 @@ export const checkpointSchema = z
     }),
     working_hours: z.string().regex(/^(24\/7|\d{2}:\d{2}–\d{2}:\d{2})$/),
     description_ua: z.string().min(80),
+    // Optional note from the registry (scripts/sync_checkpoints_from_xlsx.py).
+    notes_ua: z.string().min(2).optional(),
     faq: z.array(z.object({ q: z.string().min(10), a: z.string().min(20) })).min(3).max(4),
     source: z.object({
       registry: z.string(),

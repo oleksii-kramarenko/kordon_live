@@ -35,6 +35,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - Схеми даних — `src/lib/schemas.ts` (Zod). Їх використовують і content collections (`src/content.config.ts`), і `scripts/validate-data.ts`.
 - `npm run build` спершу запускає `npm run validate`: рівно 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21), без дублів `id`/`slug`/координат, коридори та live-статуси узгоджені з КПП. Збірка падає, якщо перевірка не пройшла.
 - `checkpoints.json` генерується скриптом `python3 scripts/build_checkpoints.py` з xlsx і словника `ENRICHMENT` у скрипті. Правки опису, транспорту чи графіку вносити у скрипт і перегенерувати, а не редагувати JSON вручну.
+- `python3 scripts/sync_checkpoints_from_xlsx.py [xlsx] [--check]` оновлює наявний `checkpoints.json` з реєстру на місці: координати, назви, дату реєстру, а також графік / транспорт / примітку (`notes_ua`), якщо в аркуші є такі колонки (у поточному xlsx їх немає). `id`, `slug`, описи й FAQ не змінює. `--check` лише показує розбіжності.
 - `corridors.json` і демо `live_status.json`: `python3 scripts/build_demo_data.py --now <UTC>`.
 - Демо-дані «ковзні»: якщо `demo: true`, браузер (`src/lib/live.ts` → `rebaseDemo`) зсуває всі `updated_at` на час, що минув від `generated_at`, тож демо не сіріє з часом (навмисно застарілі демо-КПП лишаються сірими). Реальні дані (`demo: false`) не зсуваються.
 - `slug` — стабільна частина URL. Після публікації не змінювати (або додавати редирект у `vercel.json`).

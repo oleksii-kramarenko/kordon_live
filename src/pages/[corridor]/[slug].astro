@@ -10,6 +10,7 @@ import { nearestInCorridor } from '../../lib/geo.ts';
 import { breadcrumbLd, faqLd, placeLd } from '../../lib/ld.ts';
 import { jsonForScript, pickDescription, pickTitle } from '../../lib/seo.ts';
 import { GREEN_CARD, VIGNETTE } from '../../lib/partners.ts';
+import { copyButtonHtml } from '../../scripts/copy-coords.ts';
 
 export const getStaticPaths = (async () => {
   const checkpoints = (await getCollection('checkpoints')).map((e) => e.data);
@@ -70,7 +71,6 @@ const allowed: [boolean, string][] = [
 ];
 const yes = allowed.filter(([ok]) => ok).map(([, l]) => l);
 const no = allowed.filter(([ok]) => !ok).map(([, l]) => l.toLowerCase());
-const verified = kpp.source.vehicles_verified && kpp.source.hours_verified;
 
 const coords = `${kpp.lat.toFixed(5)}, ${kpp.lon.toFixed(5)}`;
 const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${kpp.lat},${kpp.lon}`;
@@ -136,15 +136,16 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
           {yes.map((l) => <li class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-900 ring-1 ring-sky-200 ring-inset">✓ {l}</li>)}
         </ul>
         {no.length > 0 && <p class="mt-2 text-xs text-ink-muted">Не обслуговує: {no.join(', ')}.</p>}
-        {!verified && <p class="mt-2 text-xs text-ink-muted">Категорії транспорту й графік ще звіряються з ДПСУ та Мінвідновлення.</p>}
+        {kpp.notes_ua && <p class="mt-2 text-xs text-ink-muted">Примітка: {kpp.notes_ua}</p>}
         <p class="mt-4 text-[15px] leading-relaxed text-ink">{kpp.description_ua}</p>
-        <div class="mt-4 grid grid-cols-[1fr_auto] gap-2 sm:max-w-md">
-          <a href={gmaps} target="_blank" rel="noopener" data-event="click_route" class={`${btn} bg-accent text-white hover:bg-sky-700`}>
+        <div class="mt-4 grid grid-cols-2 gap-2 sm:max-w-xl sm:grid-cols-[1fr_auto_auto]">
+          <a href={gmaps} target="_blank" rel="noopener" data-event="click_route" class={`${btn} col-span-2 bg-accent text-white hover:bg-sky-700 sm:col-span-1`}>
             Відкрити в Google Maps
           </a>
           <a href={waze} target="_blank" rel="noopener" data-event="click_route" class={`${btn} border border-line bg-white text-ink hover:bg-slate-50`}>
             Waze
           </a>
+          <Fragment set:html={copyButtonHtml(kpp.lat, kpp.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)} />
         </div>
       </section>
 
@@ -272,7 +273,9 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
 
 <script>
   import { initKppPage } from '../../scripts/kpp-page.ts';
+  import { initCopyCoords } from '../../scripts/copy-coords.ts';
   import { initAllMapPreviews } from '../../scripts/map-preview.ts';
   initKppPage();
+  initCopyCoords();
   initAllMapPreviews();
 </script>

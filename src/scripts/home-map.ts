@@ -3,9 +3,19 @@
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
-import { renderDrawer } from './drawer.ts';
+import { renderDrawer, servedTypes } from './drawer.ts';
+import { initCopyCoords } from './copy-coords.ts';
 import { indexLive, loadLive } from '../lib/live.ts';
-import { DEFAULT_STALE_MIN, STATUS, statusOf, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
+import {
+  DEFAULT_STALE_MIN,
+  STATUS,
+  VEHICLE_LABEL,
+  statusOf,
+  type LiveData,
+  type LiveItem,
+  type StatusKey,
+  type VehicleType,
+} from '../lib/status.ts';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const SRC = 'kpp';
@@ -38,14 +48,37 @@ export function initHome(): void {
   const itemsFor = (slug: string) => liveIndex.get(slug) ?? {};
   const staleMin = () => live?.stale_after_min ?? DEFAULT_STALE_MIN;
 
-  /** The vehicle type whose queue colours the marker: the filtered one, otherwise cars. */
-  const basisType = (c: KppLite): VehicleType => {
-    if (state.transport !== 'all') return state.transport;
-    if (c.vehicles.car) return 'car';
+  interface Basis {
+    status: StatusKey;
+    type: VehicleType | null;
+    item?: LiveItem;
+  }
+
+  /**
+   * The queue that colours a checkpoint (marker, cluster ring, list badge, TOP-3):
+   * the filtered vehicle type; with «Усі» — the worst fresh status among the types the crossing serves,
+   * so a red truck queue is never hidden behind a green car queue.
+   */
+  function basisFor(c: KppLite): Basis {
     const items = itemsFor(c.slug);
-    return (['truck', 'bus'] as const).find((t) => items[t]) ?? 'car';
-  };
-  const statusFor = (c: KppLite) => statusOf(itemsFor(c.slug)[basisType(c)], staleMin());
+    const stale = staleMin();
+    if (!live) return { status: 'gray', type: state.transport === 'all' ? null : state.transport };
+    if (state.transport !== 'all') {
+      const item = items[state.transport];
+      return { status: statusOf(item, stale), type: state.transport, item };
+    }
+    let best: Basis = { status: 'gray', type: null };
+    for (const t of servedTypes(c)) {
+      const item = items[t];
+      const s = statusOf(item, stale);
+      if (s === 'gray') continue;
+      const worse =
+        STATUS[s].sev > STATUS[best.status].sev ||
+        (STATUS[s].sev === STATUS[best.status].sev && (item!.official_wait_min ?? 0) > (best.item?.official_wait_min ?? -1));
+      if (worse) best = { status: s, type: t, item };
+    }
+    return best;
+  }
 
   loadLive()
     .then((d) => {
@@ -68,7 +101,8 @@ export function initHome(): void {
       (c) => (state.country === 'all' || c.country === state.country) && servesTransport(c.vehicles, state.transport),
     );
 
-  form.addEventListener('change', () => {
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).id === 'kpp-search') return;
     const fd = new FormData(form);
     const country = (fd.get('country') as State['country']) ?? 'all';
     const countryChanged = country !== state.country;
@@ -77,16 +111,27 @@ export function initHome(): void {
     refresh(countryChanged);
   });
 
-  const basisText = () =>
-    ({ all: 'легкових', car: 'легкових', truck: 'вантажних', bus: 'автобусів' })[state.transport];
+  const BASIS_TEXT = {
+    all: 'колір — найбільша черга серед типів транспорту',
+    car: 'колір — черга легкових',
+    truck: 'колір — черга вантажних',
+    bus: 'колір — черга автобусів',
+  } as const;
+  const LIST_BASIS = { all: '(найбільша з типів)', car: '(легкові)', truck: '(вантажні)', bus: '(автобуси)' } as const;
+  const TOP3_BASIS = { all: 'усі типи', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const;
+  const typeShort = (t: VehicleType | null) => (t ? VEHICLE_LABEL[t].toLowerCase() : '');
 
   function refresh(fit: boolean) {
     const list = visible();
     const shown = new Set(list.map((c) => c.slug));
     document.getElementById('shown-count')!.textContent = String(list.length);
-    document.getElementById('color-basis')!.textContent = `· колір — черга ${basisText()}`;
+    document.getElementById('color-basis')!.textContent = BASIS_TEXT[state.transport];
+    const lt = document.getElementById('legend-title');
+    if (lt) lt.textContent = state.transport === 'all' ? 'Найбільша черга на КПП' : `Черга: ${typeShort(state.transport)}`;
     const lb = document.getElementById('list-basis');
-    if (lb) lb.textContent = `(${({ all: 'легкові', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const)[state.transport]})`;
+    if (lb) lb.textContent = LIST_BASIS[state.transport];
+    renderLegendCounts(list);
+    renderTop3(list);
 
     // Table rows + status cells
     document.querySelectorAll<HTMLTableRowElement>('tr[data-row]').forEach((tr) => {
@@ -103,23 +148,177 @@ export function initHome(): void {
   }
 
   function statusCell(c: KppLite): string {
-    const type = basisType(c);
-    const served = type === 'car' ? c.vehicles.car : type === 'bus' ? c.vehicles.bus : c.vehicles.truck_over_7_5t || c.vehicles.truck_under_7_5t;
-    if (!served) return '<span class="text-ink-muted">не обслуговує</span>';
+    if (state.transport !== 'all' && !servedTypes(c).includes(state.transport)) return '<span class="text-ink-muted">не обслуговує</span>';
     if (!live) return `<span class="text-ink-muted">${liveFailed ? 'немає даних' : '…'}</span>`;
-    const item = itemsFor(c.slug)[type];
-    const s = statusFor(c);
-    const st = STATUS[s];
-    const value = s === 'gray' || !item ? '' : ` <span class="num">${item.official_wait_min} хв</span>`;
-    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${st.label}${value}</span>`;
+    const b = basisFor(c);
+    const st = STATUS[b.status];
+    const value = b.status === 'gray' || !b.item ? '' : ` <span class="num">${b.item.official_wait_min} хв</span>`;
+    const type = state.transport === 'all' && b.type && b.status !== 'gray' ? ` <span class="font-normal">· ${typeShort(b.type)}</span>` : '';
+    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${st.label}${value}${type}</span>`;
+  }
+
+  // ---------- legend counts under the filters ----------
+  const LEGEND_SHORT: Record<StatusKey, string> = { green: 'мала', yellow: 'помірна', red: 'велика', gray: 'немає даних' };
+  function renderLegendCounts(list: KppLite[]) {
+    const el = document.getElementById('status-legend');
+    if (!el) return;
+    const counts: Record<StatusKey, number> = { green: 0, yellow: 0, red: 0, gray: 0 };
+    for (const c of list) counts[basisFor(c).status]++;
+    el.innerHTML = (['green', 'yellow', 'red', 'gray'] as const)
+      .map(
+        (s) =>
+          `<li class="inline-flex items-center gap-1.5${counts[s] ? '' : ' opacity-50'}"><span class="size-2.5 rounded-full ring-2 ring-white" style="background:${STATUS[s].color}"></span><b class="num text-ink">${live ? counts[s] : '–'}</b> ${LEGEND_SHORT[s]}</li>`,
+      )
+      .join('');
+  }
+
+  // ---------- «Найменша черга зараз» ----------
+  function renderTop3(list: KppLite[]) {
+    const el = document.getElementById('top3-list');
+    if (!el) return;
+    document.getElementById('top3-basis')!.textContent = TOP3_BASIS[state.transport];
+    if (!live) {
+      el.innerHTML = `<li class="px-3 py-2.5 text-sm text-ink-muted">${liveFailed ? 'Немає даних про черги.' : 'Завантаження…'}</li>`;
+      return;
+    }
+    const ranked = list
+      .map((c) => ({ c, b: basisFor(c) }))
+      .filter(({ b }) => b.status !== 'gray' && b.item?.official_wait_min != null)
+      .sort(
+        (x, y) =>
+          x.b.item!.official_wait_min! - y.b.item!.official_wait_min! ||
+          x.b.item!.official_vehicles_cnt - y.b.item!.official_vehicles_cnt,
+      )
+      .slice(0, 3);
+    if (!ranked.length) {
+      el.innerHTML = '<li class="px-3 py-2.5 text-sm text-ink-muted">Немає свіжих даних для обраних фільтрів.</li>';
+      return;
+    }
+    el.innerHTML = ranked
+      .map(({ c, b }, i) => {
+        const st = STATUS[b.status];
+        const type = state.transport === 'all' && b.type ? ` · ${typeShort(b.type)}` : '';
+        return `<li><button type="button" data-top-kpp="${c.slug}" class="tap flex w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+          <span class="num w-4 shrink-0 text-xs font-bold text-ink-muted">${i + 1}</span>
+          <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${c.title}</span>
+            <span class="block text-xs text-ink-muted">${st.label}${type}</span></span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${b.item!.official_wait_min} хв<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span></span>
+        </button></li>`;
+      })
+      .join('');
+  }
+  document.getElementById('top3-list')?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-top-kpp]');
+    if (b) focusKpp(b.dataset.topKpp!);
+  });
+  // Open the TOP-3 by default where there is room for it.
+  if (window.matchMedia('(min-width: 768px) and (min-height: 700px)').matches) {
+    (document.getElementById('top3') as HTMLDetailsElement | null)?.setAttribute('open', '');
+  }
+
+  /** Fly to a checkpoint and open its card; resets filters that would hide it. */
+  function focusKpp(slug: string) {
+    const c = bySlug.get(slug);
+    if (!c) return;
+    if (!visible().includes(c)) {
+      state.country = 'all';
+      state.transport = 'all';
+      form.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r) => (r.checked = r.value === 'all'));
+      refresh(false);
+    }
+    openDrawer(slug, true, true);
+  }
+
+  // ---------- quick search ----------
+  const fold = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/ł/g, 'l')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/['’ʼ`]/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+  const haystack = new Map(
+    data.checkpoints.map((c) => [c.slug, ` ${fold([c.name_ua, c.name_neighbor, c.name_neighbor_ua, c.title, c.slug].join(' '))}`]),
+  );
+  const searchInput = document.getElementById('kpp-search') as HTMLInputElement | null;
+  const searchList = document.getElementById('kpp-search-list');
+  let matches: KppLite[] = [];
+  let active = -1;
+
+  function renderSearch() {
+    if (!searchInput || !searchList) return;
+    const q = fold(searchInput.value);
+    matches = q
+      ? data.checkpoints
+          .map((c) => ({ c, h: haystack.get(c.slug)! }))
+          .filter(({ h }) => q.split(' ').every((w) => h.includes(w)))
+          // Word-start matches first, then by name.
+          .sort((a, b) => Number(!b.h.includes(` ${q}`)) - Number(!a.h.includes(` ${q}`)) || a.c.title.localeCompare(b.c.title, 'uk'))
+          .map(({ c }) => c)
+          .slice(0, 6)
+      : [];
+    active = matches.length ? 0 : -1;
+    const open = q.length > 0;
+    searchList.hidden = !open;
+    searchInput.setAttribute('aria-expanded', String(open && matches.length > 0));
+    if (!open) return;
+    const country = (c: KppLite) => data.corridors.find((x) => x.slug === c.corridor)?.country_ua ?? '';
+    searchList.innerHTML = matches.length
+      ? matches
+          .map(
+            (c, i) =>
+              `<li id="kpp-opt-${i}" role="option" aria-selected="${i === active}" data-search-kpp="${c.slug}" class="flex min-h-[44px] cursor-pointer items-center gap-2 px-3 py-1.5 text-sm aria-selected:bg-sky-50 hover:bg-sky-50">
+                <span class="min-w-0 flex-1"><span class="block truncate font-semibold text-ink">${c.title}</span><span class="block truncate text-xs text-ink-muted">${c.name_neighbor} · ${country(c)}</span></span>
+              </li>`,
+          )
+          .join('')
+      : '<li class="px-3 py-2.5 text-sm text-ink-muted">Нічого не знайдено</li>';
+    searchInput.setAttribute('aria-activedescendant', active >= 0 ? `kpp-opt-${active}` : '');
+  }
+
+  function setActive(i: number) {
+    if (!searchList || !matches.length) return;
+    active = (i + matches.length) % matches.length;
+    searchList.querySelectorAll('[role=option]').forEach((li, j) => li.setAttribute('aria-selected', String(j === active)));
+    searchInput?.setAttribute('aria-activedescendant', `kpp-opt-${active}`);
+    searchList.querySelector(`#kpp-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function pickSearch(c: KppLite | undefined) {
+    if (!c || !searchInput || !searchList) return;
+    searchInput.value = c.title;
+    searchList.hidden = true;
+    searchInput.setAttribute('aria-expanded', 'false');
+    searchInput.blur(); // hide the mobile keyboard so the card is visible
+    focusKpp(c.slug);
+  }
+
+  if (searchInput && searchList) {
+    searchInput.addEventListener('input', renderSearch);
+    searchInput.addEventListener('focus', () => searchInput.value && renderSearch());
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') (e.preventDefault(), setActive(active + 1));
+      else if (e.key === 'ArrowUp') (e.preventDefault(), setActive(active - 1));
+      else if (e.key === 'Enter') (e.preventDefault(), pickSearch(matches[Math.max(active, 0)]));
+      else if (e.key === 'Escape' && !searchList.hidden) (e.stopPropagation(), (searchList.hidden = true));
+    });
+    searchInput.addEventListener('blur', () => window.setTimeout(() => (searchList.hidden = true), 150));
+    // mousedown keeps focus in the input, so blur does not hide the list before the click lands.
+    searchList.addEventListener('mousedown', (e) => e.preventDefault());
+    searchList.addEventListener('click', (e) => {
+      const li = (e.target as Element).closest<HTMLElement>('[data-search-kpp]');
+      if (li) pickSearch(bySlug.get(li.dataset.searchKpp!));
+    });
   }
 
   function toGeoJSON(list: KppLite[]): KppFeatureCollection {
     return {
       type: 'FeatureCollection',
       features: list.map((c) => {
-        const s = live ? statusFor(c) : 'gray';
-        const item = itemsFor(c.slug)[basisType(c)];
+        const { status: s, item } = basisFor(c);
         return {
           type: 'Feature',
           id: data.checkpoints.indexOf(c),
@@ -326,7 +525,7 @@ export function initHome(): void {
   const drawerKicker = document.getElementById('drawer-kicker')!;
   let returnFocus: HTMLElement | null = null;
 
-  function openDrawer(slug: string, moveCamera: boolean) {
+  function openDrawer(slug: string, moveCamera: boolean, fly = false) {
     const c = bySlug.get(slug);
     if (!c) return;
     const corridor = data.corridors.find((x) => x.slug === c.corridor)!;
@@ -360,12 +559,13 @@ export function initHome(): void {
 
     if (map && moveCamera) {
       const h = mapEl.clientHeight;
-      map.easeTo({
-        center: [c.lon, c.lat],
-        zoom: Math.max(map.getZoom(), 9),
+      const camera = {
+        center: [c.lon, c.lat] as [number, number],
+        zoom: Math.max(map.getZoom(), fly ? 10 : 9),
         padding: isDesktop() ? { top: 0, bottom: 0, left: 0, right: 420 } : { top: 0, bottom: Math.round(h * 0.6), left: 0, right: 0 },
-        duration: 600,
-      });
+      };
+      if (fly) map.flyTo({ ...camera, speed: 1.6, curve: 1.42, essential: true });
+      else map.easeTo({ ...camera, duration: 600 });
     }
   }
 
@@ -406,6 +606,8 @@ export function initHome(): void {
       openDrawer(b.dataset.openKpp!, true);
     });
   });
+
+  initCopyCoords();
 
   // Deep link: /?kpp=<slug>
   const initial = new URL(location.href).searchParams.get('kpp');

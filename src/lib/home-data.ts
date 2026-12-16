@@ -14,7 +14,7 @@ export interface KppLite {
   lon: number;
   vehicles: Checkpoint['vehicles'];
   hours: string;
-  verified: boolean;
+  notes?: string;
 }
 
 export interface CorridorLite {
@@ -43,7 +43,7 @@ export const toKppLite = (c: Checkpoint): KppLite => ({
   lon: c.lon,
   vehicles: c.vehicles,
   hours: c.working_hours,
-  verified: c.source.vehicles_verified && c.source.hours_verified,
+  ...(c.notes_ua ? { notes: c.notes_ua } : {}),
 });
 
 export const toCorridorLite = (c: Corridor): CorridorLite => ({
