@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MapCta from '../../components/guides/MapCta.astro';
+import CorridorLinks from '../../components/guides/CorridorLinks.astro';
+import { breadcrumbLd } from '../../lib/ld.ts';
+import { GUIDES, GUIDES_NAME, GUIDES_PATH, formatDateUa, guidePath } from '../../lib/guides.ts';
+import { CORRIDOR_SLUGS } from '../../lib/schemas.ts';
+
+const crumbs = [
+  { name: 'Головна', href: '/' },
+  { name: GUIDES_NAME, href: GUIDES_PATH },
+];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: GUIDES_NAME,
+  numberOfItems: GUIDES.length,
+  itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.h1, url: new URL(guidePath(g), Astro.site).href })),
+};
+---
+
+<BaseLayout
+  title="Довідник водія: як перетнути кордон України на авто"
+  description="Практичні довідники для водіїв і перевізників: як записатися в єЧергу, які документи потрібні для виїзду на авто та як обрати КПП без великої черги."
+  jsonLd={[breadcrumbLd(Astro.site, crumbs), itemList]}
+>
+  <div class="mx-auto max-w-3xl">
+    <Breadcrumbs items={crumbs} />
+    <h1 class="mt-1 text-2xl font-bold tracking-tight text-brand sm:text-3xl">{GUIDES_NAME}</h1>
+    <p class="mt-2 text-ink-muted">
+      Короткі практичні інструкції для тих, хто перетинає кордон України на авто, автобусі чи вантажівці: від електронної черги й документів до
+      вибору пункту пропуску з найменшою чергою. Кожен довідник має чекліст, який зручно пройти перед поїздкою.
+    </p>
+
+    <ul class="mt-6 space-y-3">
+      {
+        GUIDES.map((g) => (
+          <li>
+            <a
+              href={guidePath(g)}
+              class="flex min-h-[44px] gap-4 rounded-xl border border-line bg-surface p-4 hover:border-accent hover:shadow-sm focus-visible:outline-2 focus-visible:outline-accent sm:p-5"
+            >
+              <span aria-hidden="true" class="text-3xl leading-none">
+                {g.icon}
+              </span>
+              <span class="min-w-0">
+                <span class="block text-lg leading-snug font-semibold text-accent">{g.h1}</span>
+                <span class="mt-1 block text-[15px] text-ink-muted">{g.teaser}</span>
+                <span class="mt-2 block text-xs text-ink-muted">
+                  Оновлено <time datetime={g.updated} class="num">{formatDateUa(g.updated)}</time> · <span class="num">{g.readingMin}</span> хв
+                  читання
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <MapCta />
+    <CorridorLinks slugs={[...CORRIDOR_SLUGS]} />
+
+    <p class="mt-8 border-t border-line pt-4 text-xs text-ink-muted">
+      Довідники мають інформаційний характер. Правила перетину кордону можуть змінюватися — перед поїздкою звіряйтеся з офіційними джерелами:
+      <a href="https://dpsu.gov.ua/" class="text-accent underline" rel="noopener">ДПСУ</a>,
+      <a href="https://customs.gov.ua/" class="text-accent underline" rel="noopener">Держмитслужба</a>,
+      <a href="https://echerha.gov.ua/" class="text-accent underline" rel="noopener">єЧерга</a>.
+    </p>
+  </div>
+</BaseLayout>

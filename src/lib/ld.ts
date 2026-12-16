@@ -69,3 +69,29 @@ export function itemListLd(site: URL | undefined, corridor: Corridor, checkpoint
     })),
   };
 }
+
+/** schema.org Article for a «Довідник водія» guide. Dates are ISO (YYYY-MM-DD), Europe/Kyiv. */
+export function articleLd(
+  site: URL | undefined,
+  a: { path: string; headline: string; description: string; published: string; updated: string; image?: string; sections?: string[] },
+) {
+  const url = abs(site, a.path);
+  const org = { '@type': 'Organization', name: 'Kordon Live', url: abs(site, '/') };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
+    headline: a.headline.length > 110 ? a.headline.slice(0, 109).trimEnd() + '…' : a.headline,
+    description: a.description,
+    inLanguage: 'uk',
+    datePublished: `${a.published}T09:00:00+02:00`,
+    dateModified: `${a.updated}T09:00:00+02:00`,
+    image: [abs(site, a.image ?? '/og-default.png')],
+    author: org,
+    publisher: { ...org, logo: { '@type': 'ImageObject', url: abs(site, '/favicon.svg') } },
+    ...(a.sections?.length ? { articleSection: a.sections } : {}),
+    isAccessibleForFree: true,
+  };
+}

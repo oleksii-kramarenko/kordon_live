@@ -1,0 +1,43 @@
+---
+// Internal links from a guide to the corridor hubs (/ua-pl, /ua-ro …).
+import { getCollection } from 'astro:content';
+import { CORRIDOR_SLUGS } from '../../lib/schemas.ts';
+
+interface Props {
+  slugs: (typeof CORRIDOR_SLUGS)[number][];
+  title?: string;
+}
+const { slugs, title = 'Черги та пункти пропуску за кордонами' } = Astro.props;
+const corridors = (await getCollection('corridors'))
+  .map((e) => e.data)
+  .filter((c) => slugs.includes(c.slug))
+  .sort((a, b) => CORRIDOR_SLUGS.indexOf(a.slug) - CORRIDOR_SLUGS.indexOf(b.slug));
+const flags: Record<string, string> = { PL: '🇵🇱', SK: '🇸🇰', HU: '🇭🇺', RO: '🇷🇴', MD: '🇲🇩' };
+const kpp = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'пункт' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'пункти' : 'пунктів');
+---
+
+<section class="mt-10" aria-labelledby="corridors-h">
+  <h2 id="corridors-h" class="text-xl font-bold text-brand">{title}</h2>
+  <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+    {
+      corridors.map((c) => (
+        <li>
+          <a
+            href={`/${c.slug}`}
+            class="flex h-full min-h-[44px] flex-col rounded-xl border border-line bg-surface p-4 hover:border-accent hover:shadow-sm focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <span class="flex items-center gap-2 font-semibold text-accent">
+              <span aria-hidden="true">{flags[c.country_to]}</span>
+              {c.name_ua}
+            </span>
+            <span class="num mt-0.5 text-xs text-ink-muted">
+              {c.checkpoints_count} {kpp(c.checkpoints_count)} пропуску
+            </span>
+            <span class="mt-2 text-sm text-ink-muted">{c.description_ua}</span>
+            <span class="mt-auto pt-2 text-sm font-semibold text-accent">Черги на кордоні <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

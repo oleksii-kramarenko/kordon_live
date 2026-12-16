@@ -1,0 +1,112 @@
+---
+// Layout of a «Довідник водія» guide: Article + BreadcrumbList JSON-LD, breadcrumbs, H1, «Зміст», the body (slot),
+// corridor links, live-map CTA and the other guides. Typography applies to direct children of the body only,
+// so the guide components (Checklist, Callout …) keep their own styles.
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MapCta from '../components/guides/MapCta.astro';
+import CorridorLinks from '../components/guides/CorridorLinks.astro';
+import { articleLd, breadcrumbLd } from '../lib/ld.ts';
+import { GUIDES, GUIDES_NAME, GUIDES_PATH, formatDateUa, guideBySlug, guidePath } from '../lib/guides.ts';
+
+interface Props {
+  slug: string;
+  /** H2 sections of the guide, in order: the «Зміст» list and Article.articleSection. */
+  toc: { id: string; title: string }[];
+}
+const { slug, toc } = Astro.props;
+const guide = guideBySlug(slug);
+const path = guidePath(guide);
+const crumbs = [
+  { name: 'Головна', href: '/' },
+  { name: GUIDES_NAME, href: GUIDES_PATH },
+  { name: guide.title.split(':')[0], href: path },
+];
+const others = GUIDES.filter((g) => g.slug !== slug);
+---
+
+<BaseLayout
+  title={guide.title}
+  description={guide.description}
+  ogType="article"
+  ogImageAlt={guide.h1}
+  jsonLd={[
+    breadcrumbLd(Astro.site, crumbs),
+    articleLd(Astro.site, {
+      path,
+      headline: guide.h1,
+      description: guide.description,
+      published: guide.published,
+      updated: guide.updated,
+      sections: toc.map((t) => t.title),
+    }),
+  ]}
+>
+  <article class="mx-auto max-w-3xl">
+    <Breadcrumbs items={crumbs} />
+    <header>
+      <h1 class="mt-1 text-2xl leading-tight font-bold tracking-tight text-brand sm:text-3xl">{guide.h1}</h1>
+      <p class="mt-2 text-sm text-ink-muted">
+        Оновлено <time datetime={guide.updated} class="num">{formatDateUa(guide.updated)}</time> · <span class="num">{guide.readingMin}</span> хв
+        читання
+      </p>
+    </header>
+
+    <nav aria-labelledby="toc-h" class="mt-5 rounded-xl border border-line bg-surface p-4">
+      <p id="toc-h" class="text-sm font-bold tracking-wide text-brand uppercase">Зміст</p>
+      <ol class="mt-1 list-decimal pl-5 text-[15px]">
+        {
+          toc.map((t) => (
+            <li class="pl-1">
+              <a href={`#${t.id}`} class="inline-flex min-h-[44px] items-center text-accent hover:underline sm:min-h-9">
+                {t.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div
+      class="mt-6 text-[16px] leading-relaxed text-ink [&>h2]:mt-10 [&>h2]:scroll-mt-20 [&>h2]:text-xl [&>h2]:font-bold [&>h2]:text-brand sm:[&>h2]:text-2xl [&>h3]:mt-6 [&>h3]:scroll-mt-20 [&>h3]:text-lg [&>h3]:font-semibold [&>h3]:text-ink [&>ol]:mt-3 [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:pl-6 [&>p]:mt-3 [&>table]:mt-4 [&>ul]:mt-3 [&>ul]:list-disc [&>ul]:space-y-1.5 [&>ul]:pl-6 [&_li>a]:text-accent [&_li>a]:underline [&>p_a]:text-accent [&>p_a]:underline"
+    >
+      <slot />
+    </div>
+
+    <MapCta />
+    <CorridorLinks slugs={guide.corridors} />
+
+    <section class="mt-10" aria-labelledby="more-h">
+      <h2 id="more-h" class="text-xl font-bold text-brand">Ще в довіднику водія</h2>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+        {
+          others.map((g) => (
+            <li>
+              <a
+                href={guidePath(g)}
+                class="flex h-full min-h-[44px] gap-3 rounded-xl border border-line bg-surface p-4 hover:border-accent hover:shadow-sm focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <span aria-hidden="true" class="text-2xl leading-none">{g.icon}</span>
+                <span>
+                  <span class="block font-semibold text-accent">{g.h1}</span>
+                  <span class="mt-1 block text-sm text-ink-muted">{g.teaser}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-3 text-sm">
+        <a href={GUIDES_PATH} class="tap inline-flex items-center font-semibold text-accent hover:underline">Усі довідники <span aria-hidden="true">&nbsp;→</span></a>
+      </p>
+    </section>
+
+    <p class="mt-8 border-t border-line pt-4 text-xs text-ink-muted">
+      Kordon Live — інформаційний довідник, а не офіційний ресурс державних органів. Правила перетину кордону, вимоги до документів і робота
+      сервісів можуть змінюватися: перед поїздкою звіряйтеся з ДПСУ (<a href="https://dpsu.gov.ua/" class="text-accent underline" rel="noopener"
+        >dpsu.gov.ua</a
+      >), Держмитслужбою (<a href="https://customs.gov.ua/" class="text-accent underline" rel="noopener">customs.gov.ua</a>) та офіційними
+      ресурсами країни вʼїзду.
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+// «Відкрити живу карту черг →»: the map with live queue statuses lives on the homepage.
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-3 rounded-xl bg-brand text-white sm:flex-row sm:items-center sm:justify-between',
+    compact ? 'my-5 p-4' : 'my-8 p-5',
+  ]}
+>
+  <div>
+    <p class="font-semibold">Перевірте чергу перед виїздом</p>
+    <p class="mt-0.5 text-sm text-white/75">Офіційні дані ДПСУ та єЧерги, джерело й час оновлення для кожного з 43 пунктів пропуску.</p>
+  </div>
+  <a
+    href="/"
+    data-event="guide_open_map"
+    class="tap inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-white px-4 font-semibold text-brand shadow-sm hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+  >
+    Відкрити живу карту черг <span aria-hidden="true">→</span>
+  </a>
+</div>

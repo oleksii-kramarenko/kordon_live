@@ -1,7 +1,9 @@
 // Validates src/data/*.json (checkpoints, corridors, partners) and public/data/live_status.json. Runs before every build.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
+import { GUIDES } from '../src/lib/guides.ts';
+import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
 
 const EXPECTED_CHECKPOINTS = 43;
 const EXPECTED_BY_CORRIDOR = { 'ua-pl': 9, 'ua-sk': 2, 'ua-hu': 6, 'ua-ro': 5, 'ua-md': 21 };
@@ -75,9 +77,23 @@ if (partners) {
   if (expired.length) warnings.push(`partners.json: expired (not shown, can be removed): ${expired.map((a) => a.id).join(', ')}`);
 }
 
+// «Довідник водія»: every page in src/pages/guides has a registry entry (sitemap, index) and fits the SEO limits.
+const guidePages = readdirSync(new URL('../src/pages/guides/', import.meta.url))
+  .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
+  .map((f) => f.replace(/\.astro$/, ''));
+for (const p of guidePages) if (!GUIDES.some((g) => g.slug === p)) fail(`guides: src/pages/guides/${p}.astro has no entry in src/lib/guides.ts`);
+for (const g of GUIDES) {
+  if (!guidePages.includes(g.slug)) fail(`guides: ${g.slug} has no page src/pages/guides/${g.slug}.astro`);
+  if (g.title.length > TITLE_MAX) fail(`guides: ${g.slug} title is ${g.title.length} chars (max ${TITLE_MAX})`);
+  if (g.description.length < DESC_MIN || g.description.length > DESC_MAX)
+    fail(`guides: ${g.slug} description is ${g.description.length} chars (need ${DESC_MIN}–${DESC_MAX})`);
+}
+const gd = dupes(GUIDES.map((g) => g.slug));
+if (gd.length) fail(`guides: duplicate slug: ${gd.join(', ')}`);
+
 if (warnings.length) console.warn(`! ${warnings.join('\n! ')}`);
 if (errors.length) {
   console.error(`✗ Data validation failed:\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`✓ Data OK: ${checkpoints.length} checkpoints (unique slugs), ${corridors.length} corridors, ${live?.items.length ?? 0} live status items, ${partners?.checkpoint_ads.length ?? 0} partner ads`);
+console.log(`✓ Data OK: ${checkpoints.length} checkpoints (unique slugs), ${corridors.length} corridors, ${live?.items.length ?? 0} live status items, ${partners?.checkpoint_ads.length ?? 0} partner ads, ${GUIDES.length} guides`);

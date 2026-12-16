@@ -1,0 +1,22 @@
+---
+// Practical checklist for guides: a ☐ box per item, printable. Items are trusted HTML written in the page (links allowed).
+interface Props {
+  title?: string;
+  items: string[];
+}
+const { title, items } = Astro.props;
+---
+
+<div class="my-5 rounded-xl border border-line bg-surface p-4">
+  {title && <p class="text-sm font-bold tracking-wide text-brand uppercase">{title}</p>}
+  <ul class:list={['space-y-2', title && 'mt-2']}>
+    {
+      items.map((it) => (
+        <li class="flex gap-3 text-[15px] leading-relaxed">
+          <span aria-hidden="true" class="mt-1 inline-block h-4 w-4 shrink-0 rounded border-2 border-accent/70" />
+          <span class="[&_a]:text-accent [&_a]:underline" set:html={it} />
+        </li>
+      ))
+    }
+  </ul>
+</div>

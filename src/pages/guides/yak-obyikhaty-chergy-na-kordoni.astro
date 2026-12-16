@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Checklist from '../../components/guides/Checklist.astro';
+import Callout from '../../components/guides/Callout.astro';
+import MapCta from '../../components/guides/MapCta.astro';
+import { CORRIDOR_SLUGS, type Checkpoint } from '../../lib/schemas.ts';
+import { hoursLabel } from '../../lib/home-data.ts';
+
+// The corridor overview is built from src/data (checkpoints.json / corridors.json), so it follows the registry.
+const checkpoints = (await getCollection('checkpoints')).map((e) => e.data);
+const corridors = (await getCollection('corridors'))
+  .map((e) => e.data)
+  .sort((a, b) => CORRIDOR_SLUGS.indexOf(a.slug) - CORRIDOR_SLUGS.indexOf(b.slug));
+
+const vehicleShort = (v: Checkpoint['vehicles']) =>
+  [
+    v.car && 'легкові',
+    v.bus && 'автобуси',
+    v.truck_over_7_5t ? 'вантажні (зокрема понад 7,5 т)' : v.truck_under_7_5t && 'вантажні до 7,5 т',
+    v.pedestrian && 'пішоходи',
+  ]
+    .filter(Boolean)
+    .join(', ');
+const titles = (list: Checkpoint[]) => list.map((k) => k.name_ua).join(', ');
+
+const overview = corridors.map((c) => {
+  const items = checkpoints
+    .filter((k) => k.corridor_slug === c.slug)
+    .sort((a, b) => c.checkpoint_slugs.indexOf(a.slug) - c.checkpoint_slugs.indexOf(b.slug));
+  return {
+    corridor: c,
+    items,
+    heavy: items.filter((k) => k.vehicles.truck_over_7_5t),
+    dayOnly: items.filter((k) => k.working_hours !== '24/7'),
+    carsOnly: items.filter((k) => k.vehicles.car && !k.vehicles.bus && !k.vehicles.truck_under_7_5t && !k.vehicles.truck_over_7_5t),
+  };
+});
+
+const toc = [
+  { id: 'statusy', title: 'Як читати статуси черги на карті' },
+  { id: 'alhorytm', title: 'Алгоритм вибору пункту пропуску' },
+  { id: 'koly', title: 'Коли їхати, щоб черга була меншою' },
+  { id: 'koridory', title: 'Огляд коридорів: PL, SK, HU, RO, MD' },
+  { id: 'nebezpeky', title: 'Чого не варто робити' },
+];
+---
+
+<GuideLayout slug="yak-obyikhaty-chergy-na-kordoni" toc={toc}>
+  <p>
+    Черга на кордоні — не лотерея. На кожному кордоні України з ЄС і Молдовою є кілька автомобільних пунктів пропуску, і навантаження на них у
+    той самий момент буває дуже різним. Різниця в кілька десятків кілометрів дороги часто економить години очікування. Нижче — як вибрати КПП за
+    офіційними даними та огляд усіх пʼяти коридорів.
+  </p>
+
+  <Callout title="Головне правило">
+    <p>
+      Порівнюйте не лише довжину черги, а <strong>сумарний час</strong>: дорога до КПП + очікування. І перевіряйте дані ще раз безпосередньо перед
+      виїздом — ситуація на кордоні змінюється протягом кількох годин.
+    </p>
+  </Callout>
+
+  <h2 id="statusy">Як читати статуси черги на карті</h2>
+  <p>
+    На <a href="/">карті Kordon Live</a> кожен пункт пропуску має колір і поруч — текст статусу та число. Колір розраховується з офіційного часу
+    очікування:
+  </p>
+  <ul>
+    <li><strong>Зелений — мала черга:</strong> очікування менше 60 хв.</li>
+    <li><strong>Жовтий — помірна черга:</strong> від 60 до 180 хв.</li>
+    <li><strong>Червоний — велика черга:</strong> понад 180 хв.</li>
+    <li>
+      <strong>Сірий — немає свіжих даних:</strong> джерело не оновлювалося понад 2 години або не публікує дані для цього КПП. Сірий не означає «черги
+      немає» — перевірте офіційне джерело.
+    </li>
+  </ul>
+  <h3 id="trend">Тренд за 2–3 години</h3>
+  <p>
+    Поруч зі статусом показуємо тренд: ▲ черга зростає, ▬ стабільна, ▼ зменшується. Це розрахунковий індикатор на основі останніх замірів, а не
+    прогноз часу проходження. Він корисний, коли два КПП мають схожу чергу: краще обрати той, де вона зменшується.
+  </p>
+  <h3 id="dzherela">Джерела даних</h3>
+  <p>
+    Для кожного значення вказано джерело (ДПСУ, єЧерга, прикордонні служби країн-сусідів) і час оновлення. Різні джерела рахують по-різному:
+    одні публікують кількість авто, інші — лише час очікування, тож порівнюйте КПП за однаковим показником.
+  </p>
+
+  <h2 id="alhorytm">Алгоритм вибору пункту пропуску</h2>
+  <ol>
+    <li><strong>Відкрийте живу карту</strong> й оберіть свій тип транспорту: легкове авто, автобус чи вантажівку.</li>
+    <li><strong>Відфільтруйте КПП, які вас пропускають.</strong> Не всі пункти пропуску приймають вантажівки чи автобуси, а деякі працюють лише вдень.</li>
+    <li><strong>Порівняйте офіційну чергу</strong> на 2–4 найближчих КПП одного кордону.</li>
+    <li><strong>Подивіться на тренд</strong>: зростаюча черга за ті години, поки ви їдете, може стати ще більшою.</li>
+    <li><strong>Додайте час дороги</strong> до кожного КПП і порівняйте сумарний час.</li>
+    <li><strong>Перевірте режим роботи</strong>: денні пункти пропуску закриваються ввечері, і черга, що не встигла пройти, лишається до ранку.</li>
+    <li><strong>Для вантажівок — перевірте єЧергу</strong>: на більшості КПП місце в черзі бронюється онлайн (див. <a href="/guides/echerha-yak-zapysatysya">інструкцію</a>).</li>
+    <li><strong>Оновіть дані перед виїздом і в дорозі</strong>, коли до кордону лишається година-дві.</li>
+  </ol>
+  <Checklist
+    title="Перед тим як обрати КПП"
+    items={[
+      'Пункт пропуску пропускає мій тип транспорту (і вагу вантажівки).',
+      'Він працює в той час, коли я туди доїду.',
+      'Дані про чергу свіжі (не сірі) і я бачу їх джерело.',
+      'Тренд не показує стрімкого зростання.',
+      'Я порахував дорогу + очікування для 2–3 варіантів.',
+      'Документи в порядку — див. <a href="/guides/dokumenty-dlya-peretynu-kordonu-avto">чекліст документів</a>.',
+    ]}
+  />
+
+  <MapCta compact />
+
+  <h2 id="koly">Коли їхати, щоб черга була меншою</h2>
+  <p>
+    Універсального «найкращого часу» немає: навантаження залежить від сезону, свят і подій по обидва боки кордону. Але є закономірності, які
+    помічають водії:
+  </p>
+  <ul>
+    <li>Черги зазвичай зростають перед святами, на початку й наприкінці відпусток і канікул, а також у пʼятницю та неділю.</li>
+    <li>Вночі та рано-вранці в будні черга на легкових смугах часто менша, але на вантажних так буває не завжди.</li>
+    <li>Після вечірнього закриття денних КПП частина потоку переходить на цілодобові пункти пропуску поблизу.</li>
+    <li>Негода, технічні збої та посилені перевірки можуть різко збільшити час очікування навіть у «спокійний» день.</li>
+  </ul>
+  <p>
+    Тому найнадійніший спосіб — дивитися не на календар, а на поточні офіційні дані та тренд за останні години.
+  </p>
+
+  <h2 id="koridory">Огляд коридорів: PL, SK, HU, RO, MD</h2>
+  <p>
+    Нижче — автомобільні пункти пропуску кожного кордону з режимом роботи й типами транспорту за реєстром, на якому побудовано сайт. Категорії
+    транспорту та графік можуть змінюватися: звіряйте їх із <a href="https://dpsu.gov.ua/" rel="noopener">ДПСУ</a> перед поїздкою.
+  </p>
+  {
+    overview.map((o) => (
+      <section class="mt-6 rounded-xl border border-line bg-surface p-4" aria-labelledby={`c-${o.corridor.slug}`}>
+        <h3 id={`c-${o.corridor.slug}`} class="scroll-mt-20 text-lg font-bold text-brand">
+          <a href={`/${o.corridor.slug}`} class="text-accent hover:underline">
+            {o.corridor.name_ua}
+          </a>{' '}
+          <span class="num text-sm font-normal text-ink-muted">· {o.items.length} КПП</span>
+        </h3>
+        <p class="mt-1 text-[15px] text-ink-muted">{o.corridor.description_ua}</p>
+        <ul class="mt-3 space-y-1.5 text-[15px]">
+          {o.heavy.length > 0 && (
+            <li>
+              <strong>Вантажівки понад 7,5 т:</strong> {titles(o.heavy)}.
+            </li>
+          )}
+          {o.carsOnly.length > 0 && (
+            <li>
+              <strong>Без автобусів і вантажівок:</strong> {titles(o.carsOnly)} — тут
+              немає вантажного потоку, але й пропускна здатність зазвичай менша.
+            </li>
+          )}
+          {o.dayOnly.length > 0 ? (
+            <li>
+              <strong>Працюють не цілодобово:</strong> {o.dayOnly.map((k) => `${k.name_ua} (${hoursLabel(k.working_hours)})`).join(', ')}.
+            </li>
+          ) : (
+            <li>
+              <strong>Режим роботи:</strong> усі КПП коридору — цілодобово.
+            </li>
+          )}
+        </ul>
+        <details class="mt-3">
+          <summary class="tap flex cursor-pointer items-center text-sm font-semibold text-accent">Усі пункти пропуску коридору</summary>
+          <ul class="mt-1 divide-y divide-line text-sm">
+            {o.items.map((k) => (
+              <li class="py-2">
+                <a href={`/${k.corridor_slug}/${k.slug}`} class="font-medium text-accent hover:underline">
+                  {k.title_ua}
+                </a>
+                <span class="block text-ink-muted">
+                  <span class="num">{hoursLabel(k.working_hours)}</span> · {vehicleShort(k.vehicles)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <a href={`/${o.corridor.slug}`} class="tap mt-2 inline-flex items-center text-sm font-semibold text-accent hover:underline">
+          Порівняти черги: {o.corridor.name_ua} <span aria-hidden="true">&nbsp;→</span>
+        </a>
+      </section>
+    ))
+  }
+
+  <h2 id="nebezpeky">Чого не варто робити</h2>
+  <ul>
+    <li>
+      Не платіть «посередникам» за проїзд без черги чи місце в черзі: єЧерга — безкоштовний державний сервіс, а порушення порядку може
+      обернутися відмовою в пропуску.
+    </li>
+    <li>Не покладайтеся лише на повідомлення в чатах: вони корисні, але часто запізнюються чи стосуються іншої смуги.</li>
+    <li>Не їдьте на денний КПП, якщо доберетеся туди перед закриттям.</li>
+    <li>Не перемикайтеся між КПП в останній момент без розрахунку: дорога до сусіднього переходу може зʼїсти весь виграш.</li>
+    <li>Не ігноруйте сірий статус: відсутність свіжих даних — привід перевірити офіційне джерело, а не ознака порожнього кордону.</li>
+  </ul>
+</GuideLayout>

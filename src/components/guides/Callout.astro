@@ -1,0 +1,20 @@
+---
+// Highlighted note inside a guide: `info` (blue) for tips, `warn` (amber) for rules that change or need checking.
+interface Props {
+  tone?: 'info' | 'warn';
+  title?: string;
+}
+const { tone = 'info', title } = Astro.props;
+const styles = {
+  info: { box: 'border-sky-200 bg-sky-50', icon: 'ℹ️' },
+  warn: { box: 'border-amber-200 bg-amber-50', icon: '⚠️' },
+}[tone];
+---
+
+<aside class:list={['my-5 flex gap-3 rounded-xl border p-4 text-[15px] leading-relaxed text-ink', styles.box]}>
+  <span aria-hidden="true" class="text-lg leading-none">{styles.icon}</span>
+  <div class="min-w-0 space-y-2 [&_a]:font-medium [&_a]:text-accent [&_a]:underline">
+    {title && <p class="font-semibold">{title}</p>}
+    <slot />
+  </div>
+</aside>
