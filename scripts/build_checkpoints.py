@@ -1,13 +1,18 @@
-"""Build src/data/checkpoints.json from the source registry ukr_border_crossings.xlsx.
+"""Build src/data/checkpoints.json: registry fields + ENRICHMENT below.
 
 Usage:
-    python3 scripts/build_checkpoints.py data/source/ukr_border_crossings.xlsx
+    python3 scripts/build_checkpoints.py                 # re-apply ENRICHMENT to the current JSON
+    python3 scripts/build_checkpoints.py path/to/ukr_border_crossings.xlsx   # rebuild from a registry
 
-Keeps only Ukrainian road (Type == "Road") checkpoints with Status == "Operational"
-on the borders with PL, SK, HU, RO and MD, then enriches each one with vehicle
-categories, working hours, a unique description and FAQ from ENRICHMENT below.
+The source xlsx is not kept in the repository (removed in Stage 2; src/data/checkpoints.json is the
+current registry). Without an argument the registry fields (names, coordinates, registry date) are
+taken from the existing checkpoints.json, and vehicle categories, working hours, description,
+notes and FAQ are regenerated from ENRICHMENT. Use this after editing ENRICHMENT.
 
-Requires: openpyxl (pip install openpyxl).
+With an xlsx argument only Ukrainian road (Type == "Road") checkpoints with Status == "Operational"
+on the borders with PL, SK, HU, RO and MD are kept.
+
+Requires openpyxl (pip install openpyxl) only when reading an xlsx.
 """
 
 from __future__ import annotations
@@ -16,8 +21,6 @@ import json
 import sys
 import unicodedata
 from pathlib import Path
-
-import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "data" / "checkpoints.json"
@@ -93,13 +96,12 @@ ENRICHMENT: dict[str, dict] = {
     ),
     # ---------------- Slovakia ----------------
     "Malyi Bereznyi - Ubľa": dict(
-        order=1, slug="malyi-bereznyi-ubla", v=(1, 1, 1, 1, 1), hours=H24,
+        order=1, slug="malyi-bereznyi-ubla", v=(1, 1, 0, 1, 1), hours=H24,
         desc="Гірський перехід у Великоберезнянській громаді Закарпаття, на виході до словацької Ублі та Гуменного. "
-             "Працює для легкових авто, автобусів і пішоходів, а вантажівки пропускає з обмеженнями: лише за записом в єЧерзі. "
-             "Підʼїзд через перевали Карпат, тому взимку варто зважати на погоду.",
-        truck_note="Вантажний транспорт оформлюється з обмеженнями: переважно порожні вантажівки, лише за записом в "
-                   "електронній черзі єЧерга. Перед поїздкою перевірте у своєму записі в єЧерзі, чи дозволена ваша "
-                   "категорія (порожній / завантажений, тоннаж) саме на цьому КПП.",
+             "Працює для легкових авто, автобусів і пішоходів; із вантажного транспорту пропускає лише легкі вантажні авто "
+             "дозволеною масою до 3,5 т. Підʼїзд через перевали Карпат, тому взимку варто зважати на погоду.",
+        truck_note="Діє вагове обмеження: оформлюються лише легкі вантажні автомобілі дозволеною масою до 3,5 тонни. "
+                   "Вантажівки понад 3,5 т через цей КПП не пропускаються.",
     ),
     "Uzhhorod - Vyšné Nemecké": dict(
         order=2, slug="uzhhorod-vysne-nemecke", v=(1, 1, 1, 1, 1), hours=H24,
@@ -160,11 +162,11 @@ ENRICHMENT: dict[str, dict] = {
     "Krasnoilsk - Vicovu de Sus": dict(
         order=3, slug="krasnoilsk-vicovu-de-sus", v=(1, 1, 1, 0, 0), hours=H24,
         desc="Перехід у Чернівецькій області на трасі через Сторожинець, у румунську Буковину. "
-             "Працює для легкових автомобілів і часто має меншу чергу, ніж Порубне; вантажівки пропускає з обмеженнями, за записом в єЧерзі. "
+             "Працює для легкових автомобілів і часто має меншу чергу, ніж Порубне. "
+             "Вантажівки понад 3,5 т пропускає лише порожніми і тільки за записом в електронній черзі єЧерга. "
              "Зручний для поїздок до Сучави та монастирів Південної Буковини.",
-        truck_note="Вантажний транспорт оформлюється з обмеженнями: від відкриття переходу пропускали лише порожні "
-                   "вантажівки, перелік дозволених категорій змінювався. Виїзд вантажівок — лише за записом в електронній "
-                   "черзі єЧерга; перед поїздкою перевірте у своєму записі, чи дозволена ваша категорія саме на цьому КПП.",
+        truck_note="Пропуск вантажного транспорту понад 3,5 т здійснюється лише для порожніх вантажних транспортних "
+                   "засобів і тільки за записом в електронній черзі єЧерга. Завантажені вантажівки через цей КПП не оформлюються.",
     ),
     "Porubne - Siret": dict(
         order=4, slug="porubne-siret", v=(1, 1, 1, 1, 1), hours=H24,
@@ -325,8 +327,11 @@ def hours_text(h: str) -> str:
 
 
 def build_faq(title: str, country_ins: str, v: dict, hours: str, truck_note: str | None = None) -> list[dict]:
-    if truck_note:
+    if truck_note and v["truck_over_7_5t"]:
         trucks = f"Так, але з обмеженнями. {truck_note}"
+    elif truck_note:
+        trucks = (f"Ні, вантажівки понад 7,5 т через КПП {title} не оформлюються. {truck_note} "
+                  f"Для важчих вантажівок оберіть найближчий вантажний КПП на кордоні з {country_ins}.")
     elif v["truck_over_7_5t"]:
         trucks = (f"Так, КПП {title} оформлює вантажівки понад 7,5 т. "
                   "Для виїзду вантажного транспорту з України діє реєстрація в електронній черзі єЧерга, тому перевірте свій слот перед поїздкою.")
@@ -356,24 +361,55 @@ def build_faq(title: str, country_ins: str, v: dict, hours: str, truck_note: str
     ]
 
 
-def main(xlsx_path: str) -> None:
-    wb = openpyxl.load_workbook(xlsx_path, read_only=True)
-    ws = wb["Border Crossings"]
-    rows = list(ws.iter_rows(values_only=True))
-    header = rows[0]
-    idx = {name: i for i, name in enumerate(header)}
+ISO_TO_COUNTRY = {v[0]: k for k, v in COUNTRIES.items()}
 
-    result = []
+
+def registry_from_xlsx(xlsx_path: str) -> list[dict]:
+    import openpyxl  # only needed for a full rebuild from the registry
+
+    wb = openpyxl.load_workbook(xlsx_path, read_only=True)
+    rows = list(wb["Border Crossings"].iter_rows(values_only=True))
+    idx = {name: i for i, name in enumerate(rows[0])}
+    out = []
     for r in rows[1:]:
         country = r[idx["Country"]]
         if country not in COUNTRIES or r[idx["Type"]] != "Road" or r[idx["Status"]] != "Operational":
             continue
-        name_en = r[idx["NameEN"]]
+        out.append({
+            "country": country,
+            "name_en": r[idx["NameEN"]],
+            "name_uk": r[idx["NameUK"]],
+            "lat": float(r[idx["Lat"]]),
+            "lon": float(r[idx["Lon"]]),
+            "status_date": r[idx["StatusDate"]].date().isoformat(),
+        })
+    return out
+
+
+def registry_from_json() -> list[dict]:
+    """Registry fields of the current checkpoints.json (the xlsx is not kept in the repo)."""
+    return [{
+        "country": ISO_TO_COUNTRY[c["country_to"]],
+        "name_en": c["name_en"],
+        "name_uk": f"{c['name_ua']} - {c['name_neighbor_ua']}",
+        "lat": c["lat"],
+        "lon": c["lon"],
+        "status_date": c["source"]["status_date"],
+    } for c in json.loads(OUT.read_text(encoding="utf-8"))]
+
+
+def main(xlsx_path: str | None) -> None:
+    registry = registry_from_xlsx(xlsx_path) if xlsx_path else registry_from_json()
+
+    result = []
+    for r in registry:
+        country = r["country"]
+        name_en = r["name_en"]
         e = ENRICHMENT.get(name_en)
         if e is None:
             raise SystemExit(f"No enrichment for {name_en!r}")
         iso, corridor, country_ua, country_ins = COUNTRIES[country]
-        ua_side, nb_side_ua = [s.strip() for s in r[idx["NameUK"]].split(" - ", 1)]
+        ua_side, nb_side_ua = [s.strip() for s in r["name_uk"].split(" - ", 1)]
         en_ua_side, nb_side = [s.strip() for s in name_en.split(" - ", 1)]
         # slugs are explicit (stable URLs), but must match the transliterated English name
         expected = slugify(name_en.replace("(Tysa)", ""))
@@ -381,7 +417,6 @@ def main(xlsx_path: str) -> None:
             raise SystemExit(f"Slug {e['slug']!r} does not match {expected!r}")
         vehicles = dict(zip(VEHICLE_KEYS, (bool(x) for x in e["v"])))
         title = f"{ua_side} — {nb_side_ua}"
-        status_date = r[idx["StatusDate"]]
         result.append({
             "id": f"{corridor}-{e['order']:02d}",
             "slug": e["slug"],
@@ -393,8 +428,8 @@ def main(xlsx_path: str) -> None:
             "title_ua": title,
             "country_from": "UA",
             "country_to": iso,
-            "lat": round(float(r[idx["Lat"]]), 6),
-            "lon": round(float(r[idx["Lon"]]), 6),
+            "lat": round(r["lat"], 6),
+            "lon": round(r["lon"], 6),
             "vehicles": vehicles,
             "working_hours": e["hours"],
             "description_ua": e["desc"],
@@ -403,7 +438,7 @@ def main(xlsx_path: str) -> None:
             "faq": build_faq(title, country_ins, vehicles, e["hours"], e.get("truck_note")),
             "source": {
                 "registry": "ukr_border_crossings.xlsx",
-                "status_date": status_date.date().isoformat(),
+                "status_date": r["status_date"],
                 "vehicles_verified": False,
                 "hours_verified": False,
             },
@@ -420,4 +455,4 @@ def main(xlsx_path: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "data" / "source" / "ukr_border_crossings.xlsx"))
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

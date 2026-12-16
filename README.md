@@ -18,7 +18,7 @@ npm run build      # validate + astro build → dist/
 
 ```
  ┌─────────────────────────── збірка (Vercel, лише при зміні коду) ───────────────────────────┐
- │ data/source/ukr_border_crossings.xlsx ─► scripts/build_checkpoints.py ─► src/data/*.json   │
+ │ ENRICHMENT у scripts/build_checkpoints.py ─► src/data/checkpoints.json (поточний реєстр)   │
  │ npm run validate (Zod-схеми src/lib/schemas.ts) ─► astro build (SSG) ─► dist/ ─► Vercel CDN │
  └────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌──────────────────────── дані черг (GitHub Actions, кожні 30 хв) ───────────────────────────┐
@@ -65,7 +65,7 @@ npm run build      # validate + astro build → dist/
 | `src/scripts/copy-coords.ts` | кнопка «Копіювати GPS» |
 | `src/scripts/map-preview.ts` | міні-карта на сторінках КПП і коридорів, вантажиться через IntersectionObserver |
 | `scripts/fetch_queues.py` | колектори черг, злиття за пріоритетом, історія 24 год і тренд 3 год |
-| `scripts/build_checkpoints.py` | генерує `src/data/checkpoints.json` з xlsx і словника `ENRICHMENT` (транспорт, графік, опис, FAQ) |
+| `scripts/build_checkpoints.py` | перегенеровує `src/data/checkpoints.json` зі словника `ENRICHMENT` (транспорт, графік, опис, примітки, FAQ); назви й координати бере з поточного JSON або з xlsx, переданого аргументом |
 | `scripts/validate-data.ts` | перевірка даних перед кожною збіркою |
 | `scripts/build_og_image.mjs` | рендерить `public/og-default.png` |
 
@@ -138,9 +138,9 @@ node scripts/build_og_image.mjs   # потрібен Playwright з Chromium
 
 ### Дані КПП
 
-- `src/data/checkpoints.json` — 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21). Не редагується вручну: правки транспорту, графіку чи опису вносяться в `ENRICHMENT` у `scripts/build_checkpoints.py`, потім `python3 scripts/build_checkpoints.py`.
+- `src/data/checkpoints.json` — 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21). Не редагується вручну: правки транспорту, графіку чи опису вносяться в `ENRICHMENT` у `scripts/build_checkpoints.py`, потім `python3 scripts/build_checkpoints.py` (без аргументів: назви, координати й дата реєстру беруться з поточного JSON).
 - `src/data/corridors.json` — 5 коридорів.
-- `python3 scripts/sync_checkpoints_from_xlsx.py [xlsx] [--check]` — оновлення координат і назв з нового реєстру без зміни `slug`, описів і FAQ.
+- Вихідний xlsx-реєстр у репозиторії не зберігається (видалено на Етапі 2, стан на 10.06.2026 уже в `checkpoints.json`). Новий реєстр: `python3 scripts/sync_checkpoints_from_xlsx.py шлях/до/файлу.xlsx [--check]` — оновлення координат і назв без зміни `slug`, описів і FAQ. Сам xlsx не комітити (`*.xlsx` у `.gitignore`).
 
 ## Збір даних про черги
 

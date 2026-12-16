@@ -1,7 +1,10 @@
 """Sync src/data/checkpoints.json with the source registry ukr_border_crossings.xlsx.
 
 Usage:
-    python3 scripts/sync_checkpoints_from_xlsx.py [path/to/ukr_border_crossings.xlsx] [--check]
+    python3 scripts/sync_checkpoints_from_xlsx.py path/to/ukr_border_crossings.xlsx [--check]
+
+The registry xlsx is not kept in the repository (src/data/checkpoints.json is the current
+registry), so pass the path to a new registry file explicitly. Do not commit it.
 
 Unlike build_checkpoints.py (which rebuilds the file from scratch), this script updates
 the existing checkpoints.json in place, matching rows by the English name (NameEN):
@@ -24,11 +27,8 @@ import re
 import sys
 from pathlib import Path
 
-import openpyxl
-
 ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = ROOT / "src" / "data" / "checkpoints.json"
-DEFAULT_XLSX = ROOT / "data" / "source" / "ukr_border_crossings.xlsx"
 SHEET = "Border Crossings"
 COUNTRIES = {"Poland", "Slovakia", "Hungary", "Romania", "Moldova"}
 COORD_DIGITS = 6  # ≈ 0.1 m — more digits add nothing for navigation
@@ -91,7 +91,17 @@ def flag(v: object) -> bool | None:
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     args = [a for a in argv if not a.startswith("--")]
-    xlsx = Path(args[0]) if args else DEFAULT_XLSX
+    if not args:
+        print("Usage: python3 scripts/sync_checkpoints_from_xlsx.py path/to/ukr_border_crossings.xlsx [--check]\n"
+              "The registry xlsx is not stored in the repository; pass the path to a new registry file.",
+              file=sys.stderr)
+        return 2
+    xlsx = Path(args[0])
+    if not xlsx.is_file():
+        print(f"File not found: {xlsx}", file=sys.stderr)
+        return 2
+
+    import openpyxl  # imported here so the usage message works without it
 
     wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
     rows = list(wb[SHEET].iter_rows(values_only=True))
