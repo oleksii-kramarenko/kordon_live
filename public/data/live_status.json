@@ -1,7 +1,7 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl), Poliția de Frontieră Română (politiadefrontiera.ro), Rendőrség (police.hu). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-16T22:47:41Z",
+  "generated_at": "2026-12-16T22:50:35Z",
   "stale_after_min": 120,
   "sources": [
     {
@@ -11,8 +11,8 @@
       "items": 31,
       "status": "ok",
       "items_count": 31,
-      "duration_ms": 2085,
-      "last_success_at": "2026-12-16T22:47:41Z"
+      "duration_ms": 1291,
+      "last_success_at": "2026-12-16T22:50:35Z"
     },
     {
       "id": "dpsu",
@@ -28,13 +28,12 @@
     {
       "id": "granica",
       "name": "Straż Graniczna RP",
-      "ok": false,
-      "items": 0,
-      "status": "error",
-      "items_count": 0,
-      "duration_ms": 1320,
-      "last_success_at": "2026-12-16T21:10:13Z",
-      "error": "network error for https://granica.gov.pl/index.php?option=com_content&view=article&id=208&p=u&c=t&v=pl&k=w: RemoteDisconnected"
+      "ok": true,
+      "items": 25,
+      "status": "ok",
+      "items_count": 25,
+      "duration_ms": 1725,
+      "last_success_at": "2026-12-16T22:50:35Z"
     },
     {
       "id": "ro",
@@ -43,8 +42,8 @@
       "items": 8,
       "status": "ok",
       "items_count": 8,
-      "duration_ms": 6071,
-      "last_success_at": "2026-12-16T22:47:41Z"
+      "duration_ms": 3493,
+      "last_success_at": "2026-12-16T22:50:35Z"
     },
     {
       "id": "hu",
@@ -53,8 +52,8 @@
       "items": 12,
       "status": "ok",
       "items_count": 12,
-      "duration_ms": 2125,
-      "last_success_at": "2026-12-16T22:47:41Z"
+      "duration_ms": 1933,
+      "last_success_at": "2026-12-16T22:50:35Z"
     }
   ],
   "items": [
@@ -65,7 +64,7 @@
       "official_vehicles_cnt": 1194,
       "official_wait_min": 8160,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -20,
       "trend_delta_unit": "vehicles",
@@ -119,7 +118,7 @@
       "official_vehicles_cnt": 111,
       "official_wait_min": 1860,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -9,
       "trend_delta_unit": "vehicles",
@@ -131,7 +130,7 @@
         },
         {
           "label": "Устилуг – Зосин (для порожніх вантажівок ≥ 7,5 тонн)",
-          "vehicles_cnt": 774,
+          "vehicles_cnt": 772,
           "wait_min": 11460
         }
       ]
@@ -160,17 +159,17 @@
       "checkpoint_id": "ua-pl-03",
       "slug": "uhryniv-dolhobyczow",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": 148,
+      "official_vehicles_cnt": 147,
       "official_wait_min": 1980,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
-      "trend_delta_3h": -1,
+      "trend_delta_3h": -2,
       "trend_delta_unit": "vehicles",
       "lanes": [
         {
           "label": "Угринів – Долгобичув (для вантажівок ≥ 3,5 тонн до ≤ 7,5 тонн)",
-          "vehicles_cnt": 148,
+          "vehicles_cnt": 147,
           "wait_min": 1980
         },
         {
@@ -207,7 +206,7 @@
       "official_vehicles_cnt": 1371,
       "official_wait_min": 9420,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -14,
       "trend_delta_unit": "vehicles",
@@ -219,8 +218,8 @@
         },
         {
           "label": "Рава-Руська – Хребенне. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
-          "vehicles_cnt": 354,
-          "wait_min": 6960
+          "vehicles_cnt": 352,
+          "wait_min": 6900
         }
       ]
     },
@@ -251,7 +250,7 @@
       "official_vehicles_cnt": 60,
       "official_wait_min": 715,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -1,
       "trend_delta_unit": "vehicles"
@@ -283,7 +282,7 @@
       "official_vehicles_cnt": 1069,
       "official_wait_min": 8400,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -25,
       "trend_delta_unit": "vehicles",
@@ -309,12 +308,12 @@
       "checkpoint_id": "ua-pl-06",
       "slug": "krakivets-korczowa",
       "vehicle_type": "bus",
-      "official_vehicles_cnt": 42,
+      "official_vehicles_cnt": 41,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "down",
-      "trend_delta_3h": -6,
+      "trend_delta_3h": -7,
       "trend_delta_unit": "vehicles"
     },
     {
@@ -334,7 +333,7 @@
       "official_vehicles_cnt": 483,
       "official_wait_min": 7680,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -7,
       "trend_delta_unit": "vehicles",
@@ -398,7 +397,7 @@
       "official_vehicles_cnt": 67,
       "official_wait_min": 1054,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -1,
       "trend_delta_unit": "vehicles"
@@ -420,7 +419,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -432,7 +431,7 @@
       "official_vehicles_cnt": 621,
       "official_wait_min": 7260,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -9,
       "trend_delta_unit": "vehicles",
@@ -456,7 +455,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "lanes": [
         {
@@ -478,7 +477,7 @@
       "official_vehicles_cnt": 1327,
       "official_wait_min": 7800,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -16,
       "trend_delta_unit": "vehicles"
@@ -490,7 +489,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "lanes": [
         {
@@ -512,7 +511,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -536,7 +535,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -560,7 +559,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -584,7 +583,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -608,7 +607,7 @@
       "official_vehicles_cnt": 42,
       "official_wait_min": 840,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -4,
       "trend_delta_unit": "vehicles",
@@ -632,7 +631,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -656,7 +655,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -690,7 +689,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -714,7 +713,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 15,
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -738,7 +737,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 30,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -762,7 +761,7 @@
       "official_vehicles_cnt": 506,
       "official_wait_min": 7920,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -9,
       "trend_delta_unit": "vehicles"
@@ -774,7 +773,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 10,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -808,7 +807,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 10,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -832,7 +831,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 10,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -856,7 +855,7 @@
       "official_vehicles_cnt": 78,
       "official_wait_min": 1134,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -8,
       "trend_delta_unit": "vehicles"
@@ -868,7 +867,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 20,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -892,7 +891,7 @@
       "official_vehicles_cnt": 1086,
       "official_wait_min": 6360,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -17,
       "trend_delta_unit": "vehicles",
@@ -921,7 +920,7 @@
       "official_vehicles_cnt": null,
       "official_wait_min": 10,
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "min",
@@ -945,7 +944,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -957,7 +956,7 @@
       "official_vehicles_cnt": 10,
       "official_wait_min": 36,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "down",
       "trend_delta_3h": -12,
       "trend_delta_unit": "vehicles"
@@ -969,7 +968,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -981,7 +980,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -993,7 +992,7 @@
       "official_vehicles_cnt": 3,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -5,
       "trend_delta_unit": "vehicles"
@@ -1005,7 +1004,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -1017,7 +1016,7 @@
       "official_vehicles_cnt": 14,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "down",
       "trend_delta_3h": -7,
       "trend_delta_unit": "vehicles"
@@ -1026,12 +1025,12 @@
       "checkpoint_id": "ua-md-12",
       "slug": "starokozache-tudora",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": 2,
+      "official_vehicles_cnt": 1,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
-      "trend_delta_3h": 0,
+      "trend_delta_3h": -1,
       "trend_delta_unit": "vehicles"
     },
     {
@@ -1041,7 +1040,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -1053,7 +1052,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -1065,7 +1064,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -1077,7 +1076,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 0,
       "trend_delta_unit": "vehicles"
@@ -1089,7 +1088,7 @@
       "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -3,
       "trend_delta_unit": "vehicles"
@@ -1099,9 +1098,9 @@
       "slug": "reni-giurgiulesti",
       "vehicle_type": "car",
       "official_vehicles_cnt": 122,
-      "official_wait_min": 24,
+      "official_wait_min": 20,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": -3,
       "trend_delta_unit": "vehicles"
@@ -1113,7 +1112,7 @@
       "official_vehicles_cnt": 27,
       "official_wait_min": 255,
       "source_name": "єЧерга",
-      "updated_at": "2026-12-16T22:47:41Z",
+      "updated_at": "2026-12-16T22:50:35Z",
       "trend": "stable",
       "trend_delta_3h": 3,
       "trend_delta_unit": "vehicles",
@@ -1132,14 +1131,12 @@
     }
   ],
   "etl": {
-    "duration_ms": 11605,
+    "duration_ms": 8447,
     "fresh_items": 48,
     "min_fresh_items": 15,
-    "status": "alert",
-    "problems": [
-      "Straż Graniczna RP (granica): помилка — network error for https://granica.gov.pl/index.php?option=com_content&view=article&id=208&p=u&c=t&v=pl&k=w: RemoteDisconnected; записів: 0; останній успішний збір 2026-12-16T21:10:13Z"
-    ],
-    "alert_signature": "granica:error",
-    "last_alert_at": "2026-12-16T22:47:41Z"
+    "status": "ok",
+    "problems": [],
+    "alert_signature": null,
+    "last_alert_at": null
   }
 }
