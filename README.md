@@ -7,6 +7,7 @@ npm install
 npm run dev        # локальний сервер
 npm run validate   # перевірка даних (43 КПП, коридори, live-статуси)
 npm run check      # перевірка типів Astro/TS
+npm test           # юніт-тести TS (Vitest, tests/unit)
 npm run build      # validate + astro build → dist/
 ```
 
