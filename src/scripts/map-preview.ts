@@ -14,7 +14,7 @@ export interface PreviewPoint {
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-function loadCss(href: string): Promise<void> {
+export function loadCss(href: string): Promise<void> {
   if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
   return new Promise((resolve) => {
     const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });

@@ -36,7 +36,7 @@ npm run build      # validate + astro build → dist/
 | Фреймворк | Astro, `output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'` (узгоджено з `cleanUrls` / `trailingSlash: false` у `vercel.json`) |
 | Мова, типи | TypeScript (`astro/tsconfigs/strict`), Zod-схеми даних у `src/lib/schemas.ts` |
 | Стилі | Tailwind CSS v4 (`@tailwindcss/vite`), токени Daylight High-Contrast UI у `src/styles/global.css`; шрифт Inter самохоститься (`@fontsource-variable/inter`) |
-| Карта | MapLibre GL JS + безкоштовні векторні тайли OpenFreeMap, без API-ключів; динамічний `import()` |
+| Карта | MapLibre GL JS + безкоштовні векторні тайли OpenFreeMap, без API-ключів; динамічний `import()`. На головній бібліотека (≈ 300 КБ gzip JS + CSS + воркер) вантажиться лише після першого рендеру: при першій взаємодії з контейнером карти (`pointerdown` / `focusin` / `click` / `touchstart` / `wheel`) або коли браузер вільний (`requestIdleCallback`, fallback `setTimeout` 1200 мс); CSS карти підключається тоді ж, а не блокуючим `<link>`. Без WebGL карта не вантажиться, працюють фільтри, ТОП-3, список і картка КПП |
 | Збір черг | Python 3.11+ (стандартна бібліотека + `tzdata`), GitHub Actions `.github/workflows/update-queues.yml` |
 | Хостинг | Vercel (статика з `dist/`), автодеплой з GitHub |
 | Аналітика | Vercel Web Analytics (`@vercel/analytics`), без cookies |

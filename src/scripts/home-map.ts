@@ -7,6 +7,7 @@ import { renderDrawer, servedTypes, type AlternativesInput } from './drawer.ts';
 import { distanceKm } from '../lib/geo.ts';
 import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';
+import { loadCss } from './map-preview.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive, type LiveRow } from '../lib/live.ts';
 import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
@@ -419,11 +420,14 @@ export function initHome(): void {
   }
 
   async function loadMap() {
-    const [ml, { default: workerUrl }] = await Promise.all([
+    // CSS as a URL, injected only now: a plain `import '…css'` is hoisted by Astro into a render-blocking <link>
+    // (≈ 70 KB) in the page head, which is exactly what deferring the map should avoid.
+    const [ml, { default: workerUrl }, { default: cssUrl }] = await Promise.all([
       import('maplibre-gl'),
       import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
-      import('maplibre-gl/dist/maplibre-gl.css'),
+      import('maplibre-gl/dist/maplibre-gl.css?url'),
     ]);
+    await loadCss(cssUrl);
     ml.setWorkerUrl(workerUrl);
 
     const m = new ml.Map({
@@ -722,16 +726,59 @@ export function initHome(): void {
     openDrawer(initial, false);
   }
 
-  loadMap()
-    .then(() => {
-      if (initial && bySlug.has(initial) && map) {
-        const c = bySlug.get(initial)!;
-        map.once('load', () => openDrawer(c.slug, true));
-      }
-    })
-    .catch((err) => {
-      console.error(err);
+  // MapLibre (~200 KB gzip of JS + its worker) stays out of the critical path: filters, TOP-3, the list and the
+  // card render first; the map loads on the first interaction with its container or when the browser is idle.
+  scheduleMapLoad(mapEl, () => {
+    if (!hasWebGL()) {
       const p = document.getElementById('map-loading');
-      if (p) p.textContent = 'Не вдалося завантажити карту. Скористайтеся списком КПП нижче.';
-    });
+      if (p) p.textContent = 'Ваш браузер не підтримує WebGL, тому карта недоступна. Скористайтеся фільтрами та списком КПП нижче.';
+      return;
+    }
+    const p = document.getElementById('map-loading');
+    if (p) p.textContent = 'Завантаження карти…';
+    loadMap()
+      .then(() => {
+        if (state.selected && map) {
+          const slug = state.selected;
+          map.once('load', () => drawerOpen() && openDrawer(slug, true));
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        const el = document.getElementById('map-loading');
+        if (el) el.textContent = 'Не вдалося завантажити карту. Скористайтеся списком КПП нижче.';
+      });
+  });
+}
+
+/** WebGL is required by MapLibre; without it the page keeps working with the list and filters. */
+export function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch {
+    return false;
+  }
+}
+
+/** Fallback delay where requestIdleCallback is missing (Safari). */
+export const MAP_IDLE_FALLBACK_MS = 1200;
+
+/**
+ * Runs `load` once: on the first pointerdown / focus / click / touch inside `el`, or when the browser is idle
+ * (requestIdleCallback with a timeout; setTimeout(1200 ms) where it is not supported), whichever comes first.
+ */
+export function scheduleMapLoad(el: HTMLElement, load: () => void): void {
+  let done = false;
+  const events = ['pointerdown', 'focusin', 'click', 'touchstart', 'wheel'] as const;
+  const run = () => {
+    if (done) return;
+    done = true;
+    events.forEach((e) => el.removeEventListener(e, run));
+    load();
+  };
+  events.forEach((e) => el.addEventListener(e, run, { once: true, passive: true }));
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (typeof ric === 'function') ric(run, { timeout: 4000 });
+  else window.setTimeout(run, MAP_IDLE_FALLBACK_MS);
 }
