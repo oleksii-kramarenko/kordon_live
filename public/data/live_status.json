@@ -1,15 +1,14 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-16T20:49:22Z",
+  "generated_at": "2026-12-16T20:53:05Z",
   "stale_after_min": 120,
   "sources": [
     {
       "id": "echerha",
       "name": "єЧерга",
-      "ok": false,
-      "items": 0,
-      "error": "ECHERHA_X_USER_AGENT is not set: back.echerha.gov.ua/api/v5/workload answers HTTP 400 without it"
+      "ok": true,
+      "items": 0
     },
     {
       "id": "dpsu",
