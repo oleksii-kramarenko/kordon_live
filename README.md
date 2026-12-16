@@ -73,7 +73,9 @@ npm run build      # validate + astro build → dist/
 
 Усі монетизаційні посилання та картки рекламодавців живуть в одному файлі. Схема — `partnersSchema` у `src/lib/schemas.ts`, перевірка — `npm run validate` (запускається перед кожною збіркою). Код відображення — `src/lib/partners.ts`, спільний для сторінки КПП і Drawer на головній.
 
-- `global_cpa` — кнопки «Перед поїздкою» на всіх КПП: `green_card` (Зелена картка) і `vignette` за країною (`PL`, `SK`, `HU`, `RO`, `MD`). Поля: `label`, `href`, `is_affiliate`. Щоб підключити партнерську програму, замініть `href` на UTM/реферальне посилання і поставте `is_affiliate: true` (тоді посилання отримає `rel="sponsored"`). `disclosure` — текст примітки «Партнерський сервіс».
+- `global_cpa` — кнопки «Перед поїздкою» на всіх КПП: `green_card` (Зелена картка) і `vignette` за країною (`PL`, `SK`, `HU`, `RO`, `MD`). Поля: `label`, `href` (лише `https://`), `is_affiliate`, необовʼязковий `subid_param`. Щоб підключити партнерську програму, замініть `href` на реферальне посилання, поставте `is_affiliate: true` і, якщо CPA-мережа приймає саб-айді, вкажіть його назву в `subid_param` (напр. `"sub_id"`). `disclosure` — текст примітки «Партнерський сервіс».
+  - `tracking` — `utm_source` / `utm_medium`. До кожної CPA-кнопки автоматично додаються `utm_source`, `utm_medium`, `utm_campaign=<slug КПП>` (на гайдах — `guide-…`), `utm_content=<green_card | vignette_XX>` і, якщо задано, `<subid_param>=<slug КПП>` (`cpaHref` у `src/lib/partners.ts`). Наявні параметри партнерського URL зберігаються.
+  - Усі партнерські й рекламні посилання мають `rel="nofollow sponsored noopener noreferrer"`. Клік надсилає подію Vercel Analytics (`click_affiliate` / `click_partner` з полями `kpp` і `partner`) через `src/scripts/track-clicks.ts`; так само відстежуються всі елементи з `data-event`. Власні події Vercel Analytics доступні на тарифі Pro.
 - `checkpoint_ads` — картки бізнесів у блоці «Сервіси поруч із КПП». Якщо для КПП немає активної картки, показується слот «Вільне місце для бізнесу біля цього КПП» з переходом на `/advertise?checkpoint=<slug>` (КПП підставляється у форму).
 
 | Поле | Обовʼязкове | Опис |
@@ -109,6 +111,18 @@ npm run build      # validate + astro build → dist/
 ```
 
 Після правки: `npm run validate`, коміт у `main` — Vercel перезбере сайт.
+
+### Google AdSense (`src/data/ads.json`, `public/ads.txt`)
+
+Зарезервовані слоти: сторінка КПП (після чотирьох блоків, перед FAQ) і гайди (після тексту). На головній слотів немає, щоб нічого не перекривало карту. Поки `"enabled": false`, слоти не рендеряться зовсім: ні рамки, ні напису «Реклама», ні скрипта.
+
+Після схвалення AdSense:
+
+1. `public/ads.txt` — розкоментуйте рядок `google.com, pub-…, DIRECT, f08c47fec0942fa0` зі своїм Publisher ID.
+2. `src/data/ads.json` — `"publisher_id": "ca-pub-…"`, ID рекламних блоків у `slots.checkpoint` / `slots.guide`, `"enabled": true`. `npm run validate` не пропустить увімкнену рекламу без відповідного рядка в `ads.txt`.
+3. Для відвідувачів з ЄС/ЄЕЗ/Великої Британії увімкніть вікно згоди (AdSense → Privacy & messaging, сертифікована CMP Google). Домени Google для реклами й аналітики вже дозволені в CSP (`vercel.json`).
+
+Скрипт `adsbygoogle.js` підвантажується лише на сторінках зі слотом і лише коли слот наближається до видимої зони (`src/scripts/adsense.ts`); незаповнений слот згортається.
 
 ### Соціальні превʼю (Telegram, Viber, Facebook, X)
 
@@ -161,7 +175,9 @@ GitHub Actions (кожні 30 хв)                      Браузер відв
 | 5 | **Rendőrség — Határinfó** — `police.hu/hu/hirek-es-informaciok/hatarinfo?field_hat_rszakasz_value=ukrán határszakasz` | час очікування для 6 КПП з Угорщиною; одне значення на весь КПП або окремо легкові / автобуси / вантажівки (`szgk` / `busz` / `tgk`) | Працює: серверна HTML-сторінка Drupal (без Cloudflare і капчі). Основне значення — **виїзд з Угорщини** («felől (ki)»), вʼїзд («felé (be)») — у `lanes`. «Nincs 15 percet meghaladó várakozás» (немає очікування понад 15 хв) записується як 15 хв. Значення на весь КПП застосовується до всіх типів транспорту, які КПП обслуговує. `updated_at` = час збору |
 | — | **Прикордонна поліція Молдови** — `border.gov.md` | — | Адаптера немає: сайт публікує новини, добову статистику перетинів і статичну карту Google My Maps, але не час очікування по КПП і не має відкритого ендпоінту. КПП з Молдовою отримують дані з єЧерги (вантажівки, частина автобусів, легкові в Рені) або лишаються сірими |
 
-КПП або тип транспорту без даних від жодного джерела показується сірим. Якщо джерело раніше давало значення, воно зберігається з **початковим** часом оновлення (до 24 год), тож сайт показує «Дані не оновлювалися з …», а не застарілий «зелений».
+КПП або тип транспорту без даних від жодного джерела показується сірим. Помилка мережі, HTTP ≥ 400, порожня чи аномальна відповідь (невідомий КПП, від'ємні або нереальні числа, час у майбутньому) ніколи не затирає попереднє значення: останній відомий статус зберігається зі **справжнім** часом оновлення до 6 год (сайт показує «Дані не оновлювалися з …», а не застарілий «зелений»), після 6 год пункт пишеться як `"status": "no_data"` (значення `null`, час останнього заміру), а після 24 год зникає. Останнє значення береться з історії, а якщо її немає — з попереднього `live_status.json`.
+
+Перед записом увесь документ звіряється зі схемою (`validate_live`, дзеркало `liveStatusSchema`); якщо щось не так, файл не перезаписується (лишається попередній). Запис атомарний. У `sources[].error` потрапляє лише коротке повідомлення (`HTTP 503 from …`, `internal error (ValueError)`), без тіла відповіді й traceback — подробиці є тільки в лозі GitHub Actions. Браузер додатково перевіряє кожен пункт (`sanitizeLiveData` у `src/lib/live.ts`) і відкидає невалідні.
 
 Відповідність назв джерел 43 КПП (`src/data/checkpoints.json`): єЧерга — за українськими назвами обох сторін («Ягодин – Дорогуськ…»), granica.gov.pl, politiadefrontiera.ro і police.hu — за назвою сусідньої сторони (лише серед КПП відповідної країни; переходи RO–MD, RO–HU тощо пропускаються). Назви, яких немає серед 43 КПП (наприклад, пором Орлівка – Ісакча), пишуться в лог як «not one of the 43 checkpoints».
 
@@ -210,3 +226,5 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 4. **Домен.** Settings → Domains → додайте домен. Якщо він відрізняється від `https://kordon.live`, змініть `site` в `astro.config.mjs`: від нього залежать canonical, `og:url`, `og:image` і `sitemap.xml`.
 5. **Пропуск збірок для оновлень черг.** `vercel.json` містить `ignoreCommand`: збірка скасовується, якщо останній коміт містить `[skip ci]` (автоматичні оновлення черг з GitHub Actions), і запускається для всіх інших комітів.
 6. **Кеш.** `/data/live_status.json` віддається з `Cache-Control: public, max-age=60, s-maxage=300` (`vercel.json` → `headers`).
+7. **Заголовки безпеки** (`vercel.json` → `headers`, для всіх маршрутів): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(self)` і `Content-Security-Policy`. CSP дозволяє лише власні скрипти (`'self'`, без `'unsafe-inline'`), OpenFreeMap (тайли, гліфи, спрайти), GitHub Raw, Web3Forms, Vercel Analytics і домени Google AdSense / Analytics; воркери MapLibre — `'self' blob:`. Тому в `astro.config.mjs` стоїть `vite.build.assetsInlineLimit: 0` (Astro не вбудовує скрипти в HTML), а inline-обробники (`onclick="…"`) у розмітці заборонені. Новий сторонній сервіс → спершу додайте його домен у CSP.
+8. **Тихий режим до власного домену.** Для хостів `*.vercel.app` додається `X-Robots-Tag: noindex`, тож технічні адреси Vercel (прод і превʼю) не індексуються. Власний домен цей заголовок не отримує.

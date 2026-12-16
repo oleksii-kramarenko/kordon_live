@@ -15,6 +15,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - **Vercel**, автодеплой з GitHub. Статична збірка у `dist/`, налаштування в `vercel.json`:
   `framework: astro`, `buildCommand: npm run build`, `outputDirectory: dist`, `cleanUrls: true`, `trailingSlash: false`.
 - `/data/live_status.json` віддається з `Cache-Control: public, max-age=60, s-maxage=300`.
+- Заголовки безпеки й CSP задані у `vercel.json` для всіх маршрутів; `*.vercel.app` отримує `X-Robots-Tag: noindex`. CSP без `'unsafe-inline'` для скриптів: не вбудовувати скрипти й inline-обробники (`onclick=` тощо), `vite.build.assetsInlineLimit: 0` в `astro.config.mjs` не змінювати. Новий сторонній домен — спершу в CSP.
 - В `astro.config.mjs` `trailingSlash: 'never'` і `build.format: 'file'`, щоб URL збігалися з `cleanUrls`/`trailingSlash` у Vercel. Не змінювати одне без іншого.
 
 ## Заборонено на Етапі 1
@@ -30,6 +31,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 | `src/data/checkpoints.json` | 43 КПП: `id`, `slug`, `corridor_slug`, `name_ua`, `name_neighbor`, `country_to`, `lat`, `lon`, `vehicles`, `working_hours`, `description_ua`, `faq` та службові поля |
 | `src/data/corridors.json` | 5 коридорів: `ua-pl`, `ua-sk`, `ua-hu`, `ua-ro`, `ua-md` |
 | `src/data/partners.json` | Партнерські CPA-кнопки (`global_cpa`: Зелена картка, віньєтки) і картки рекламодавців (`checkpoint_ads`) з прив'язкою до КПП/коридору. Формат — README → «Партнери й реклама» |
+| `src/data/ads.json` | Слоти Google AdSense (`enabled: false` — нічого не рендериться). Разом із `public/ads.txt`, див. README → «Google AdSense» |
 | `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері (`src/lib/liveStatus.ts`: GitHub Raw → fallback на локальний файл). Реальні дані (`"demo": false`) кожні 30 хв пише `scripts/fetch_queues.py` у GitHub Actions |
 | `data/queue_history.json` | Історія замірів за 24 год для тренду за 3 год |
 | `data/source/ukr_border_crossings.xlsx` | Вихідний реєстр (стан на 10.06.2026) |
@@ -40,6 +42,7 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - `python3 scripts/sync_checkpoints_from_xlsx.py [xlsx] [--check]` оновлює наявний `checkpoints.json` з реєстру на місці: координати, назви, дату реєстру, а також графік / транспорт / примітку (`notes_ua`), якщо в аркуші є такі колонки (у поточному xlsx їх немає). `id`, `slug`, описи й FAQ не змінює. `--check` лише показує розбіжності.
 - `corridors.json` і демо `live_status.json`: `python3 scripts/build_demo_data.py --now <UTC>`.
 - Демо-дані «ковзні»: якщо `demo: true`, браузер (`src/lib/live.ts` → `rebaseDemo`) зсуває всі `updated_at` на час, що минув від `generated_at`, тож демо не сіріє з часом (навмисно застарілі демо-КПП лишаються сірими). Реальні дані (`demo: false`) не зсуваються.
+- Зовнішні тексти (live_status.json, partners.json) вставляються в HTML лише через `esc()` (`src/lib/html.ts`) або `textContent`; `live_status.json` у браузері проходить `sanitizeLiveData`. Зовнішні посилання — `rel="noopener noreferrer"`, партнерські — `PARTNER_REL` (`nofollow sponsored noopener noreferrer`).
 - `slug` — стабільна частина URL. Після публікації не змінювати (або додавати редирект у `vercel.json`).
 - Поля `source.vehicles_verified` / `source.hours_verified` = `false`, доки категорії транспорту та графік не звірені з ДПСУ / Мінвідновлення.
 

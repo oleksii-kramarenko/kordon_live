@@ -1,6 +1,80 @@
 // Helpers for live_status.json data (demo rebasing, per-checkpoint index). Loading: ./liveStatus.ts → fetchLiveStatus().
 import type { LiveData, LiveItem, VehicleType } from './status.ts';
 
+// ---------- Strict client-side validation of live_status.json ----------
+// The file comes from GitHub Raw (outside this build), so every field is checked before the page uses it:
+// unknown keys are dropped, numbers must be finite non-negative integers, enums must match, strings are
+// length-limited. An item that fails is skipped (its checkpoint shows grey), never rendered half-valid.
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const VEHICLES: readonly VehicleType[] = ['car', 'truck', 'bus'];
+const TRENDS = ['up', 'stable', 'down'] as const;
+/** 30 days: the longest truck queues on the Moldovan / Polish border reach several days. */
+const MAX_WAIT_MIN = 43200;
+const MAX_VEHICLES = 50000;
+
+const isIso = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && Number.isFinite(Date.parse(v));
+const intOrNull = (v: unknown, max: number): number | null | undefined =>
+  v === null ? null : typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : undefined;
+const shortText = (v: unknown, max: number): string | undefined =>
+  typeof v === 'string' && v.trim().length >= 2 && v.length <= max ? v : undefined;
+
+function sanitizeItem(x: unknown): LiveItem | null {
+  if (!x || typeof x !== 'object') return null;
+  const r = x as Record<string, unknown>;
+  const cnt = intOrNull(r.official_vehicles_cnt, MAX_VEHICLES);
+  const wait = intOrNull(r.official_wait_min, MAX_WAIT_MIN);
+  const source = shortText(r.source_name, 120);
+  if (
+    typeof r.slug !== 'string' || !SLUG_RE.test(r.slug) || r.slug.length > 80 ||
+    typeof r.checkpoint_id !== 'string' || !/^[a-z]{2}-[a-z]{2}-\d{2}$/.test(r.checkpoint_id) ||
+    !VEHICLES.includes(r.vehicle_type as VehicleType) ||
+    cnt === undefined || wait === undefined || !source || !isIso(r.updated_at)
+  ) {
+    return null;
+  }
+  const item: LiveItem = {
+    checkpoint_id: r.checkpoint_id,
+    slug: r.slug,
+    vehicle_type: r.vehicle_type as VehicleType,
+    official_vehicles_cnt: cnt,
+    official_wait_min: wait,
+    source_name: source,
+    updated_at: r.updated_at,
+    trend: TRENDS.includes(r.trend as (typeof TRENDS)[number]) ? (r.trend as LiveItem['trend']) : 'stable',
+  };
+  const d = r.trend_delta_3h;
+  if (typeof d === 'number' && Number.isInteger(d) && Math.abs(d) <= Math.max(MAX_WAIT_MIN, MAX_VEHICLES)) {
+    item.trend_delta_3h = d;
+    item.trend_delta_unit = r.trend_delta_unit === 'min' ? 'min' : 'vehicles';
+  }
+  return item;
+}
+
+/**
+ * Validated copy of a parsed live_status.json, or null when the file itself is unusable.
+ * Only the fields the site reads are kept (sources, notes, lanes are dropped).
+ */
+export function sanitizeLiveData(x: unknown): LiveData | null {
+  if (!x || typeof x !== 'object') return null;
+  const r = x as Record<string, unknown>;
+  if (!isIso(r.generated_at) || !Array.isArray(r.items)) return null;
+  const stale = r.stale_after_min;
+  const seen = new Set<string>();
+  const items: LiveItem[] = [];
+  for (const raw of r.items.slice(0, 1000)) {
+    const it = sanitizeItem(raw);
+    if (!it || seen.has(`${it.slug}/${it.vehicle_type}`)) continue;
+    seen.add(`${it.slug}/${it.vehicle_type}`);
+    items.push(it);
+  }
+  return {
+    demo: r.demo === true,
+    generated_at: r.generated_at,
+    stale_after_min: typeof stale === 'number' && Number.isInteger(stale) && stale > 0 && stale <= 1440 ? stale : 120,
+    items,
+  };
+}
+
 export type LiveIndex = Map<string, Partial<Record<VehicleType, LiveItem>>>;
 
 /**

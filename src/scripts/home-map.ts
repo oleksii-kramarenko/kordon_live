@@ -5,6 +5,7 @@ import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
 import { renderDrawer, servedTypes, type AlternativesInput } from './drawer.ts';
 import { distanceKm } from '../lib/geo.ts';
+import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive } from '../lib/live.ts';
@@ -107,6 +108,8 @@ export function initHome(): void {
 
   // ---------- filters ----------
   const form = document.getElementById('filters') as HTMLFormElement;
+  // Filters apply on change; Enter must not submit the form (no inline onsubmit: the CSP forbids inline handlers).
+  form.addEventListener('submit', (e) => e.preventDefault());
   const visible = () =>
     data.checkpoints.filter(
       (c) => (state.country === 'all' || c.country === state.country) && servesTransport(c.vehicles, state.transport),
@@ -218,10 +221,10 @@ export function initHome(): void {
       .map(({ c, b }, i) => {
         const st = STATUS[b.status];
         const type = state.transport === 'all' && b.type ? ` · ${typeShort(b.type)}` : '';
-        return `<li><button type="button" data-top-kpp="${c.slug}" class="tap flex w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+        return `<li><button type="button" data-top-kpp="${esc(c.slug)}" class="tap flex w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
           <span class="num w-4 shrink-0 text-xs font-bold text-ink-muted">${i + 1}</span>
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
-          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${c.title}</span>
+          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(c.title)}</span>
             <span class="block text-xs text-ink-muted">${st.label}${type}</span></span>
           <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitCompact(b.item!.official_wait_min!)}${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
         </button></li>`;
@@ -290,8 +293,8 @@ export function initHome(): void {
       ? matches
           .map(
             (c, i) =>
-              `<li id="kpp-opt-${i}" role="option" aria-selected="${i === active}" data-search-kpp="${c.slug}" class="flex min-h-[44px] cursor-pointer items-center gap-2 px-3 py-1.5 text-sm aria-selected:bg-sky-50 hover:bg-sky-50">
-                <span class="min-w-0 flex-1"><span class="block truncate font-semibold text-ink">${c.title}</span><span class="block truncate text-xs text-ink-muted">${c.name_neighbor} · ${country(c)}</span></span>
+              `<li id="kpp-opt-${i}" role="option" aria-selected="${i === active}" data-search-kpp="${esc(c.slug)}" class="flex min-h-[44px] cursor-pointer items-center gap-2 px-3 py-1.5 text-sm aria-selected:bg-sky-50 hover:bg-sky-50">
+                <span class="min-w-0 flex-1"><span class="block truncate font-semibold text-ink">${esc(c.title)}</span><span class="block truncate text-xs text-ink-muted">${esc(c.name_neighbor)} · ${esc(country(c))}</span></span>
               </li>`,
           )
           .join('')
@@ -614,6 +617,7 @@ export function initHome(): void {
 
     drawerKicker.textContent = `Україна — ${corridor.country_ua}`;
     drawerTitle.textContent = c.title;
+    drawerBody.dataset.kpp = slug; // click analytics: events inside the card carry this checkpoint
     drawerBody.innerHTML = renderDrawer({
       kpp: c,
       corridor,

@@ -37,3 +37,8 @@
   min-width: 44px;
   min-height: 44px;
 }
+
+/* AdSense: collapse a slot the network could not fill, so no empty «Реклама» frame stays on the page. */
+.ad-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) {
+  display: none;
+}

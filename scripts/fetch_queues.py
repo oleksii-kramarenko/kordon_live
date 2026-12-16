@@ -13,10 +13,18 @@ Architecture (see README → «Збір даних про черги»):
   * Each source is an independent collector. A collector that fails (network, HTTP error, changed markup,
     missing configuration) is logged and skipped; the others still run.
   * Observations are merged per (checkpoint, vehicle type) by source priority: єЧерга > ДПСУ > granica.gov.pl.
-  * A checkpoint/type without a fresh observation keeps its last known value from the 24-hour history with
-    its ORIGINAL timestamp, so the site turns it grey («Дані не оновлювалися з …») after stale_after_min.
-    A checkpoint/type that never had data is left out, which the site also shows as grey.
+  * Every observation is validated (known checkpoint, vehicle type, integer ranges, timestamp) before it is used;
+    anomalous values are dropped. A collector that returns nothing usable counts as failed.
+  * A checkpoint/type without a fresh observation (network error, HTTP >= 400, empty or anomalous response) is
+    never overwritten with emptiness: it keeps its last known value with its REAL timestamp for up to
+    KEEP_LAST_KNOWN_HOURS (6 h), so the site shows it grey («Дані не оновлювалися з …») once older than
+    stale_after_min. After 6 h the item is written as "status": "no_data" (values null, last real timestamp).
+    The last known value comes from the 24-hour history, or from the previous live_status.json if the
+    history is missing. A checkpoint/type that never had data is left out, which the site also shows as grey.
   * data/queue_history.json keeps 24 hours of measurements; the 3-hour trend is computed from it.
+  * The result is validated against the live_status.json schema (src/lib/schemas.ts → liveStatusSchema) and
+    written atomically. If it does not validate, nothing is written and the previous file stays live.
+    Source errors in the JSON are short public messages: no response bodies, no tracebacks.
 
 Only the Python standard library is used (see scripts/requirements.txt).
 """
@@ -47,9 +55,14 @@ HISTORY = ROOT / "data" / "queue_history.json"
 
 STALE_AFTER_MIN = 120
 HISTORY_HOURS = 24
-# A missing observation keeps its last value for this long (it is shown grey once older than STALE_AFTER_MIN).
-CARRY_OVER_HOURS = 24
+# A missing observation keeps its last known value (real timestamp) for this long; the site shows it grey once it
+# is older than STALE_AFTER_MIN. After that, and until the history forgets it, the item is written as "no_data".
+KEEP_LAST_KNOWN_HOURS = 6
 HTTP_TIMEOUT_S = 20
+# Sanity limits for a single observation (anything outside is treated as an anomalous response).
+MAX_VEHICLES = 50000
+MAX_WAIT_MIN = 43200  # 30 days: truck queues on some crossings reach several days
+MAX_TEXT = 120
 USER_AGENT = os.environ.get(
     "FETCH_USER_AGENT", "KordonLiveBot/1.0 (+https://github.com/oleksii-kramarenko/kordon_live)"
 )
@@ -120,10 +133,12 @@ class Context:
             with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
+            # The response body goes to the Actions log only, never into live_status.json.
             body = e.read(300).decode("utf-8", "replace").strip().replace("\n", " ")
-            raise SourceUnavailable(f"HTTP {e.code} from {url}: {body[:200]}") from e
+            log(f"  HTTP {e.code} from {url}: {body[:200]}")
+            raise SourceUnavailable(f"HTTP {e.code} from {url}") from e
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            raise SourceUnavailable(f"network error for {url}: {e}") from e
+            raise SourceUnavailable(f"network error for {url}: {type(e).__name__}") from e
 
 
 # --------------------------------------------------------------------------------------------------
@@ -807,12 +822,151 @@ COLLECTORS: list[tuple[str, str, Callable[[Context], list[Observation]]]] = [
 def load_json(path: Path, default: Any) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
         return default
 
 
+# --------------------------------------------------------------------------------------------------
+# Validation (mirrors liveStatusSchema in src/lib/schemas.ts)
+# --------------------------------------------------------------------------------------------------
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+_CTRL_RE = re.compile(r"[\x00-\x1f\x7f<>]")
+
+
+def clean_text(s: Any, limit: int = MAX_TEXT) -> str:
+    """One-line plain text: no control characters or angle brackets, collapsed spaces, length-limited."""
+    return re.sub(r"\s+", " ", _CTRL_RE.sub(" ", str(s))).strip()[:limit]
+
+
+def public_error(e: BaseException) -> str:
+    """Short message for live_status.json → sources[].error. Never a traceback or a response body."""
+    if isinstance(e, SourceUnavailable):
+        return clean_text(e, 200) or "source unavailable"
+    return f"internal error ({type(e).__name__})"
+
+
+def _int_or_none(v: Any, hi: int) -> tuple[bool, int | None]:
+    if v is None:
+        return True, None
+    if isinstance(v, bool) or not isinstance(v, int):
+        return False, None
+    return 0 <= v <= hi, v
+
+
+def valid_observation(o: Observation, slugs: set[str], now: datetime) -> str | None:
+    """None when the observation can be published, else the reason it is anomalous."""
+    if o.slug not in slugs:
+        return "unknown checkpoint"
+    if o.vehicle_type not in VEHICLE_TYPES:
+        return f"unknown vehicle type {o.vehicle_type!r}"
+    ok_c, cnt = _int_or_none(o.vehicles_cnt, MAX_VEHICLES)
+    ok_w, wait = _int_or_none(o.wait_min, MAX_WAIT_MIN)
+    if not ok_c or not ok_w:
+        return f"value out of range (cnt={o.vehicles_cnt!r}, wait={o.wait_min!r})"
+    if cnt is None and wait is None:
+        return "no values"
+    if not isinstance(o.updated_at, datetime) or o.updated_at.tzinfo is None:
+        return "bad timestamp"
+    if o.updated_at > now + timedelta(minutes=10):
+        return f"timestamp in the future ({iso(o.updated_at)})"
+    if o.updated_at < now - timedelta(hours=HISTORY_HOURS):
+        return f"timestamp too old ({iso(o.updated_at)})"
+    if not clean_text(o.source_name):
+        return "no source name"
+    return None
+
+
+def valid_point(p: Any) -> bool:
+    """A history point / last known value: {"t", "cnt", "wait", "src"}."""
+    if not isinstance(p, dict) or not isinstance(p.get("t"), str) or not ISO_RE.match(p["t"]):
+        return False
+    ok_c, cnt = _int_or_none(p.get("cnt"), MAX_VEHICLES)
+    ok_w, wait = _int_or_none(p.get("wait"), MAX_WAIT_MIN)
+    return ok_c and ok_w and (cnt is not None or wait is not None) and bool(clean_text(p.get("src") or ""))
+
+
+def validate_live(live: dict, checkpoints: list[dict]) -> list[str]:
+    """Errors of the whole document against the live_status.json schema; [] when it can be written."""
+    errs: list[str] = []
+    if live.get("demo") is not False:
+        errs.append("demo must be false")
+    if not ISO_RE.match(str(live.get("generated_at", ""))):
+        errs.append("generated_at")
+    if not isinstance(live.get("stale_after_min"), int) or live["stale_after_min"] <= 0:
+        errs.append("stale_after_min")
+    ids = {c["slug"]: c["id"] for c in checkpoints}
+    seen: set[str] = set()
+    items = live.get("items")
+    if not isinstance(items, list):
+        return errs + ["items"]
+    for i, it in enumerate(items):
+        where = f"items[{i}]"
+        key = f"{it.get('slug')}/{it.get('vehicle_type')}"
+        if ids.get(it.get("slug")) != it.get("checkpoint_id") or not SLUG_RE.match(str(it.get("slug"))):
+            errs.append(f"{where}: unknown checkpoint")
+        if it.get("vehicle_type") not in VEHICLE_TYPES:
+            errs.append(f"{where}: vehicle_type")
+        if key in seen:
+            errs.append(f"{where}: duplicate {key}")
+        seen.add(key)
+        ok_c, cnt = _int_or_none(it.get("official_vehicles_cnt"), MAX_VEHICLES)
+        ok_w, wait = _int_or_none(it.get("official_wait_min"), MAX_WAIT_MIN)
+        if not ok_c or not ok_w:
+            errs.append(f"{where}: values")
+        no_data = it.get("status") == "no_data"
+        if it.get("status") not in (None, "no_data") or (no_data and (cnt is not None or wait is not None)):
+            errs.append(f"{where}: status")
+        if not no_data and cnt is None and wait is None:
+            errs.append(f"{where}: no values")
+        if not ISO_RE.match(str(it.get("updated_at", ""))):
+            errs.append(f"{where}: updated_at")
+        src = it.get("source_name")
+        if not isinstance(src, str) or len(src) < 2 or src != clean_text(src):
+            errs.append(f"{where}: source_name")
+        if it.get("trend") not in ("up", "stable", "down"):
+            errs.append(f"{where}: trend")
+        if "trend_delta_3h" in it and (not isinstance(it["trend_delta_3h"], int) or it.get("trend_delta_unit") not in ("vehicles", "min")):
+            errs.append(f"{where}: trend_delta")
+    for s in live.get("sources", []):
+        err = s.get("error")
+        if err is not None and (not isinstance(err, str) or err != clean_text(err, 200) or "Traceback" in err):
+            errs.append(f"sources.{s.get('id')}: error text")
+    return errs
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Write via a temporary file + rename, so a crash never leaves a half-written JSON behind."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def last_known_from_live(prev: Any) -> dict[str, dict]:
+    """Last real values per "slug/type" from the previous live_status.json (fallback when the history is lost)."""
+    out: dict[str, dict] = {}
+    if not isinstance(prev, dict) or prev.get("demo") is not False or not isinstance(prev.get("items"), list):
+        return out
+    for it in prev["items"]:
+        if not isinstance(it, dict) or it.get("status") == "no_data":
+            continue
+        p = {"t": it.get("updated_at"), "cnt": it.get("official_vehicles_cnt"), "wait": it.get("official_wait_min"),
+             "src": it.get("source_name")}
+        if valid_point(p):
+            out[f"{it.get('slug')}/{it.get('vehicle_type')}"] = p
+    return out
+
+
 def update_history(history: dict, obs: list[Observation], now: datetime) -> dict:
-    series: dict[str, list[dict]] = history.get("series", {})
+    raw = history.get("series") if isinstance(history, dict) else None
+    # A corrupted history file must not break the run: keep only well-formed points, in time order.
+    series: dict[str, list[dict]] = {
+        k: sorted((p for p in v if valid_point(p)), key=lambda p: p["t"])
+        for k, v in (raw.items() if isinstance(raw, dict) else [])
+        if isinstance(k, str) and isinstance(v, list)
+    }
     for o in obs:
         key = f"{o.slug}/{o.vehicle_type}"
         pts = series.setdefault(key, [])
@@ -857,35 +1011,51 @@ def compute_trend(points: list[dict], current: dict) -> tuple[str, int | None, s
 
 
 def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str], Observation], history: dict,
-               sources: list[dict], now: datetime) -> dict:
+               sources: list[dict], now: datetime, prev_known: dict[str, dict] | None = None) -> dict:
     items = []
     for cp in checkpoints:
         for vt in VEHICLE_TYPES:
             key = f"{cp['slug']}/{vt}"
             pts = history["series"].get(key, [])
             o = fresh.get((cp["slug"], vt))
+            no_data = False
             if o:
-                cur = {"t": iso(o.updated_at), "cnt": o.vehicles_cnt, "wait": o.wait_min, "src": o.source_name}
-            elif pts and parse_iso(pts[-1]["t"]) >= now - timedelta(hours=CARRY_OVER_HOURS):
-                cur = pts[-1]  # last known value, original timestamp → shown grey once stale
+                cur = {"t": iso(o.updated_at), "cnt": o.vehicles_cnt, "wait": o.wait_min, "src": clean_text(o.source_name)}
             else:
-                continue
-            trend, delta, unit = compute_trend(pts, cur)
+                # No fresh value: never overwrite the last known one with emptiness.
+                cands = [p for p in (pts[-1] if pts else None, (prev_known or {}).get(key)) if p and valid_point(p)]
+                last = max(cands, key=lambda p: p["t"], default=None)
+                if last is None:
+                    continue
+                age = now - parse_iso(last["t"])
+                if age > timedelta(hours=HISTORY_HOURS):
+                    continue
+                if age <= timedelta(hours=KEEP_LAST_KNOWN_HOURS):
+                    cur = last  # last known value with its real timestamp → shown grey once stale
+                else:
+                    no_data, cur = True, {"t": last["t"], "cnt": None, "wait": None, "src": clean_text(last["src"])}
+            trend, delta, unit = ("stable", None, "vehicles") if no_data else compute_trend(pts, cur)
             item = {
                 "checkpoint_id": cp["id"],
                 "slug": cp["slug"],
                 "vehicle_type": vt,
                 "official_vehicles_cnt": cur["cnt"],
                 "official_wait_min": cur["wait"],
-                "source_name": cur["src"],
+                "source_name": clean_text(cur["src"]),
                 "updated_at": cur["t"],
                 "trend": trend,
             }
+            if no_data:
+                item["status"] = "no_data"
             if delta is not None:
                 item["trend_delta_3h"] = int(delta)
                 item["trend_delta_unit"] = unit
             if o and o.lanes and len(o.lanes) > 1:
-                item["lanes"] = [{"label": l.label, "vehicles_cnt": l.vehicles_cnt, "wait_min": l.wait_min} for l in o.lanes]
+                item["lanes"] = [
+                    {"label": clean_text(l.label), "vehicles_cnt": l.vehicles_cnt, "wait_min": l.wait_min}
+                    for l in o.lanes
+                    if _int_or_none(l.vehicles_cnt, MAX_VEHICLES)[0] and _int_or_none(l.wait_min, MAX_WAIT_MIN)[0]
+                ][:20]
             items.append(item)
     return {
         "demo": False,
@@ -912,6 +1082,7 @@ def main(argv: list[str] | None = None) -> int:
     ctx = Context(checkpoints=checkpoints, now=now, offline_dir=args.offline, matcher=CheckpointMatcher(checkpoints))
     only = set(args.only.split(",")) if args.only else None
 
+    slugs = {c["slug"] for c in checkpoints}
     fresh: dict[tuple[str, str], Observation] = {}
     sources: list[dict] = []
     for name, label, fn in COLLECTORS:
@@ -920,23 +1091,39 @@ def main(argv: list[str] | None = None) -> int:
         log(f"[{name}] collecting…")
         try:
             obs = fn(ctx)
-            status = {"id": name, "name": label, "ok": True, "items": len(obs)}
-            log(f"[{name}] ok: {len(obs)} observations")
         except SourceUnavailable as e:
-            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": str(e)[:300]}
+            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": public_error(e)}
             log(f"[{name}] unavailable: {e}")
         except Exception as e:  # noqa: BLE001 — a broken collector must never stop the others
-            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": f"{type(e).__name__}: {e}"[:300]}
-            log(f"[{name}] FAILED: {type(e).__name__}: {e}")
+            obs, status = [], {"id": name, "name": label, "ok": False, "items": 0, "error": public_error(e)}
+            log(f"[{name}] FAILED: {type(e).__name__}: {e}")  # details stay in the Actions log
+        else:
+            good = []
+            for o in obs:
+                why = valid_observation(o, slugs, now)
+                if why:
+                    log(f"  skip {o.slug}/{o.vehicle_type}: {why}")
+                else:
+                    good.append(o)
+            obs = good
+            if obs:
+                status = {"id": name, "name": label, "ok": True, "items": len(obs)}
+                log(f"[{name}] ok: {len(obs)} observations")
+            else:
+                # Empty or entirely anomalous answer: treated as a failure, the last known values stay.
+                status = {"id": name, "name": label, "ok": False, "items": 0, "error": "empty or anomalous response"}
+                log(f"[{name}] empty or anomalous response: last known values are kept")
         sources.append(status)
         for o in obs:
-            if o.updated_at > now + timedelta(minutes=10):
-                log(f"  skip {o.slug}/{o.vehicle_type}: timestamp in the future ({iso(o.updated_at)})")
-                continue
             fresh.setdefault((o.slug, o.vehicle_type), o)
 
     history = update_history(load_json(HISTORY, {"series": {}}), list(fresh.values()), now)
-    live = build_live(checkpoints, fresh, history, sources, now)
+    live = build_live(checkpoints, fresh, history, sources, now, last_known_from_live(load_json(LIVE, None)))
+
+    errs = validate_live(live, checkpoints)
+    if errs:
+        log("live_status.json does not validate, nothing written (the previous file stays live):\n  " + "\n  ".join(errs[:30]))
+        return 1
 
     n_fresh = sum(1 for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN))
     with_data = {i["slug"] for i in live["items"] if parse_iso(i["updated_at"]) >= now - timedelta(minutes=STALE_AFTER_MIN)}
@@ -946,9 +1133,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print(json.dumps(live, ensure_ascii=False, indent=2))
         return 0
-    LIVE.write_text(json.dumps(live, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    HISTORY.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY.write_text(json.dumps(history, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_atomic(LIVE, json.dumps(live, ensure_ascii=False, indent=2) + "\n")
+    write_atomic(HISTORY, json.dumps(history, ensure_ascii=False, separators=(",", ":")) + "\n")
     log(f"Wrote {LIVE.relative_to(ROOT)} and {HISTORY.relative_to(ROOT)}")
     return 0
 

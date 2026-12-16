@@ -3,7 +3,10 @@ import GuideLayout from '../../layouts/GuideLayout.astro';
 import Checklist from '../../components/guides/Checklist.astro';
 import Callout from '../../components/guides/Callout.astro';
 import MapCta from '../../components/guides/MapCta.astro';
-import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaRel } from '../../lib/partners.ts';
+import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaLinkProps } from '../../lib/partners.ts';
+
+/** utm_campaign of the CPA buttons on this guide (no checkpoint here). */
+const CAMPAIGN = 'guide-dokumenty';
 
 // Vignette / toll links come from src/data/partners.json (global_cpa), the same buttons as on checkpoint pages.
 const vignetteRows = [
@@ -38,8 +41,8 @@ const toc = [
     <p>
       Правила перетину кордону для окремих категорій громадян (зокрема для чоловіків призовного віку), для дітей, а також вимоги до документів
       можуть змінюватися. Ми не наводимо їх детально, щоб не дати вам застарілої інформації. Актуальні правила — на сайті
-      <a href="https://dpsu.gov.ua/" rel="noopener">Державної прикордонної служби</a>, митні — на сайті
-      <a href="https://customs.gov.ua/" rel="noopener">Держмитслужби</a>, правила вʼїзду — на офіційних ресурсах країни призначення.
+      <a href="https://dpsu.gov.ua/" rel="noopener noreferrer">Державної прикордонної служби</a>, митні — на сайті
+      <a href="https://customs.gov.ua/" rel="noopener noreferrer">Держмитслужби</a>, правила вʼїзду — на офіційних ресурсах країни призначення.
     </p>
   </Callout>
 
@@ -74,7 +77,7 @@ const toc = [
   <p>
     Під час воєнного стану виїзд чоловіків призовного віку обмежений і дозволений лише в передбачених законодавством випадках та з
     підтвердними документами. Перелік підстав і документів змінювався неодноразово, тому звіряйтеся з
-    <a href="https://dpsu.gov.ua/" rel="noopener">dpsu.gov.ua</a> безпосередньо перед поїздкою.
+    <a href="https://dpsu.gov.ua/" rel="noopener noreferrer">dpsu.gov.ua</a> безпосередньо перед поїздкою.
   </p>
 
   <h2 id="avto">Документи на автомобіль</h2>
@@ -102,20 +105,17 @@ const toc = [
       'Країни дії: на полісі не повинна бути закреслена жодна країна вашого маршруту, включно з транзитними.',
       'Строк дії: з дня виїзду до дня повернення, з запасом на можливу затримку.',
       'Дані авто: номер і VIN збігаються з техпаспортом.',
-      'Чинність полісу: перевірте його в базі <a href="https://mtsbu.ua/" rel="noopener">МТСБУ</a>.',
+      'Чинність полісу: перевірте його в базі <a href="https://mtsbu.ua/" rel="noopener noreferrer">МТСБУ</a>.',
       'Формат: якщо поліс електронний, майте також роздруківку або збережений PDF офлайн — зв’язку на кордоні може не бути.',
     ]}
   />
   <p>
     Купувати поліс варто у страховиків, які мають право продавати «Зелену картку»; перевірити поліс і страховика можна на сайті
-    <a href="https://mtsbu.ua/" rel="noopener">Моторного (транспортного) страхового бюро України</a>.
+    <a href="https://mtsbu.ua/" rel="noopener noreferrer">Моторного (транспортного) страхового бюро України</a>.
   </p>
   <div class="mt-4">
     <a
-      href={GREEN_CARD.href}
-      rel={cpaRel(GREEN_CARD)}
-      target="_blank"
-      data-event="cpa_green_card"
+      {...cpaLinkProps(GREEN_CARD, 'green_card', CAMPAIGN)}
       class="tap inline-flex items-center gap-1 rounded-lg bg-accent px-4 font-semibold text-white hover:bg-sky-700"
       >{GREEN_CARD.label} <span aria-hidden="true">↗</span></a
     >
@@ -164,8 +164,8 @@ const toc = [
     ]}
   />
   <p>
-    Вимоги до міжнародних перевезень змінюються, тому перевіряйте їх на сайтах <a href="https://mtu.gov.ua/" rel="noopener">Мінвідновлення</a> та
-    <a href="https://customs.gov.ua/" rel="noopener">Держмитслужби</a>.
+    Вимоги до міжнародних перевезень змінюються, тому перевіряйте їх на сайтах <a href="https://mtu.gov.ua/" rel="noopener noreferrer">Мінвідновлення</a> та
+    <a href="https://customs.gov.ua/" rel="noopener noreferrer">Держмитслужби</a>.
   </p>
 
   <h2 id="vinyetky">Віньєтки та платні дороги країн-сусідів</h2>
@@ -185,10 +185,7 @@ const toc = [
               <span class="block text-sm text-ink-muted">{r.note}</span>
             </span>
             <a
-              href={VIGNETTE[r.code].href}
-              rel={cpaRel(VIGNETTE[r.code])}
-              target="_blank"
-              data-event="cpa_vignette"
+              {...cpaLinkProps(VIGNETTE[r.code], `vignette_${r.code}`, CAMPAIGN)}
               class="tap inline-flex items-center justify-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold text-accent hover:border-accent"
             >
               {VIGNETTE[r.code].label} <span aria-hidden="true">↗</span>

@@ -93,10 +93,13 @@ ENRICHMENT: dict[str, dict] = {
     ),
     # ---------------- Slovakia ----------------
     "Malyi Bereznyi - Ubľa": dict(
-        order=1, slug="malyi-bereznyi-ubla", v=(1, 0, 0, 1, 1), hours=H24,
+        order=1, slug="malyi-bereznyi-ubla", v=(1, 1, 1, 1, 1), hours=H24,
         desc="Гірський перехід у Великоберезнянській громаді Закарпаття, на виході до словацької Ублі та Гуменного. "
-             "Працює для легкових авто, автобусів і пішоходів; вантажний рух тут не оформлюється. "
+             "Працює для легкових авто, автобусів і пішоходів, а вантажівки пропускає з обмеженнями: лише за записом в єЧерзі. "
              "Підʼїзд через перевали Карпат, тому взимку варто зважати на погоду.",
+        truck_note="Вантажний транспорт оформлюється з обмеженнями: переважно порожні вантажівки, лише за записом в "
+                   "електронній черзі єЧерга. Перед поїздкою перевірте у своєму записі в єЧерзі, чи дозволена ваша "
+                   "категорія (порожній / завантажений, тоннаж) саме на цьому КПП.",
     ),
     "Uzhhorod - Vyšné Nemecké": dict(
         order=2, slug="uzhhorod-vysne-nemecke", v=(1, 1, 1, 1, 1), hours=H24,
@@ -155,10 +158,13 @@ ENRICHMENT: dict[str, dict] = {
              "Популярний серед туристів, які їдуть до Марамурешу та Веселого цвинтаря в Сепинце.",
     ),
     "Krasnoilsk - Vicovu de Sus": dict(
-        order=3, slug="krasnoilsk-vicovu-de-sus", v=(1, 0, 0, 0, 0), hours=H24,
+        order=3, slug="krasnoilsk-vicovu-de-sus", v=(1, 1, 1, 0, 0), hours=H24,
         desc="Перехід у Чернівецькій області на трасі через Сторожинець, у румунську Буковину. "
-             "Працює для легкових автомобілів і часто має меншу чергу, ніж Порубне. "
+             "Працює для легкових автомобілів і часто має меншу чергу, ніж Порубне; вантажівки пропускає з обмеженнями, за записом в єЧерзі. "
              "Зручний для поїздок до Сучави та монастирів Південної Буковини.",
+        truck_note="Вантажний транспорт оформлюється з обмеженнями: від відкриття переходу пропускали лише порожні "
+                   "вантажівки, перелік дозволених категорій змінювався. Виїзд вантажівок — лише за записом в електронній "
+                   "черзі єЧерга; перед поїздкою перевірте у своєму записі, чи дозволена ваша категорія саме на цьому КПП.",
     ),
     "Porubne - Siret": dict(
         order=4, slug="porubne-siret", v=(1, 1, 1, 1, 1), hours=H24,
@@ -318,8 +324,10 @@ def hours_text(h: str) -> str:
     return "цілодобово" if h == H24 else f"щодня з {h.replace('–', ' до ')}"
 
 
-def build_faq(title: str, country_ins: str, v: dict, hours: str) -> list[dict]:
-    if v["truck_over_7_5t"]:
+def build_faq(title: str, country_ins: str, v: dict, hours: str, truck_note: str | None = None) -> list[dict]:
+    if truck_note:
+        trucks = f"Так, але з обмеженнями. {truck_note}"
+    elif v["truck_over_7_5t"]:
         trucks = (f"Так, КПП {title} оформлює вантажівки понад 7,5 т. "
                   "Для виїзду вантажного транспорту з України діє реєстрація в електронній черзі єЧерга, тому перевірте свій слот перед поїздкою.")
     elif v["truck_under_7_5t"]:
@@ -390,7 +398,9 @@ def main(xlsx_path: str) -> None:
             "vehicles": vehicles,
             "working_hours": e["hours"],
             "description_ua": e["desc"],
-            "faq": build_faq(title, country_ins, vehicles, e["hours"]),
+            # Restrictions on a vehicle category (e.g. empty trucks only), shown as «Примітка» in the passport.
+            **({"notes_ua": e["truck_note"]} if e.get("truck_note") else {}),
+            "faq": build_faq(title, country_ins, vehicles, e["hours"], e.get("truck_note")),
             "source": {
                 "registry": "ukr_border_crossings.xlsx",
                 "status_date": status_date.date().isoformat(),

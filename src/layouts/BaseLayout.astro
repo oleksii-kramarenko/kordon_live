@@ -86,3 +86,8 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <Analytics />
   </body>
 </html>
+
+<script>
+  import { initClickTracking } from '../scripts/track-clicks.ts';
+  initClickTracking();
+</script>

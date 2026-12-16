@@ -1,7 +1,7 @@
-// Validates src/data/*.json (checkpoints, corridors, partners) and public/data/live_status.json. Runs before every build.
+// Validates src/data/*.json (checkpoints, corridors, partners, ads), public/data/live_status.json and public/ads.txt. Runs before every build.
 import { readFileSync, readdirSync } from 'node:fs';
 import { z } from 'astro/zod';
-import { checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
+import { adsConfigSchema, checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
 import { GUIDES } from '../src/lib/guides.ts';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
 
@@ -22,6 +22,18 @@ const checkpoints = parse(z.array(checkpointSchema), read('src/data/checkpoints.
 const corridors = parse(z.array(corridorSchema).length(5), read('src/data/corridors.json'), 'corridors.json') ?? [];
 const live = parse(liveStatusSchema, read('public/data/live_status.json'), 'live_status.json');
 const partners = parse(partnersSchema, read('src/data/partners.json'), 'partners.json');
+const ads = parse(adsConfigSchema, read('src/data/ads.json'), 'ads.json');
+
+// AdSense: once ads are switched on, public/ads.txt must authorise the same publisher (Google's ads.txt line).
+if (ads?.enabled) {
+  const pub = ads.publisher_id.replace(/^ca-/, '');
+  const lines = readFileSync(new URL('../public/ads.txt', import.meta.url), 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+  if (!lines.some((l) => l.replace(/\s/g, '') === `google.com,${pub},DIRECT,f08c47fec0942fa0`))
+    fail(`ads.txt: missing the line «google.com, ${pub}, DIRECT, f08c47fec0942fa0» required by ads.json → enabled`);
+}
 
 if (checkpoints.length !== EXPECTED_CHECKPOINTS) fail(`checkpoints.json: expected ${EXPECTED_CHECKPOINTS}, got ${checkpoints.length}`);
 

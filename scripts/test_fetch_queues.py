@@ -185,5 +185,77 @@ class TrendTest(unittest.TestCase):
         self.assertEqual(fq.compute_trend([], cur), ("stable", None, "vehicles"))
 
 
+class LastKnownTest(unittest.TestCase):
+    """A source outage must never blank out a checkpoint: last known value for 6 h, then "no_data"."""
+
+    KEY = "krakivets-korczowa/truck"
+
+    def live_with_point(self, hours_ago: float, prev_known=None, history=True):
+        t = fq.iso(NOW - fq.timedelta(hours=hours_ago))
+        pt = {"t": t, "cnt": 120, "wait": 300, "src": "єЧерга"}
+        hist = {"series": {self.KEY: [pt]} if history else {}}
+        live = fq.build_live(CPS, {}, hist, [], NOW, prev_known)
+        items = {f"{i['slug']}/{i['vehicle_type']}": i for i in live["items"]}
+        return live, items.get(self.KEY), t
+
+    def test_keeps_last_known_with_real_time(self):
+        live, it, t = self.live_with_point(3)
+        self.assertEqual((it["official_vehicles_cnt"], it["official_wait_min"], it["updated_at"]), (120, 300, t))
+        self.assertNotIn("status", it)
+        self.assertEqual(fq.validate_live(live, CPS), [])
+
+    def test_no_data_after_6_hours(self):
+        live, it, t = self.live_with_point(7)
+        self.assertEqual(it["status"], "no_data")
+        self.assertIsNone(it["official_wait_min"])
+        self.assertIsNone(it["official_vehicles_cnt"])
+        self.assertEqual(it["updated_at"], t)  # last real measurement time, not "now"
+        self.assertEqual(fq.validate_live(live, CPS), [])
+
+    def test_dropped_after_history_window(self):
+        self.assertIsNone(self.live_with_point(30)[1])
+
+    def test_previous_live_file_as_fallback(self):
+        prev = {"demo": False, "items": [{"slug": "krakivets-korczowa", "vehicle_type": "truck", "official_vehicles_cnt": 7,
+                                          "official_wait_min": 30, "source_name": "єЧерга",
+                                          "updated_at": fq.iso(NOW - fq.timedelta(hours=1))}]}
+        _, it, _ = self.live_with_point(5, fq.last_known_from_live(prev), history=False)
+        self.assertEqual(it["official_vehicles_cnt"], 7)
+
+    def test_anomalous_observations_rejected(self):
+        slugs = {c["slug"] for c in CPS}
+        ok = fq.Observation("krakivets-korczowa", "truck", 10, 60, NOW, "єЧерга")
+        self.assertIsNone(fq.valid_observation(ok, slugs, NOW))
+        for bad in (
+            fq.Observation("nowhere", "truck", 10, 60, NOW, "єЧерга"),
+            fq.Observation("krakivets-korczowa", "plane", 10, 60, NOW, "єЧерга"),
+            fq.Observation("krakivets-korczowa", "truck", -1, 60, NOW, "єЧерга"),
+            fq.Observation("krakivets-korczowa", "truck", None, 10**7, NOW, "єЧерга"),
+            fq.Observation("krakivets-korczowa", "truck", None, None, NOW, "єЧерга"),
+            fq.Observation("krakivets-korczowa", "truck", 10, 60, NOW + fq.timedelta(hours=1), "єЧерга"),
+        ):
+            self.assertIsNotNone(fq.valid_observation(bad, slugs, NOW), bad)
+
+    def test_corrupted_history_is_ignored(self):
+        h = fq.update_history({"series": {self.KEY: [{"t": "garbage"}, {"t": "2026-12-16T20:00:00Z", "cnt": "1<b>", "wait": 5, "src": "x"}]}}, [], NOW)
+        self.assertEqual(h["series"], {})
+
+
+class PublicErrorTest(unittest.TestCase):
+    def test_no_body_or_traceback(self):
+        self.assertEqual(fq.public_error(ValueError("Traceback (most recent call last): <html>secret</html>")),
+                         "internal error (ValueError)")
+        msg = fq.public_error(fq.SourceUnavailable("HTTP 503 from https://x.test/\n<script>alert(1)</script>"))
+        self.assertNotIn("<", msg)
+        self.assertNotIn("\n", msg)
+
+    def test_validate_rejects_html_in_source(self):
+        live = {"demo": False, "generated_at": fq.iso(NOW), "stale_after_min": 120, "sources": [],
+                "items": [{"checkpoint_id": "ua-pl-06", "slug": "krakivets-korczowa", "vehicle_type": "car",
+                           "official_vehicles_cnt": 1, "official_wait_min": 1, "source_name": "<img src=x onerror=alert(1)>",
+                           "updated_at": fq.iso(NOW), "trend": "stable"}]}
+        self.assertTrue(fq.validate_live(live, CPS))
+
+
 if __name__ == "__main__":
     unittest.main()

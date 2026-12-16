@@ -78,8 +78,10 @@ export const liveStatusSchema = z.object({
       slug,
       vehicle_type: z.enum(['car', 'truck', 'bus']),
       official_vehicles_cnt: z.number().int().min(0).max(50000).nullable(),
-      official_wait_min: z.number().int().min(0).nullable(),
-      source_name: z.string().min(2),
+      official_wait_min: z.number().int().min(0).max(43200).nullable(),
+      source_name: z.string().min(2).max(120),
+      /** "no_data": the source has been silent for over 6 h; values are null, updated_at is the last real measurement. */
+      status: z.literal('no_data').optional(),
       updated_at: z.iso.datetime(),
       trend: z.enum(['up', 'stable', 'down']),
       trend_delta_3h: z.number().int().optional(),
@@ -95,7 +97,14 @@ export const liveStatusSchema = z.object({
 export const AD_CATEGORY = ['Паркінг', 'СТО', 'Брокер', 'Страхування', 'Готель'] as const;
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD');
-const cpaLink = z.object({ label: z.string().min(3).max(60), href: z.url(), is_affiliate: z.boolean() });
+const cpaLink = z.object({
+  label: z.string().min(3).max(60),
+  href: z.url().refine((u) => u.startsWith('https://'), 'partner links must use https'),
+  is_affiliate: z.boolean(),
+  /** CPA network parameter that also receives the checkpoint slug, e.g. "sub_id", "subid", "aff_sub". */
+  subid_param: z.string().regex(/^[A-Za-z0-9_]{2,30}$/).optional(),
+});
+const utmValue = z.string().regex(/^[a-z0-9_-]{2,40}$/);
 
 export const checkpointAdSchema = z
   .object({
@@ -130,14 +139,31 @@ export const checkpointAdSchema = z
 export const partnersSchema = z.object({
   global_cpa: z.object({
     disclosure: z.string().min(10),
+    /** UTM added to every CPA button: utm_source / utm_medium from here, utm_campaign = checkpoint slug. */
+    tracking: z.object({ utm_source: utmValue, utm_medium: utmValue }),
     green_card: cpaLink,
     vignette: z.object({ PL: cpaLink, SK: cpaLink, HU: cpaLink, RO: cpaLink, MD: cpaLink }),
   }),
   checkpoint_ads: z.array(checkpointAdSchema),
 });
 
+// ---------- Google AdSense slots (src/data/ads.json) ----------
+const adUnitId = z.string().regex(/^(\d{6,20})?$/, 'AdSense slot id: digits only, or empty');
+
+export const adsConfigSchema = z
+  .object({
+    /** Master switch. While false no ad slot, loader script or empty frame is rendered anywhere. */
+    enabled: z.boolean(),
+    /** AdSense publisher id, «ca-pub-» + 16 digits (also goes into public/ads.txt as «pub-…»). */
+    publisher_id: z.string().regex(/^(ca-pub-\d{16})?$/, 'publisher_id must look like ca-pub-0000000000000000'),
+    /** Ad unit ids per placement; an empty id hides that placement. */
+    slots: z.object({ checkpoint: adUnitId, guide: adUnitId }),
+  })
+  .refine((a) => !a.enabled || a.publisher_id !== '', { message: 'enabled: true needs publisher_id' });
+
 export type Checkpoint = z.infer<typeof checkpointSchema>;
 export type Corridor = z.infer<typeof corridorSchema>;
 export type LiveStatus = z.infer<typeof liveStatusSchema>;
 export type CheckpointAd = z.infer<typeof checkpointAdSchema>;
 export type PartnersConfig = z.infer<typeof partnersSchema>;
+export type AdsConfig = z.infer<typeof adsConfigSchema>;

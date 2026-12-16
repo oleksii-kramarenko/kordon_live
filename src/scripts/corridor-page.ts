@@ -14,6 +14,7 @@ export function initCorridorPage(): void {
   const form = document.getElementById('corridor-filters') as HTMLFormElement | null;
   const list = document.getElementById('kpp-list');
   if (!form || !list) return;
+  form.addEventListener('submit', (e) => e.preventDefault()); // no inline onsubmit: the CSP forbids inline handlers
   const rows = [...list.querySelectorAll<HTMLLIElement>('li[data-kpp]')];
   let live: LiveData | null = null;
   let idx: LiveIndex = new Map();

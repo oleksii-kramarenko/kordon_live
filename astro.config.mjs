@@ -14,5 +14,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Never inline scripts into the HTML: the Content-Security-Policy in vercel.json allows only
+      // script files ('self'), with no 'unsafe-inline'. Keep 0 unless the CSP changes too.
+      assetsInlineLimit: 0,
+    },
   },
 });

@@ -1,7 +1,8 @@
 // HTML for the checkpoint drawer: four separate cards (CLAUDE.md → «Картка КПП — 4 чітко розділені блоки»).
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { hoursLabel } from '../lib/home-data.ts';
-import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaRel, kyivToday, partnerSlotHtml } from '../lib/partners.ts';
+import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaLinkAttrs, kyivToday, partnerSlotHtml, type CpaKey } from '../lib/partners.ts';
+import { esc } from '../lib/html.ts';
 import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import {
@@ -44,9 +45,6 @@ export interface AlternativesInput {
   list: Alternative[];
 }
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
-
 const card = (title: string, body: string, extra = '') =>
   `<section class="rounded-xl border border-line bg-surface p-4 ${extra}"><h3 class="text-sm font-bold tracking-wide text-brand uppercase">${title}</h3>${body}</section>`;
 
@@ -59,7 +57,7 @@ const ECHERHA = ECHERHA_URL;
 export function echerhaButtonHtml(slug: string, cls: string): string {
   const types = echerhaFor(slug);
   if (!types) return '';
-  return `<a href="${ECHERHA}" target="_blank" rel="noopener" data-event="click_echerha" class="${cls}">
+  return `<a href="${ECHERHA}" target="_blank" rel="noopener noreferrer" data-event="click_echerha" class="${cls}">
       <span aria-hidden="true">🎫</span> Перевірити / Записатися в єЧергу <span aria-hidden="true">↗</span></a>
     <p class="mt-1 text-xs text-ink-muted">Електронна черга на цьому КПП діє для ${types}.</p>`;
 }
@@ -105,11 +103,11 @@ function passport(k: KppLite, corridor: CorridorLite): string {
     ${no.length ? `<p class="mt-2 text-xs text-ink-muted">Не обслуговує: ${no.map(([, l]) => l.toLowerCase()).join(', ')}.</p>` : ''}
     ${k.notes ? `<p class="mt-2 text-xs text-ink-muted">Примітка: ${esc(k.notes)}</p>` : ''}
     <div class="mt-4 grid grid-cols-2 gap-2">
-      <a href="${gmaps}" target="_blank" rel="noopener" data-event="click_route" class="${btn} col-span-2 bg-accent text-white hover:bg-sky-700">
+      <a href="${gmaps}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${btn} col-span-2 bg-accent text-white hover:bg-sky-700">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4ZM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5Z"/></svg>
         Маршрут у Google Maps
       </a>
-      <a href="${waze}" target="_blank" rel="noopener" data-event="click_route" class="${btn} border border-line bg-white text-ink hover:bg-slate-50">Waze</a>
+      <a href="${waze}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${btn} border border-line bg-white text-ink hover:bg-slate-50">Waze</a>
       ${copyButtonHtml(k.lat, k.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)}
     </div>
     ${echerhaButtonHtml(k.slug, `${btn} mt-2 border-2 border-accent bg-sky-50 text-accent hover:bg-sky-100`)}`,
@@ -130,7 +128,7 @@ export function officialQueueBody(input: DrawerInput): string {
 
   if (!live) {
     return `<p class="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS.gray.badge}">${liveFailed ? 'Немає свіжих даних' : 'Завантаження…'}</p>
-       <p class="mt-3 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener">єЧерга</a>, ДПСУ</p>`;
+       <p class="mt-3 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener noreferrer">єЧерга</a>, ДПСУ</p>`;
   }
 
   const rows = types
@@ -147,7 +145,7 @@ export function officialQueueBody(input: DrawerInput): string {
           ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
           : 'Офіційне джерело не публікує дані для цього типу транспорту.';
         return `<li class="py-3">${head}<p class="mt-1.5 text-sm text-ink-muted">${since}</p>
-          <p class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-muted">${item ? directionBadge(item.source_name) : ''}<span>Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</span></p></li>`;
+          <p class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-muted">${item ? directionBadge(item.source_name) : ''}<span>Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener noreferrer">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</span></p></li>`;
       }
       return `<li class="py-3">${head}
         <div class="mt-2 grid grid-cols-2 gap-3">
@@ -159,7 +157,7 @@ export function officialQueueBody(input: DrawerInput): string {
           }</p></div>
         </div>
         <p class="mt-2.5">${directionBadge(item.source_name)}</p>
-        <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
+        <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener noreferrer">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
       </li>`;
     })
     .join('');
@@ -180,7 +178,7 @@ function alternatives(input: DrawerInput): string {
       const st = STATUS[statusOf(item, input.staleAfterMin)];
       const wait = item.official_wait_min as number;
       const gain = a.currentWait !== null ? a.currentWait - wait : 0;
-      return `<li><button type="button" data-alt-kpp="${kpp.slug}" class="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+      return `<li><button type="button" data-alt-kpp="${esc(kpp.slug)}" class="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(kpp.title)}</span>
             <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span> · ${st.label}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
@@ -235,19 +233,19 @@ const trend = (input: DrawerInput) => card('Тренд зміни черги', t
 function services(input: DrawerInput): string {
   const { kpp, corridor } = input;
   const vignette = VIGNETTE[corridor.country];
-  const partnerBtn = (link: typeof GREEN_CARD, icon: string) =>
-    `<a href="${link.href}" target="_blank" rel="${cpaRel(link)}" data-event="click_affiliate" class="${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50">
+  const partnerBtn = (link: typeof GREEN_CARD, key: CpaKey, icon: string) =>
+    `<a ${cpaLinkAttrs(link, key, kpp.slug)} class="${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50">
       <span aria-hidden="true" class="text-lg">${icon}</span><span class="flex-1 text-left">${esc(link.label)}</span><span aria-hidden="true" class="text-ink-muted">↗</span></a>`;
   const sources = corridor.sources
-    .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">${esc(s.name)} ↗</a></li>`)
+    .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">${esc(s.name)} ↗</a></li>`)
     .join('');
 
   return card(
     'Сервіси поруч та корисне',
     `
     <div class="mt-3 space-y-2">
-      ${partnerBtn(GREEN_CARD, '🛡️')}
-      ${partnerBtn(vignette, '🎫')}
+      ${partnerBtn(GREEN_CARD, 'green_card', '🛡️')}
+      ${partnerBtn(vignette, `vignette_${corridor.country}`, '🎫')}
       <p class="text-xs text-ink-muted"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> ${esc(CPA_DISCLOSURE)}</p>
     </div>
 

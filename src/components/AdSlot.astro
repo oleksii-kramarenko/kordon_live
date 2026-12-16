@@ -1,0 +1,34 @@
+---
+// Reserved AdSense slot (checkpoint pages, guides). Renders nothing unless src/data/ads.json → enabled is true
+// and the placement has an ad unit id, so no empty frame is ever shown before AdSense is connected.
+// The fixed min-height keeps CLS < 0.05 while the ad loads; an unfilled ad collapses (see global.css).
+import { adUnit, type AdPlacement } from '../lib/ads.ts';
+
+interface Props {
+  placement: AdPlacement;
+  class?: string;
+}
+
+const { placement, class: cls } = Astro.props;
+const unit = adUnit(placement);
+---
+
+{
+  unit && (
+    <aside class:list={['ad-slot rounded-xl border border-line bg-surface p-3', cls]} aria-label="Реклама">
+      <p class="text-xs text-ink-muted">Реклама</p>
+      <ins
+        class="adsbygoogle mt-1 block min-h-[100px]"
+        data-ad-client={unit.client}
+        data-ad-slot={unit.slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </aside>
+  )
+}
+
+<script>
+  import { initAdSlots } from '../scripts/adsense.ts';
+  initAdSlots();
+</script>

@@ -4,7 +4,7 @@
 // every 30 minutes with «[skip ci]», so Vercel does not rebuild. The browser therefore reads the fresh file
 // straight from GitHub Raw; the copy bundled into the last Vercel deploy (/data/live_status.json) is the
 // fallback when GitHub is slow (> 4 s), unreachable or returns an error.
-import { rebaseDemo } from './live.ts';
+import { rebaseDemo, sanitizeLiveData } from './live.ts';
 import type { LiveData } from './status.ts';
 
 /** GitHub Raw URL of the file the Action commits. Override with PUBLIC_LIVE_STATUS_URL (e.g. for a fork). */
@@ -22,19 +22,14 @@ export function cacheBucket(now: number = Date.now()): number {
   return Math.floor(now / 300000);
 }
 
-function isLiveData(x: unknown): x is LiveData {
-  const d = x as LiveData;
-  return !!d && typeof d === 'object' && typeof d.generated_at === 'string' && Array.isArray(d.items);
-}
-
 async function getJson(url: string, init: RequestInit = {}, timeoutMs = LIVE_STATUS_TIMEOUT_MS): Promise<LiveData> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { ...init, signal: ctrl.signal });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-    const data: unknown = await r.json();
-    if (!isLiveData(data)) throw new Error(`${url}: unexpected format`);
+    const data = sanitizeLiveData(await r.json());
+    if (!data) throw new Error(`${url}: unexpected format`);
     return data;
   } finally {
     clearTimeout(timer);

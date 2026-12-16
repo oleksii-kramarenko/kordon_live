@@ -1,17 +1,41 @@
 {
   "global_cpa": {
     "disclosure": "Посилання можуть бути партнерськими: ми можемо отримати винагороду, для вас ціна не змінюється.",
+    "tracking": {
+      "utm_source": "kordon_live",
+      "utm_medium": "referral"
+    },
     "green_card": {
       "label": "Оформити Зелену картку",
       "href": "https://mtsbu.ua/",
       "is_affiliate": false
     },
     "vignette": {
-      "PL": { "label": "e-TOLL: платні дороги Польщі", "href": "https://etoll.gov.pl/", "is_affiliate": false },
-      "SK": { "label": "Е-віньєтка Словаччини", "href": "https://eznamka.sk/", "is_affiliate": false },
-      "HU": { "label": "Е-віньєтка Угорщини", "href": "https://ematrica.nemzetiutdij.hu/", "is_affiliate": false },
-      "RO": { "label": "Е-віньєтка Румунії (rovinietă)", "href": "https://www.erovinieta.ro/", "is_affiliate": false },
-      "MD": { "label": "Е-віньєтка Молдови", "href": "https://evinieta.gov.md/", "is_affiliate": false }
+      "PL": {
+        "label": "e-TOLL: платні дороги Польщі",
+        "href": "https://etoll.gov.pl/",
+        "is_affiliate": false
+      },
+      "SK": {
+        "label": "Е-віньєтка Словаччини",
+        "href": "https://eznamka.sk/",
+        "is_affiliate": false
+      },
+      "HU": {
+        "label": "Е-віньєтка Угорщини",
+        "href": "https://ematrica.nemzetiutdij.hu/",
+        "is_affiliate": false
+      },
+      "RO": {
+        "label": "Е-віньєтка Румунії (rovinietă)",
+        "href": "https://www.erovinieta.ro/",
+        "is_affiliate": false
+      },
+      "MD": {
+        "label": "Е-віньєтка Молдови",
+        "href": "https://evinieta.gov.md/",
+        "is_affiliate": false
+      }
     }
   },
   "checkpoint_ads": []

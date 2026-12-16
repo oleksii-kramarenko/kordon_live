@@ -2,6 +2,7 @@
 // Layout of a «Довідник водія» guide: Article + BreadcrumbList JSON-LD, breadcrumbs, H1, «Зміст», the body (slot),
 // corridor links, live-map CTA and the other guides. Typography applies to direct children of the body only,
 // so the guide components (Checklist, Callout …) keep their own styles.
+import AdSlot from '../components/AdSlot.astro';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import MapCta from '../components/guides/MapCta.astro';
@@ -73,6 +74,8 @@ const others = GUIDES.filter((g) => g.slug !== slug);
       <slot />
     </div>
 
+    <AdSlot placement="guide" class="mt-8" />
+
     <MapCta />
     <CorridorLinks slugs={guide.corridors} />
 
@@ -103,9 +106,9 @@ const others = GUIDES.filter((g) => g.slug !== slug);
 
     <p class="mt-8 border-t border-line pt-4 text-xs text-ink-muted">
       Kordon Live — інформаційний довідник, а не офіційний ресурс державних органів. Правила перетину кордону, вимоги до документів і робота
-      сервісів можуть змінюватися: перед поїздкою звіряйтеся з ДПСУ (<a href="https://dpsu.gov.ua/" class="text-accent underline" rel="noopener"
+      сервісів можуть змінюватися: перед поїздкою звіряйтеся з ДПСУ (<a href="https://dpsu.gov.ua/" class="text-accent underline" rel="noopener noreferrer"
         >dpsu.gov.ua</a
-      >), Держмитслужбою (<a href="https://customs.gov.ua/" class="text-accent underline" rel="noopener">customs.gov.ua</a>) та офіційними
+      >), Держмитслужбою (<a href="https://customs.gov.ua/" class="text-accent underline" rel="noopener noreferrer">customs.gov.ua</a>) та офіційними
       ресурсами країни вʼїзду.
     </p>
   </article>

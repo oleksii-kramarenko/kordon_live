@@ -1,0 +1,11 @@
+# ads.txt for Kordon Live — https://iabtechlab.com/ads-txt/
+#
+# Placeholder until Google AdSense approves the site. After approval:
+#   1. Copy your Publisher ID from AdSense → Account → Settings → Account information
+#      (it looks like pub-0000000000000000).
+#   2. Replace the commented line below with an uncommented one, using your ID:
+#      google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+#   3. Put the same ID into src/data/ads.json → "publisher_id": "ca-pub-0000000000000000", add the ad unit ids
+#      to "slots" and set "enabled": true. `npm run build` fails if the two IDs do not match.
+#
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
