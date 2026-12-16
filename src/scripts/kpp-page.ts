@@ -3,7 +3,7 @@
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { indexLive, type LiveIndex } from '../lib/live.ts';
 import { fetchLiveStatus } from '../lib/liveStatus.ts';
-import { DEFAULT_STALE_MIN, STATUS, VEHICLE_LABEL, statusOf, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
+import { DEFAULT_STALE_MIN, STATUS, VEHICLE_LABEL, formatWaitCompact, statusOf, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
 import { officialQueueBody, servedTypes, trendBody } from './drawer.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 
@@ -16,7 +16,7 @@ interface KppPageData {
 export function badge(item: LiveItem | undefined, staleMin: number, prefix = ''): string {
   const s = statusOf(item, staleMin);
   const st = STATUS[s];
-  const value = s !== 'gray' && item ? ` · <span class="num">${item.official_wait_min} хв</span>` : '';
+  const value = s !== 'gray' && item ? ` · <span class="num">${formatWaitCompact(item.official_wait_min!)}</span>` : '';
   return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${prefix}${st.label}${value}</span>`;
 }
 

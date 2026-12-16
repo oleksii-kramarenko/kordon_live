@@ -3,7 +3,8 @@
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
-import { renderDrawer, servedTypes } from './drawer.ts';
+import { renderDrawer, servedTypes, type AlternativesInput } from './drawer.ts';
+import { distanceKm } from '../lib/geo.ts';
 import { initCopyCoords } from './copy-coords.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive } from '../lib/live.ts';
@@ -12,6 +13,9 @@ import {
   DEFAULT_STALE_MIN,
   STATUS,
   VEHICLE_LABEL,
+  directionOf,
+  formatWaitCompact,
+  isFresh,
   statusOf,
   type LiveData,
   type LiveItem,
@@ -123,6 +127,8 @@ export function initHome(): void {
     state.country = country;
     state.transport = (fd.get('transport') as TransportFilter) ?? 'all';
     refresh(countryChanged);
+    // The «Швидші альтернативи» block depends on the transport filter.
+    if (state.selected && drawerOpen()) openDrawer(state.selected, false);
   });
 
   const BASIS_TEXT = {
@@ -166,7 +172,7 @@ export function initHome(): void {
     if (!live) return `<span class="text-ink-muted">${liveFailed ? 'немає даних' : '…'}</span>`;
     const b = basisFor(c);
     const st = STATUS[b.status];
-    const value = b.status === 'gray' || !b.item ? '' : ` <span class="num">${b.item.official_wait_min} хв</span>`;
+    const value = b.status === 'gray' || !b.item ? '' : ` <span class="num">${formatWaitCompact(b.item.official_wait_min!)}</span>`;
     const type = state.transport === 'all' && b.type && b.status !== 'gray' ? ` <span class="font-normal">· ${typeShort(b.type)}</span>` : '';
     return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${st.label}${value}${type}</span>`;
   }
@@ -217,7 +223,7 @@ export function initHome(): void {
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${c.title}</span>
             <span class="block text-xs text-ink-muted">${st.label}${type}</span></span>
-          <span class="num shrink-0 text-right text-sm font-bold text-ink">${b.item!.official_wait_min} хв${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitCompact(b.item!.official_wait_min!)}${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
         </button></li>`;
       })
       .join('');
@@ -342,7 +348,7 @@ export function initHome(): void {
             name: c.name_ua,
             status: s,
             sev: STATUS[s].sev,
-            label: s !== 'gray' && item?.official_wait_min != null ? `${c.name_ua} · ${item.official_wait_min} хв` : c.name_ua,
+            label: s !== 'gray' && item?.official_wait_min != null ? `${c.name_ua} · ${formatWaitCompact(item.official_wait_min)}` : c.name_ua,
           },
         };
       }),
@@ -560,6 +566,37 @@ export function initHome(): void {
     map.setFilter('kpp-selected', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'slug'], slug ?? '']]);
   }
 
+  // ---------- «Швидші альтернативи поруч» ----------
+  /**
+   * Up to 2 nearest checkpoints of the same corridor with a shorter fresh queue for the vehicle type in focus:
+   * the transport filter, or (with «Усі») the type that colours this checkpoint. Only queues of the same direction
+   * (UA → EU vs EU → UA) are compared. With no fresh data here, the nearest crossings with fresh data are shown.
+   */
+  function alternativesFor(c: KppLite): AlternativesInput | undefined {
+    if (!live) return undefined;
+    const stale = staleMin();
+    const served = servedTypes(c);
+    const type =
+      state.transport !== 'all' ? state.transport : basisFor(c).type ?? served.find((t) => itemsFor(c.slug)[t]) ?? served[0];
+    if (!type || !served.includes(type)) return undefined;
+    const own = itemsFor(c.slug)[type];
+    const currentWait = isFresh(own, stale) ? (own!.official_wait_min as number) : null;
+    const dir = own ? directionOf(own.source_name) : null;
+    const list = data.checkpoints
+      .filter((x) => x.corridor === c.corridor && x.slug !== c.slug)
+      .map((kpp) => ({ kpp, km: distanceKm(c, kpp), item: itemsFor(kpp.slug)[type] }))
+      .filter(
+        (x): x is { kpp: KppLite; km: number; item: LiveItem } =>
+          !!x.item &&
+          isFresh(x.item, stale) &&
+          (dir === null || directionOf(x.item.source_name) === dir) &&
+          (currentWait === null || (x.item.official_wait_min as number) < currentWait),
+      )
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 2);
+    return { type, currentWait, list };
+  }
+
   // ---------- drawer ----------
   const drawer = document.getElementById('drawer') as HTMLElement;
   const drawerBody = document.getElementById('drawer-body')!;
@@ -584,6 +621,7 @@ export function initHome(): void {
       live,
       liveFailed,
       staleAfterMin: staleMin(),
+      alternatives: alternativesFor(c),
     });
     drawerBody.scrollTop = 0;
     setShare(
@@ -631,6 +669,10 @@ export function initHome(): void {
   }
 
   document.getElementById('drawer-close')!.addEventListener('click', closeDrawer);
+  drawerBody.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-alt-kpp]');
+    if (b) focusKpp(b.dataset.altKpp!);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeDrawer();
   });

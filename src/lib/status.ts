@@ -120,3 +120,36 @@ export function formatUpdated(iso: string, now: number = Date.now()): string {
 export function splitWait(min: number): { h: number; m: number } {
   return { h: Math.floor(min / 60), m: min % 60 };
 }
+
+/**
+ * Compact waiting time for map pins and short lists: 30 → «30 хв», 360 → «6 год», 1008 → «16.8 год»,
+ * 7980 → «5.5 дн». Detailed «год + хв» stays in the checkpoint card (drawer / checkpoint page).
+ */
+export function formatWaitCompact(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  const one = (x: number) => String(Math.round(x * 10) / 10);
+  if (m < 60) return `${m} хв`;
+  if (m <= 48 * 60) return `${one(m / 60)} год`;
+  return `${one(m / 1440)} дн`;
+}
+
+export type Direction = 'exit' | 'entry';
+
+/**
+ * Direction of the queue a source reports. єЧерга / ДПСУ count vehicles leaving Ukraine (UA → EU);
+ * Polish, Romanian and Hungarian border police publish the queue to leave their country towards Ukraine (EU → UA).
+ */
+export function directionOf(sourceName: string | undefined): Direction {
+  return sourceName && /^(Straż Graniczna|Poliția de Frontieră|Rendőrség)/.test(sourceName) ? 'entry' : 'exit';
+}
+
+export const DIRECTION: Record<Direction, { arrow: string; text: string; badge: string }> = {
+  exit: { arrow: 'UA → EU', text: 'виїзд з України', badge: 'bg-sky-100 text-sky-900 ring-sky-300' },
+  entry: { arrow: 'EU → UA', text: 'вʼїзд в Україну', badge: 'bg-violet-100 text-violet-900 ring-violet-300' },
+};
+
+/** «UA → EU (виїзд з України)» pill shown next to every queue source. */
+export function directionBadge(sourceName: string | undefined): string {
+  const d = DIRECTION[directionOf(sourceName)];
+  return `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap ring-1 ring-inset ${d.badge}" title="Напрямок руху, для якого джерело публікує чергу"><span class="num">${d.arrow}</span><span class="font-semibold">(${d.text})</span></span>`;
+}

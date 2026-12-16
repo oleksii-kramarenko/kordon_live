@@ -7,7 +7,9 @@ import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import {
   STATUS,
   VEHICLE_LABEL,
+  directionBadge,
   formatKyivDateTime,
+  formatWaitCompact,
   formatUpdated,
   isFresh,
   sourceUrl,
@@ -25,6 +27,21 @@ export interface DrawerInput {
   live: LiveData | null;
   liveFailed: boolean;
   staleAfterMin: number;
+  /** «Швидші альтернативи поруч» (home drawer only). */
+  alternatives?: AlternativesInput;
+}
+
+export interface Alternative {
+  kpp: KppLite;
+  km: number;
+  item: LiveItem;
+}
+
+export interface AlternativesInput {
+  type: VehicleType;
+  /** Wait at the selected checkpoint for `type`, null when it has no fresh data. */
+  currentWait: number | null;
+  list: Alternative[];
 }
 
 const esc = (s: string) =>
@@ -130,7 +147,7 @@ export function officialQueueBody(input: DrawerInput): string {
           ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
           : 'Офіційне джерело не публікує дані для цього типу транспорту.';
         return `<li class="py-3">${head}<p class="mt-1.5 text-sm text-ink-muted">${since}</p>
-          <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</p></li>`;
+          <p class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-muted">${item ? directionBadge(item.source_name) : ''}<span>Джерело: <a class="text-accent underline" href="${sourceUrl(item?.source_name)}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</span></p></li>`;
       }
       return `<li class="py-3">${head}
         <div class="mt-2 grid grid-cols-2 gap-3">
@@ -141,7 +158,8 @@ export function officialQueueBody(input: DrawerInput): string {
               : `<span class="num text-3xl font-bold tracking-tight text-ink">${item.official_vehicles_cnt}</span> <span class="text-sm text-ink-muted">авто</span>`
           }</p></div>
         </div>
-        <p class="mt-2 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
+        <p class="mt-2.5">${directionBadge(item.source_name)}</p>
+        <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${sourceUrl(item.source_name)}" target="_blank" rel="noopener">${esc(item.source_name)}</a> • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
       </li>`;
     })
     .join('');
@@ -150,6 +168,35 @@ export function officialQueueBody(input: DrawerInput): string {
 }
 
 const officialQueue = (input: DrawerInput) => card('Офіційна черга', officialQueueBody(input));
+
+// ---------- «Швидші альтернативи поруч» (between blocks 2 and 3; home drawer only) ----------
+const TYPE_GEN: Record<VehicleType, string> = { car: 'легкових', truck: 'вантажних', bus: 'автобусів' };
+
+function alternatives(input: DrawerInput): string {
+  const a = input.alternatives;
+  if (!input.live || !a) return '';
+  const rows = a.list
+    .map(({ kpp, km, item }) => {
+      const st = STATUS[statusOf(item, input.staleAfterMin)];
+      const wait = item.official_wait_min as number;
+      const gain = a.currentWait !== null ? a.currentWait - wait : 0;
+      return `<li><button type="button" data-alt-kpp="${kpp.slug}" class="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+          <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(kpp.title)}</span>
+            <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span> · ${st.label}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitCompact(wait)}</span>
+          <span class="shrink-0 text-accent" aria-hidden="true">➜</span>
+        </button></li>`;
+    })
+    .join('');
+  const sub = `Для ${TYPE_GEN[a.type]}, той самий коридор і напрямок${a.currentWait === null ? ' (на цьому КПП немає свіжих даних)' : ''}.`;
+  return card(
+    'Швидші альтернативи поруч',
+    `<p class="mt-1 text-xs text-ink-muted">${sub}</p>
+     ${rows ? `<ul class="mt-2 -mx-2">${rows}</ul>` : `<p class="mt-2 text-sm text-ink-muted">Поруч немає КПП з меншою чергою.</p>`}`,
+    'py-3',
+  );
+}
 
 // ---------- Block 3 ----------
 export function trendBody(input: DrawerInput): string {
@@ -219,5 +266,5 @@ function services(input: DrawerInput): string {
 }
 
 export function renderDrawer(input: DrawerInput): string {
-  return [passport(input.kpp, input.corridor), officialQueue(input), trend(input), services(input)].join('');
+  return [passport(input.kpp, input.corridor), officialQueue(input), alternatives(input), trend(input), services(input)].join('');
 }
