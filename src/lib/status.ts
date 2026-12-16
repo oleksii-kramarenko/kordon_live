@@ -8,12 +8,15 @@ export interface LiveItem {
   checkpoint_id: string;
   slug: string;
   vehicle_type: VehicleType;
-  official_vehicles_cnt: number;
+  /** null when the source publishes only a waiting time (e.g. granica.gov.pl). */
+  official_vehicles_cnt: number | null;
   official_wait_min: number | null;
   source_name: string;
   updated_at: string;
   trend: 'up' | 'stable' | 'down';
   trend_delta_3h?: number;
+  /** Unit of trend_delta_3h: vehicles in queue (default) or minutes of waiting. */
+  trend_delta_unit?: 'vehicles' | 'min';
 }
 
 export interface LiveData {
@@ -73,6 +76,31 @@ export function formatKyivTime(iso: string, now: number = Date.now()): string {
   const day = (x: Date) => x.toLocaleDateString('uk-UA', { timeZone: tz });
   const time = d.toLocaleTimeString('uk-UA', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
   return day(d) === day(new Date(now)) ? time : `${d.toLocaleDateString('uk-UA', { timeZone: tz, day: 'numeric', month: 'long' })}, ${time}`;
+}
+
+/** «16.12.2026 о 21:37 (Київ)»: always the full date, in Europe/Kyiv. */
+export function formatKyivDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('uk-UA', {
+      timeZone: 'Europe/Kyiv',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(d)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.day}.${parts.month}.${parts.year} о ${parts.hour}:${parts.minute} (Київ)`;
+}
+
+/** «Оновлено 16.12.2026 о 21:37 (Київ), 14 хв тому». */
+export function formatUpdated(iso: string, now: number = Date.now()): string {
+  return `Оновлено ${formatKyivDateTime(iso)}, ${formatAgo(iso, now)}`;
 }
 
 /** Splits minutes into hours/minutes for the big wait figure. */

@@ -6,8 +6,8 @@ import { copyButtonHtml } from './copy-coords.ts';
 import {
   STATUS,
   VEHICLE_LABEL,
-  formatAgo,
-  formatKyivTime,
+  formatKyivDateTime,
+  formatUpdated,
   isFresh,
   splitWait,
   statusOf,
@@ -115,7 +115,7 @@ export function officialQueueBody(input: DrawerInput): string {
         </div>`;
       if (!item || !isFresh(item, staleAfterMin)) {
         const since = item
-          ? `Дані не оновлювалися з <span class="num">${formatKyivTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
+          ? `Дані не оновлювалися з <span class="num">${formatKyivDateTime(item.updated_at)}</span>. Перевірте офіційне джерело.`
           : 'Офіційне джерело не публікує дані для цього типу транспорту.';
         return `<li class="py-3">${head}<p class="mt-1.5 text-sm text-ink-muted">${since}</p>
           <p class="mt-1 text-xs text-ink-muted">Джерело: <a class="text-accent underline" href="${ECHERHA}" target="_blank" rel="noopener">${esc(item?.source_name ?? 'єЧерга')}</a>${demo}</p></li>`;
@@ -123,9 +123,13 @@ export function officialQueueBody(input: DrawerInput): string {
       return `<li class="py-3">${head}
         <div class="mt-2 grid grid-cols-2 gap-3">
           <div><p class="text-xs text-ink-muted">Час очікування</p><p class="mt-0.5 leading-none">${waitFigure(item.official_wait_min as number)}</p></div>
-          <div><p class="text-xs text-ink-muted">Авто в черзі</p><p class="mt-0.5 leading-none"><span class="num text-3xl font-bold tracking-tight text-ink">${item.official_vehicles_cnt}</span> <span class="text-sm text-ink-muted">авто</span></p></div>
+          <div><p class="text-xs text-ink-muted">Авто в черзі</p><p class="mt-0.5 leading-none">${
+            item.official_vehicles_cnt === null
+              ? '<span class="num text-3xl font-bold tracking-tight text-ink-muted">—</span> <span class="text-sm text-ink-muted">не публікується</span>'
+              : `<span class="num text-3xl font-bold tracking-tight text-ink">${item.official_vehicles_cnt}</span> <span class="text-sm text-ink-muted">авто</span>`
+          }</p></div>
         </div>
-        <p class="mt-2 text-xs text-ink-muted">Джерело: ${esc(item.source_name)} • Оновлено <span class="num">${formatAgo(item.updated_at)}</span>${demo}</p>
+        <p class="mt-2 text-xs text-ink-muted">Джерело: ${esc(item.source_name)} • <span class="num">${formatUpdated(item.updated_at)}</span>${demo}</p>
       </li>`;
     })
     .join('');
@@ -154,7 +158,8 @@ export function trendBody(input: DrawerInput): string {
           }
           const tr = T[item.trend];
           const d = item.trend_delta_3h;
-          const delta = d ? ` <span class="num text-xs text-ink-muted">${d > 0 ? '+' : '−'}${Math.abs(d)} авто за 3 год</span>` : '';
+          const unit = item.trend_delta_unit === 'min' ? 'хв очікування' : 'авто';
+          const delta = d ? ` <span class="num text-xs text-ink-muted">${d > 0 ? '+' : '−'}${Math.abs(d)} ${unit} за 3 год</span>` : '';
           return `<li class="flex items-center justify-between gap-2 py-2"><span class="text-sm text-ink">${VEHICLE_LABEL[t]}</span>
             <span class="text-right"><span class="text-sm font-semibold ${tr.cls}"><span aria-hidden="true">${tr.icon}</span> ${tr.text}</span>${delta}</span></li>`;
         })

@@ -1,4 +1,4 @@
-// Browser-side loader for /data/live_status.json, shared by the homepage, corridor hubs and checkpoint pages.
+// Helpers for live_status.json data (demo rebasing, per-checkpoint index). Loading: ./liveStatus.ts → fetchLiveStatus().
 import type { LiveData, LiveItem, VehicleType } from './status.ts';
 
 export type LiveIndex = Map<string, Partial<Record<VehicleType, LiveItem>>>;
@@ -15,12 +15,6 @@ export function rebaseDemo(d: LiveData, now: number = Date.now()): LiveData {
   if (!Number.isFinite(shift) || shift <= 0) return d;
   const move = (iso: string) => new Date(Date.parse(iso) + shift).toISOString();
   return { ...d, generated_at: move(d.generated_at), items: d.items.map((i) => ({ ...i, updated_at: move(i.updated_at) })) };
-}
-
-export async function loadLive(): Promise<LiveData> {
-  const r = await fetch('/data/live_status.json', { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`live_status.json: HTTP ${r.status}`);
-  return rebaseDemo((await r.json()) as LiveData);
 }
 
 export function indexLive(d: LiveData): LiveIndex {

@@ -1,7 +1,8 @@
 // Corridor hub: queue status per checkpoint for the chosen transport type, sorted by wait.
 import type { Checkpoint } from '../lib/schemas.ts';
-import { indexLive, loadLive, type LiveIndex } from '../lib/live.ts';
-import { DEFAULT_STALE_MIN, formatAgo, isFresh, statusOf, type LiveData, type VehicleType } from '../lib/status.ts';
+import { indexLive, type LiveIndex } from '../lib/live.ts';
+import { fetchLiveStatus } from '../lib/liveStatus.ts';
+import { DEFAULT_STALE_MIN, formatAgo, formatKyivDateTime, isFresh, statusOf, type LiveData, type VehicleType } from '../lib/status.ts';
 import { badge } from './kpp-page.ts';
 
 const serves = (v: Checkpoint['vehicles'], t: VehicleType) =>
@@ -47,8 +48,8 @@ export function initCorridorPage(): void {
       const fresh = isFresh(item, stale);
       meta.textContent = item
         ? fresh
-          ? `${item.official_vehicles_cnt} авто · ${TREND[item.trend]} · ${item.source_name}, ${formatAgo(item.updated_at)}`
-          : `Дані не оновлювалися ${formatAgo(item.updated_at)}`
+          ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${TREND[item.trend]} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (${formatAgo(item.updated_at)})`
+          : `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}. Перевірте офіційне джерело`
         : 'Джерело не публікує дані';
       key.set(li, statusOf(item, stale) === 'gray' ? 1e6 : (item!.official_wait_min as number));
     }
@@ -60,7 +61,7 @@ export function initCorridorPage(): void {
   }
 
   form.addEventListener('change', refresh);
-  loadLive()
+  fetchLiveStatus()
     .then((d) => {
       live = d;
       idx = indexLive(d);

@@ -68,17 +68,25 @@ export const liveStatusSchema = z.object({
   note: z.string().optional(),
   generated_at: z.iso.datetime(),
   stale_after_min: z.number().int().positive(),
+  /** Per-source result of the last scripts/fetch_queues.py run (real data only). */
+  sources: z
+    .array(z.object({ id: z.string(), name: z.string(), ok: z.boolean(), items: z.number().int().min(0), error: z.string().optional() }))
+    .optional(),
   items: z.array(
     z.object({
       checkpoint_id: z.string(),
       slug,
       vehicle_type: z.enum(['car', 'truck', 'bus']),
-      official_vehicles_cnt: z.number().int().min(0).max(5000),
+      official_vehicles_cnt: z.number().int().min(0).max(50000).nullable(),
       official_wait_min: z.number().int().min(0).nullable(),
       source_name: z.string().min(2),
       updated_at: z.iso.datetime(),
       trend: z.enum(['up', 'stable', 'down']),
       trend_delta_3h: z.number().int().optional(),
+      trend_delta_unit: z.enum(['vehicles', 'min']).optional(),
+      lanes: z
+        .array(z.object({ label: z.string(), vehicles_cnt: z.number().int().min(0).nullable(), wait_min: z.number().int().min(0).nullable() }))
+        .optional(),
     }),
   ),
 });

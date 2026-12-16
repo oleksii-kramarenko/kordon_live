@@ -3,13 +3,17 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "ignoreCommand": "git log -1 --pretty=%B | grep -q '\\[skip ci\\]'",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
     {
       "source": "/data/live_status.json",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, s-maxage=300"
+        }
       ]
     }
   ]

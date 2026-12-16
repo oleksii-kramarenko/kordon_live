@@ -5,7 +5,8 @@ import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
 import { renderDrawer, servedTypes } from './drawer.ts';
 import { initCopyCoords } from './copy-coords.ts';
-import { indexLive, loadLive } from '../lib/live.ts';
+import { indexLive } from '../lib/live.ts';
+import { fetchLiveStatus } from '../lib/liveStatus.ts';
 import {
   DEFAULT_STALE_MIN,
   STATUS,
@@ -80,7 +81,7 @@ export function initHome(): void {
     return best;
   }
 
-  loadLive()
+  fetchLiveStatus()
     .then((d) => {
       live = d;
       indexLive(d).forEach((v, k) => liveIndex.set(k, v));
@@ -187,7 +188,7 @@ export function initHome(): void {
       .sort(
         (x, y) =>
           x.b.item!.official_wait_min! - y.b.item!.official_wait_min! ||
-          x.b.item!.official_vehicles_cnt - y.b.item!.official_vehicles_cnt,
+          (x.b.item!.official_vehicles_cnt ?? 0) - (y.b.item!.official_vehicles_cnt ?? 0),
       )
       .slice(0, 3);
     if (!ranked.length) {
@@ -203,7 +204,7 @@ export function initHome(): void {
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${c.title}</span>
             <span class="block text-xs text-ink-muted">${st.label}${type}</span></span>
-          <span class="num shrink-0 text-right text-sm font-bold text-ink">${b.item!.official_wait_min} хв<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span></span>
+          <span class="num shrink-0 text-right text-sm font-bold text-ink">${b.item!.official_wait_min} хв${b.item!.official_vehicles_cnt === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${b.item!.official_vehicles_cnt} авто</span>`}</span>
         </button></li>`;
       })
       .join('');

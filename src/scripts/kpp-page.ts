@@ -1,7 +1,8 @@
 // Checkpoint page: fills blocks 2–3, the summary badge and the alternatives' statuses from live_status.json.
 // Blocks 1 and 4 are static HTML (CLAUDE.md → «Картка КПП — 4 чітко розділені блоки»).
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
-import { indexLive, loadLive, type LiveIndex } from '../lib/live.ts';
+import { indexLive, type LiveIndex } from '../lib/live.ts';
+import { fetchLiveStatus } from '../lib/liveStatus.ts';
 import { DEFAULT_STALE_MIN, STATUS, VEHICLE_LABEL, statusOf, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
 import { officialQueueBody, servedTypes, trendBody } from './drawer.ts';
 
@@ -51,7 +52,7 @@ export function initKppPage(): void {
     }
   };
 
-  loadLive()
+  fetchLiveStatus()
     .then((d) => render(d, indexLive(d), false))
     .catch(() => render(null, new Map(), true));
 }
