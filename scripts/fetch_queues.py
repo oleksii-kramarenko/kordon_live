@@ -311,6 +311,9 @@ def collect_echerha(ctx: Context) -> list[Observation]:
             errors.append(f"{vtype}: no checkpoint rows found (top-level keys: {list(payload)[:10] if isinstance(payload, dict) else type(payload).__name__})")
             continue
         log(f"  echerha/{vtype}: {len(rows)} lanes; keys of first row: {sorted(rows[0].keys())}")
+        sample = next((r for r in rows if r.get("vehicle_in_active_queues_counts")), rows[0])
+        log(f"  echerha/{vtype}: sample row (no lat/lng): " + json.dumps(
+            {k: v for k, v in sample.items() if k not in ("lat", "lng")}, ensure_ascii=False)[:800])
 
         raw_waits = [_first(r, WAIT_KEYS) for r in rows]
         unit = wait_unit_env
