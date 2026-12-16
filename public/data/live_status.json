@@ -1,14 +1,14 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-16T20:54:52Z",
+  "generated_at": "2026-12-16T20:56:26Z",
   "stale_after_min": 120,
   "sources": [
     {
       "id": "echerha",
       "name": "єЧерга",
       "ok": true,
-      "items": 0
+      "items": 31
     },
     {
       "id": "dpsu",
@@ -29,11 +29,33 @@
       "checkpoint_id": "ua-pl-01",
       "slug": "yahodyn-dorohusk",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 300,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:15:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 1214,
+      "official_wait_min": 8280,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Ягодин – Дорогуськ (для вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 1214,
+          "wait_min": 8280
+        },
+        {
+          "label": "Ягодин – Дорогуськ (для порожніх вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 1556,
+          "wait_min": 13740
+        },
+        {
+          "label": "Ягодин – Дорогуськ (для порожніх паливовозів ≥ 7,5 тонн)",
+          "vehicles_cnt": 48,
+          "wait_min": 0
+        },
+        {
+          "label": "Ягодин – Дорогуськ. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
+          "vehicles_cnt": 464,
+          "wait_min": 8580
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-01",
@@ -59,11 +81,23 @@
       "checkpoint_id": "ua-pl-02",
       "slug": "ustyluh-zosin",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 0,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:15:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 120,
+      "official_wait_min": 1980,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Устилуг – Зосин (для вантажівок ≤ 7,5 тонн)",
+          "vehicles_cnt": 120,
+          "wait_min": 1980
+        },
+        {
+          "label": "Устилуг – Зосин (для порожніх вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 786,
+          "wait_min": 11640
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-02",
@@ -89,11 +123,23 @@
       "checkpoint_id": "ua-pl-03",
       "slug": "uhryniv-dolhobyczow",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 240,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:15:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 149,
+      "official_wait_min": 1980,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Угринів – Долгобичув (для вантажівок ≥ 3,5 тонн до ≤ 7,5 тонн)",
+          "vehicles_cnt": 149,
+          "wait_min": 1980
+        },
+        {
+          "label": "Угринів – Долгобичув (для порожніх вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 720,
+          "wait_min": 9240
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-03",
@@ -119,11 +165,23 @@
       "checkpoint_id": "ua-pl-04",
       "slug": "rava-ruska-hrebenne",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 480,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:15:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 1385,
+      "official_wait_min": 9540,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Рава-Руська – Хребенне (для вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 1385,
+          "wait_min": 9540
+        },
+        {
+          "label": "Рава-Руська – Хребенне. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
+          "vehicles_cnt": 358,
+          "wait_min": 7020
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-04",
@@ -149,10 +207,10 @@
       "checkpoint_id": "ua-pl-05",
       "slug": "hrushiv-budomierz",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 240,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:19:00Z",
+      "official_vehicles_cnt": 61,
+      "official_wait_min": 754,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
       "trend": "stable"
     },
     {
@@ -179,20 +237,37 @@
       "checkpoint_id": "ua-pl-06",
       "slug": "krakivets-korczowa",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 1260,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:19:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 1094,
+      "official_wait_min": 8580,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Краківець – Корчова (для вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 1094,
+          "wait_min": 8580
+        },
+        {
+          "label": "Краківець – Корчова (для порожніх паливовозів ≥ 7,5 тонн)",
+          "vehicles_cnt": 1,
+          "wait_min": 0
+        },
+        {
+          "label": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
+          "vehicles_cnt": 361,
+          "wait_min": 5220
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-06",
       "slug": "krakivets-korczowa",
       "vehicle_type": "bus",
-      "official_vehicles_cnt": null,
+      "official_vehicles_cnt": 48,
       "official_wait_min": 0,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:19:00Z",
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
       "trend": "stable"
     },
     {
@@ -209,11 +284,23 @@
       "checkpoint_id": "ua-pl-07",
       "slug": "shehyni-medyka",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 1080,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:19:00Z",
-      "trend": "stable"
+      "official_vehicles_cnt": 490,
+      "official_wait_min": 7800,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Шегині – Медика (для вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 490,
+          "wait_min": 7800
+        },
+        {
+          "label": "Шегині – Медика (для порожніх вантажівок ≥ 3,5 тонн)",
+          "vehicles_cnt": 720,
+          "wait_min": 10740
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-07",
@@ -259,10 +346,10 @@
       "checkpoint_id": "ua-pl-09",
       "slug": "smilnytsia-kroscienko",
       "vehicle_type": "truck",
-      "official_vehicles_cnt": null,
-      "official_wait_min": 0,
-      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-16T19:19:00Z",
+      "official_vehicles_cnt": 68,
+      "official_wait_min": 1071,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
       "trend": "stable"
     },
     {
@@ -274,6 +361,279 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:19:00Z",
       "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-sk-01",
+      "slug": "malyi-bereznyi-ubla",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-sk-02",
+      "slug": "uzhhorod-vysne-nemecke",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 630,
+      "official_wait_min": 7380,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Ужгород – Вишнє Нємецьке (для вантажівок ≥ 3,5 тонн)",
+          "vehicles_cnt": 630,
+          "wait_min": 7380
+        },
+        {
+          "label": "Ужгород – Вишнє Нємецьке (для порожніх паливовозів ≥ 7,5 тонн)",
+          "vehicles_cnt": 0,
+          "wait_min": 0
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "ua-hu-01",
+      "slug": "chop-zahony",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 1343,
+      "official_wait_min": 7920,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-hu-04",
+      "slug": "luzhanka-beregsurany",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 46,
+      "official_wait_min": 984,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Лужанка – Берегшурань (для вантажівок ≤ 7,5 тонн)",
+          "vehicles_cnt": 46,
+          "wait_min": 984
+        },
+        {
+          "label": "Лужанка – Берегшурань (для порожніх вантажівок ≥ 7,5 тонн)",
+          "vehicles_cnt": 288,
+          "wait_min": 7020
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "ua-ro-01",
+      "slug": "diakove-halmeu",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 515,
+      "official_wait_min": 8040,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-ro-03",
+      "slug": "krasnoilsk-vicovu-de-sus",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 86,
+      "official_wait_min": 1242,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-ro-04",
+      "slug": "porubne-siret",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 1103,
+      "official_wait_min": 6480,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Порубне – Сірет (для вантажівок ≥ 3,5 тонн)",
+          "vehicles_cnt": 1103,
+          "wait_min": 6480
+        },
+        {
+          "label": "Порубне – Сірет (для порожніх вантажівок ≥ 3,5 тонн)",
+          "vehicles_cnt": 136,
+          "wait_min": 1980
+        },
+        {
+          "label": "Порубне – Сірет (для порожніх паливовозів ≥ 7,5 тонн)",
+          "vehicles_cnt": 0,
+          "wait_min": 0
+        }
+      ]
+    },
+    {
+      "checkpoint_id": "ua-ro-05",
+      "slug": "diakivtsi-racovat",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-01",
+      "slug": "mamalyha-criva",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 22,
+      "official_wait_min": 168,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-05",
+      "slug": "rossoshany-briceni",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-08",
+      "slug": "sokyriany-ocnita",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-09",
+      "slug": "mohyliv-podilskyi-otaci",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 8,
+      "official_wait_min": 19,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-11",
+      "slug": "maiaky-udobne-palanca",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-11",
+      "slug": "maiaky-udobne-palanca",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": 21,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-12",
+      "slug": "starokozache-tudora",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 2,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-14",
+      "slug": "serpneve-basarabeasca",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-15",
+      "slug": "maloiaroslavets-pershyi-ceadir-lunga",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-16",
+      "slug": "novi-troiany-ceadir-lunga",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-18",
+      "slug": "tabaky-mirnoe",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 0,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-19",
+      "slug": "vynohradivka-vulcanesti",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 3,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-21",
+      "slug": "reni-giurgiulesti",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": 125,
+      "official_wait_min": 0,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-md-21",
+      "slug": "reni-giurgiulesti",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": 24,
+      "official_wait_min": 225,
+      "source_name": "єЧерга",
+      "updated_at": "2026-12-16T20:56:26Z",
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Рені – Джурджулешти (для вантажівок ≥ 3,5 тонн)",
+          "vehicles_cnt": 24,
+          "wait_min": 225
+        },
+        {
+          "label": "Рені – Джурджулешти (для порожніх паливовозів ≥ 7,5 тонн)",
+          "vehicles_cnt": 0,
+          "wait_min": 0
+        }
+      ]
     }
   ]
 }
