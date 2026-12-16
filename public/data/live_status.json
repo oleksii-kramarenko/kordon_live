@@ -1,7 +1,7 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-16T20:43:26Z",
+  "generated_at": "2026-12-16T20:49:22Z",
   "stale_after_min": 120,
   "sources": [
     {
