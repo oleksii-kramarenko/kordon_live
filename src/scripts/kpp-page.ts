@@ -2,7 +2,7 @@
 // Blocks 1 and 4 are static HTML (CLAUDE.md → «Картка КПП — 4 чітко розділені блоки»).
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { indexLive, type LiveIndex, type LiveRow } from '../lib/live.ts';
-import { fetchLiveStatus } from '../lib/liveStatus.ts';
+import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor, itemsFor } from '../lib/queue.ts';
 import {
   DEFAULT_STALE_MIN,
@@ -90,7 +90,23 @@ export function initKppPage(): void {
     }
   };
 
-  fetchLiveStatus()
-    .then((d) => render(d, indexLive(d), false))
-    .catch(() => render(null, new Map(), true));
+  // First load + a refresh every 5 minutes (newer files only); statuses re-rendered each minute only if they changed.
+  let live: LiveData | null = null;
+  let idx: LiveIndex = new Map();
+  let shown = '';
+  const show = (failed: boolean) => {
+    shown = liveSignature(live);
+    render(live, idx, failed);
+  };
+  subscribeLiveStatus(
+    (d) => {
+      live = d;
+      idx = indexLive(d);
+      show(false);
+    },
+    () => show(true),
+  );
+  startAgoTicker(() => {
+    if (live && liveSignature(live) !== shown) show(false);
+  });
 }

@@ -9,7 +9,7 @@ import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive, type LiveRow } from '../lib/live.ts';
-import { fetchLiveStatus } from '../lib/liveStatus.ts';
+import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor as computeBasis, fasterAlternatives, rankLeast, type Basis } from '../lib/queue.ts';
 import {
   DEFAULT_STALE_MIN,
@@ -77,19 +77,32 @@ export function initHome(): void {
     return computeBasis(itemsFor(c.slug), types, state.direction, classifyOpts());
   }
 
-  fetchLiveStatus()
-    .then((d) => {
+  // First load, then a background refresh every 5 minutes (only newer files are applied). Filters, the open card
+  // and its scroll position are kept: only the live parts are re-rendered.
+  let shownSignature = '';
+  const applyLive = () => {
+    shownSignature = liveSignature(live);
+    refresh(false);
+    if (state.selected && drawerOpen()) rerenderDrawer();
+  };
+  subscribeLiveStatus(
+    (d) => {
       live = d;
+      liveFailed = false;
+      liveIndex.clear();
       indexLive(d).forEach((v, k) => liveIndex.set(k, v));
-      if (d.demo) document.getElementById('demo-note')?.classList.remove('hidden');
-    })
-    .catch(() => {
+      document.getElementById('demo-note')?.classList.toggle('hidden', !d.demo);
+      applyLive();
+    },
+    () => {
       liveFailed = true;
-    })
-    .finally(() => {
-      refresh(false);
-      if (state.selected) openDrawer(state.selected, false);
-    });
+      applyLive();
+    },
+  );
+  // Every minute: «… хв тому» labels; statuses are re-rendered only when one actually changed (e.g. turned stale).
+  startAgoTicker(() => {
+    if (live && liveSignature(live) !== shownSignature) applyLive();
+  });
 
   // ---------- filters ----------
   const form = document.getElementById('filters') as HTMLFormElement;
@@ -647,6 +660,14 @@ export function initHome(): void {
       if (fly) map.flyTo({ ...camera, speed: 1.6, curve: 1.42, essential: true });
       else map.easeTo({ ...camera, duration: 600 });
     }
+  }
+
+  /** Re-render the open card with new data, keeping its scroll position (no camera move, no focus change). */
+  function rerenderDrawer() {
+    if (!state.selected) return;
+    const top = drawerBody.scrollTop;
+    openDrawer(state.selected, false);
+    drawerBody.scrollTop = top;
   }
 
   function closeDrawer() {

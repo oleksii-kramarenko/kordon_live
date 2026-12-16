@@ -1,7 +1,7 @@
 // Corridor hub: queue status per checkpoint for the chosen transport type, sorted by wait.
 import type { Checkpoint } from '../lib/schemas.ts';
 import { indexLive, type LiveIndex } from '../lib/live.ts';
-import { fetchLiveStatus } from '../lib/liveStatus.ts';
+import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor } from '../lib/queue.ts';
 import {
   DEFAULT_STALE_MIN,
@@ -31,7 +31,9 @@ export function initCorridorPage(): void {
   let idx: LiveIndex = new Map();
   let failed = false;
 
+  let shown = '';
   function refresh() {
+    shown = liveSignature(live);
     const fd = new FormData(form!);
     const t = (fd.get('transport') as VehicleType) ?? 'car';
     const dir = (fd.get('direction') as DirectionFilter) ?? 'all';
@@ -64,13 +66,21 @@ export function initCorridorPage(): void {
       const fresh = isUsableKind(b.kind);
       meta.textContent = item
         ? fresh
-          ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${TREND[item.trend]} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (${formatAgo(item.updated_at)})`
+          ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${TREND[item.trend]} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (`
           : b.kind === 'unknown'
             ? `Неоднозначне значення джерела (${item.official_vehicles_cnt ?? '—'} авто, 0 хв) · ${item.source_name}`
             : `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}. Перевірте офіційне джерело`
         : dir === 'all'
           ? 'Джерело не публікує дані'
           : `Немає даних для напрямку ${DIRECTION[dir].arrow}`;
+      if (item && fresh) {
+        // «(14 хв тому)» as its own node, refreshed every minute by startAgoTicker; text only, no innerHTML.
+        const ago = document.createElement('span');
+        ago.dataset.ago = item.updated_at;
+        ago.dataset.agoMode = 'short';
+        ago.textContent = formatAgo(item.updated_at);
+        meta.append(ago, ')');
+      }
       key.set(li, fresh ? sortWait(item, b.kind) : 1e6);
     }
 
@@ -81,14 +91,21 @@ export function initCorridorPage(): void {
   }
 
   form.addEventListener('change', refresh);
-  fetchLiveStatus()
-    .then((d) => {
+  // First load + a refresh every 5 minutes (newer files only); the chosen filters and sort stay as they are.
+  subscribeLiveStatus(
+    (d) => {
       live = d;
       idx = indexLive(d);
-      if (d.demo) document.getElementById('demo-note')?.classList.remove('hidden');
-    })
-    .catch(() => {
+      failed = false;
+      document.getElementById('demo-note')?.classList.toggle('hidden', !d.demo);
+      refresh();
+    },
+    () => {
       failed = true;
-    })
-    .finally(refresh);
+      refresh();
+    },
+  );
+  startAgoTicker(() => {
+    if (live && liveSignature(live) !== shown) refresh();
+  });
 }

@@ -15,6 +15,8 @@ export interface KppLite {
   vehicles: Checkpoint['vehicles'];
   hours: string;
   notes?: string;
+  /** Vehicle categories or hours not yet checked against ДПСУ / Мінвідновлення (source.*_verified = false). */
+  unverified?: true;
 }
 
 export interface CorridorLite {
@@ -44,7 +46,12 @@ export const toKppLite = (c: Checkpoint): KppLite => ({
   vehicles: c.vehicles,
   hours: c.working_hours,
   ...(c.notes_ua ? { notes: c.notes_ua } : {}),
+  ...(c.source.vehicles_verified && c.source.hours_verified ? {} : { unverified: true as const }),
 });
+
+/** Shown in the checkpoint card (block 1) while vehicle categories or hours are unverified. */
+export const UNVERIFIED_NOTE = 'Довідкові дані; уточнюйте перед виїздом';
+export const UNVERIFIED_TITLE = 'Дозволений транспорт і графік роботи ще не звірені з ДПСУ / Мінвідновлення';
 
 export const toCorridorLite = (c: Corridor): CorridorLite => ({
   slug: c.slug,
