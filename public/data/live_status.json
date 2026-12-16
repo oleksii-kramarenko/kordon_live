@@ -1,7 +1,7 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-16T20:41:26Z",
+  "generated_at": "2026-12-16T20:43:26Z",
   "stale_after_min": 120,
   "sources": [
     {
@@ -21,10 +21,260 @@
     {
       "id": "granica",
       "name": "Straż Graniczna RP",
-      "ok": false,
-      "items": 0,
-      "error": "network error for https://granica.gov.pl/index.php?option=com_content&view=article&id=208&p=u&c=t&v=pl&k=w: <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>"
+      "ok": true,
+      "items": 25
     }
   ],
-  "items": []
+  "items": [
+    {
+      "checkpoint_id": "ua-pl-01",
+      "slug": "yahodyn-dorohusk",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 300,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-01",
+      "slug": "yahodyn-dorohusk",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-02",
+      "slug": "ustyluh-zosin",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-02",
+      "slug": "ustyluh-zosin",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-02",
+      "slug": "ustyluh-zosin",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-03",
+      "slug": "uhryniv-dolhobyczow",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-03",
+      "slug": "uhryniv-dolhobyczow",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 240,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-03",
+      "slug": "uhryniv-dolhobyczow",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-04",
+      "slug": "rava-ruska-hrebenne",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-04",
+      "slug": "rava-ruska-hrebenne",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 480,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-04",
+      "slug": "rava-ruska-hrebenne",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:15:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-05",
+      "slug": "hrushiv-budomierz",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-05",
+      "slug": "hrushiv-budomierz",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 240,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-05",
+      "slug": "hrushiv-budomierz",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-06",
+      "slug": "krakivets-korczowa",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-06",
+      "slug": "krakivets-korczowa",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 1260,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-06",
+      "slug": "krakivets-korczowa",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-07",
+      "slug": "shehyni-medyka",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 60,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-07",
+      "slug": "shehyni-medyka",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 1080,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-07",
+      "slug": "shehyni-medyka",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-08",
+      "slug": "nyzhankovychi-malhowice",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-08",
+      "slug": "nyzhankovychi-malhowice",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-09",
+      "slug": "smilnytsia-kroscienko",
+      "vehicle_type": "car",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-09",
+      "slug": "smilnytsia-kroscienko",
+      "vehicle_type": "truck",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    },
+    {
+      "checkpoint_id": "ua-pl-09",
+      "slug": "smilnytsia-kroscienko",
+      "vehicle_type": "bus",
+      "official_vehicles_cnt": null,
+      "official_wait_min": 0,
+      "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+      "updated_at": "2026-12-16T19:19:00Z",
+      "trend": "stable"
+    }
+  ]
 }
