@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { directionOf } from '../src/lib/status.ts';
 import { adsConfigSchema, checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
 import { GUIDES } from '../src/lib/guides.ts';
+import { founderConflicts } from '../src/lib/founders.ts';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
 
 const EXPECTED_CHECKPOINTS = 43;
@@ -98,15 +99,8 @@ if (partners) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
   const slugsOf = (a: (typeof ads)[number]) =>
     a.checkpoint_slug ? [a.checkpoint_slug] : checkpoints.filter((c) => c.corridor_slug === a.corridor_slug).map((c) => c.slug);
-  const founders = ads.filter((a) => a.is_founder_partner && !a.hidden && a.active_until >= today);
-  founders.forEach((a, i) =>
-    founders.slice(i + 1).forEach((b) => {
-      const overlap = (a.active_from ?? '0000') <= b.active_until && (b.active_from ?? '0000') <= a.active_until;
-      const shared = slugsOf(a).filter((s) => slugsOf(b).includes(s));
-      if (a.category === b.category && overlap && shared.length)
-        fail(`partners.json: founder exclusivity: ${a.id} and ${b.id} are both «${a.category}» founders at ${shared.join(', ')}`);
-    }),
-  );
+  for (const c of founderConflicts(ads, slugsOf, today))
+    fail(`partners.json: founder exclusivity: ${c.a} and ${c.b} are both «${c.category}» founders at ${c.slugs.join(', ')}`);
   const expired = ads.filter((a) => !a.hidden && a.active_until < today);
   if (expired.length) warnings.push(`partners.json: expired (not shown, can be removed): ${expired.map((a) => a.id).join(', ')}`);
 }

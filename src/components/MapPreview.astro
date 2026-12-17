@@ -29,6 +29,8 @@ const { points, label, caption } = Astro.props;
     >
       <span class="group-data-[state=loading]:hidden group-data-[state=error]:hidden">Показати на карті</span>
       <span class="hidden group-data-[state=loading]:inline">Завантаження карти…</span>
+      <!-- Without this the disabled button would have no accessible name after a failed load (axe: button-name). -->
+      <span class="hidden group-data-[state=error]:inline">Карта зараз недоступна</span>
     </button>
     {caption && <p class="num text-xs text-ink-muted">{caption}</p>}
     <p class="hidden text-xs text-red-700 group-data-[state=error]:block">Не вдалося завантажити карту. Перевірте зʼєднання й оновіть сторінку.</p>

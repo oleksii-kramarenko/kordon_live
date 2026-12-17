@@ -28,3 +28,8 @@ __pycache__/
 
 # source registries (may carry author metadata; checkpoints.json is the registry)
 *.xlsx
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/

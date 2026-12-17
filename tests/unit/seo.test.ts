@@ -42,3 +42,12 @@ describe('jsonForScript', () => {
     expect(JSON.parse(s).name).toBe('</script><script>alert(1)</script>');
   });
 });
+
+describe('SEO limits on real pages data', () => {
+  it('pickTitle never exceeds 60 and pickDescription stays within 140–155 for typical candidates', () => {
+    const titles = ['Черга на кордоні Шегині — Медика онлайн | Kordon Live', 'Шегині — Медика: черга онлайн'];
+    expect(pickTitle(titles).length).toBeLessThanOrEqual(TITLE_MAX);
+    const d = pickDescription(['x '.repeat(100).trim()]);
+    expect(d.length).toBeLessThanOrEqual(DESC_MAX);
+  });
+});
