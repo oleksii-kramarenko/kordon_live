@@ -8,6 +8,19 @@ import { DEFAULT_STALE_MIN, isUsableKind, type ClassifyOptions, type LiveData, t
 import { officialQueueBody, trendBody } from './drawer.ts';
 import { servedTypes, statusBadge as badge, typeDirPrefix as prefixFor } from './queue-render.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
+import { PLACEHOLDER, historyChartSvg, historyKey, loadHistory, type HistoryIndex } from './history-chart.ts';
+import { DIRECTION, VEHICLE_LABEL } from '../lib/status.ts';
+
+/** Charts of the last 24 h for every served type × direction that has history (UA → EU first). */
+export function historyHtml(slug: string, types: VehicleType[], history: HistoryIndex | null): string {
+  if (!history) return `<p class="mt-2 text-xs text-ink-muted">Історію зараз не вдалося завантажити.</p>`;
+  const charts = types.flatMap((t) =>
+    (['exit', 'entry'] as const)
+      .filter((d) => history.has(historyKey(slug, t, d)))
+      .map((d) => historyChartSvg(history.get(historyKey(slug, t, d)), `${VEHICLE_LABEL[t]} · ${DIRECTION[d].arrow}`)),
+  );
+  return charts.length ? charts.join('') : `<p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-ink-muted" data-history-empty>${PLACEHOLDER}</p>`;
+}
 
 interface KppPageData {
   kpp: KppLite;
@@ -62,6 +75,13 @@ export function initKppPage(): void {
       }
     }
   };
+
+  const historyEl = document.getElementById('live-history');
+  if (historyEl) {
+    void loadHistory().then((h) => {
+      historyEl.innerHTML = historyHtml(data.kpp.slug, servedTypes(data.kpp), h);
+    });
+  }
 
   // First load + a refresh every 5 minutes (newer files only); statuses re-rendered each minute only if they changed.
   let live: LiveData | null = null;

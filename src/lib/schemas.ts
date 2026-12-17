@@ -94,6 +94,38 @@ export const liveEtlSchema = z.object({
   last_alert_at: z.iso.datetime().nullable().optional(),
 });
 
+/** Narrow sub-queues of one item (scripts/fetch_queues.py → LANE_CATEGORIES / classify_lane). */
+export const LANE_CATEGORIES = [
+  'empty_truck',
+  'loaded_truck',
+  'light_cargo',
+  'tanker',
+  'priority_cargo',
+  'bus_regular',
+  'bus_irregular',
+  'passenger',
+  'other',
+] as const;
+export type LaneCategory = (typeof LANE_CATEGORIES)[number];
+
+const laneText = z.string().min(2).max(120).regex(/^[^<>\u0000-\u001f]*$/, 'plain one-line text');
+
+/**
+ * One lane. `label`, `vehicles_cnt`, `wait_min` are the original fields (older files have only these); the rest is
+ * optional: `name` (= label), `lane_category`, `vehicles` (= vehicles_cnt), `wait_kind`, `source_lane_id`, `raw_meta`.
+ */
+export const liveLaneSchema = z.object({
+  label: laneText,
+  name: laneText.optional(),
+  lane_category: z.enum(LANE_CATEGORIES).optional(),
+  vehicles_cnt: z.number().int().min(0).max(50000).nullable(),
+  vehicles: z.number().int().min(0).max(50000).nullable().optional(),
+  wait_min: z.number().int().min(0).max(43200).nullable(),
+  wait_kind: z.enum(['confirmed_zero', 'under_one_hour', 'measured', 'unknown', 'no_data']).optional(),
+  source_lane_id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).optional(),
+  raw_meta: z.record(z.string().regex(/^[a-z_]{2,24}$/), z.union([laneText, z.boolean(), z.number().int().min(0)])).optional(),
+});
+
 export const liveStatusSchema = z.object({
   demo: z.boolean(),
   note: z.string().optional(),
@@ -124,9 +156,7 @@ export const liveStatusSchema = z.object({
       trend: z.enum(['up', 'stable', 'down']),
       trend_delta_3h: z.number().int().optional(),
       trend_delta_unit: z.enum(['vehicles', 'min']).optional(),
-      lanes: z
-        .array(z.object({ label: z.string(), vehicles_cnt: z.number().int().min(0).nullable(), wait_min: z.number().int().min(0).nullable() }))
-        .optional(),
+      lanes: z.array(liveLaneSchema).max(60).optional(),
     }),
   ),
 });

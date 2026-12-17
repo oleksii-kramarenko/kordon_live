@@ -6,18 +6,23 @@ import type { KppLite } from '../lib/home-data.ts';
 import { esc } from '../lib/html.ts';
 import {
   DIRECTION,
+  LANE_LABEL,
+  LANE_ORDER,
   STATUS,
   VEHICLE_LABEL,
   classifyWait,
   formatKyivDateTime,
   formatUpdated,
+  formatWaitCompact,
   formatWaitFor,
   isUsableKind,
   statusLabel,
   statusOfKind,
   type ClassifyOptions,
   type Direction,
+  type LaneCategory,
   type LiveItem,
+  type LiveLane,
   type VehicleType,
   type WaitKind,
 } from '../lib/status.ts';
@@ -71,4 +76,58 @@ export function unusableText(item: LiveItem | undefined, kind: WaitKind): string
   if (kind === 'unknown') return `Неоднозначне значення джерела (${item.official_vehicles_cnt ?? '—'} авто, 0 хв). Перевірте офіційне джерело`;
   const err = kind === 'error' ? ' Джерело зараз повертає помилку.' : '';
   return `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}.${err} Перевірте офіційне джерело`;
+}
+
+// ---------- «Черги по категоріях / смугах» ----------
+const LANE_BADGE: Record<LaneCategory, string> = {
+  loaded_truck: 'bg-sky-50 text-sky-900 ring-sky-200',
+  empty_truck: 'bg-slate-100 text-slate-800 ring-slate-300',
+  light_cargo: 'bg-sky-50 text-sky-900 ring-sky-200',
+  tanker: 'bg-indigo-50 text-indigo-900 ring-indigo-200',
+  priority_cargo: 'bg-violet-50 text-violet-900 ring-violet-200',
+  bus_regular: 'bg-cyan-50 text-cyan-900 ring-cyan-200',
+  bus_irregular: 'bg-cyan-50 text-cyan-900 ring-cyan-200',
+  passenger: 'bg-slate-100 text-slate-800 ring-slate-300',
+  other: 'bg-slate-100 text-slate-800 ring-slate-300',
+};
+
+/** Category label; an unqualified «other» lane of a bus / car queue reads as that vehicle type. */
+export function laneLabel(l: Pick<LiveLane, 'category'>, type?: VehicleType): string {
+  if (l.category === 'other' && type && type !== 'truck') return VEHICLE_LABEL[type];
+  return LANE_LABEL[l.category];
+}
+
+/** «14 год», «< 1 год», «0 хв», «—» for one lane (never «0 хв» for an unconfirmed zero). */
+export function laneWait(l: LiveLane): string {
+  if (l.paused) return 'Призупинено';
+  if (l.wait_min === null) return '—';
+  if (l.wait_kind === 'under_one_hour') return '&lt; 1 год';
+  if (l.wait_min === 0 && l.wait_kind !== 'confirmed_zero') return '—';
+  return formatWaitCompact(l.wait_min);
+}
+
+/** Lanes in display order: main truck lane first, then empty trucks, light cargo, tankers, priority, buses, cars. */
+export const sortLanes = (lanes: LiveLane[]): LiveLane[] =>
+  [...lanes].sort((a, b) => LANE_ORDER.indexOf(a.category) - LANE_ORDER.indexOf(b.category));
+
+/**
+ * Compact block «Черги по категоріях / смугах» for one item: a badge per lane (category), its waiting time and vehicles,
+ * and the exact lane name of the source in small print. '' when the source publishes no lanes for this item.
+ */
+export function lanesHtml(item: Pick<LiveItem, 'lanes'> | undefined, type?: VehicleType): string {
+  const lanes = item?.lanes;
+  if (!lanes?.length) return '';
+  const rows = sortLanes(lanes)
+    .map((l) => {
+      const cnt = l.vehicles === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${l.vehicles} авто</span>`;
+      const note = l.note ? ` · ${esc(l.note)}` : '';
+      return `<li class="flex items-start justify-between gap-2 py-1.5" data-lane="${l.category}">
+        <span class="min-w-0"><span class="inline-block rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${LANE_BADGE[l.category]}">${laneLabel(l, type)}</span>
+          <span class="mt-0.5 block text-xs break-words text-ink-muted">${esc(l.name)}${note}</span></span>
+        <span class="num shrink-0 text-right text-sm font-bold text-ink">${laneWait(l)}${cnt}</span></li>`;
+    })
+    .join('');
+  return `<div class="mt-2.5 rounded-lg border border-line px-2.5 py-1" data-lanes>
+    <p class="pt-1 text-xs font-semibold text-ink-muted">Черги по категоріях / смугах</p>
+    <ul class="divide-y divide-line">${rows}</ul></div>`;
 }

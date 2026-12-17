@@ -5,11 +5,12 @@ import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
 import { renderDrawer, type AlternativesInput } from './drawer.ts';
 import { servedTypes } from './queue-render.ts';
-import { distanceKm } from '../lib/geo.ts';
+import { alternativeCandidates } from '../lib/geo.ts';
 import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';
 import { loadCss } from './map-preview.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
+import { loadHistory, type HistoryIndex } from './history-chart.ts';
 import { indexLive, type LiveRow } from '../lib/live.ts';
 import { MANUAL_REFRESH_COOLDOWN_MS, liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { joinUa, staleNote, uncoveredCountries } from '../lib/freshness.ts';
@@ -784,9 +785,8 @@ export function initHome(): void {
     const opts = classifyOpts();
     const ownBasis = computeBasis(row, [type], direction, opts);
     const currentSort = ownBasis.item ? sortWait(ownBasis.item, ownBasis.kind) : Number.POSITIVE_INFINITY;
-    const candidates = data.checkpoints
-      .filter((x) => x.corridor === c.corridor && x.slug !== c.slug)
-      .map((kpp) => ({ kpp, km: distanceKm(c, kpp), row: itemsFor(kpp.slug) }));
+    // Same corridor, plus crossings into a neighbouring country within 80 km (labelled in the card).
+    const candidates = alternativeCandidates(c, data.checkpoints, (x) => x.corridor).map(({ kpp, km }) => ({ kpp, km, row: itemsFor(kpp.slug) }));
     const list = fasterAlternatives(candidates, type, direction, currentSort, opts);
     return { type, direction, currentWait: own && Number.isFinite(currentSort) ? currentSort : null, list };
   }
@@ -798,6 +798,17 @@ export function initHome(): void {
   const drawerKicker = document.getElementById('drawer-kicker')!;
   const drawerShare = document.getElementById('drawer-share')!;
   let returnFocus: HTMLElement | null = null;
+  // 24-hour history for the sparklines: fetched once, when a card is opened for the first time.
+  let queueHistory: HistoryIndex | null = null;
+  let historyRequested = false;
+  const requestHistory = () => {
+    if (historyRequested) return;
+    historyRequested = true;
+    void loadHistory().then((h) => {
+      queueHistory = h;
+      if (h && state.selected && drawerOpen()) rerenderDrawer();
+    });
+  };
 
   function openDrawer(slug: string, moveCamera: boolean, fly = false) {
     const c = bySlug.get(slug);
@@ -818,7 +829,9 @@ export function initHome(): void {
       staleAfterMin: staleMin(),
       direction: state.direction,
       alternatives: alternativesFor(c),
+      history: queueHistory,
     });
+    requestHistory();
     drawerBody.scrollTop = 0;
     setShare(
       drawerShare,

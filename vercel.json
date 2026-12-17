@@ -55,6 +55,24 @@
           "value": "public, max-age=60, s-maxage=300"
         }
       ]
+    },
+    {
+      "source": "/data/queue_history.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/data/osm_amenities.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=3600"
+        }
+      ]
     }
   ]
 }

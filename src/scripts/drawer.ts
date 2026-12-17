@@ -7,7 +7,14 @@ import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import type { LiveRow } from '../lib/live.ts';
 import { itemsFor, type AltResult } from '../lib/queue.ts';
-import { TREND, agoHtml, servedTypes } from './queue-render.ts';
+import { TREND, agoHtml, lanesHtml, servedTypes } from './queue-render.ts';
+import { historyKey, sparklineSvg, type HistoryIndex } from './history-chart.ts';
+import type { AmenityLite } from '../lib/amenities.ts';
+import { CROSS_CORRIDOR_RADIUS_KM } from '../lib/geo.ts';
+
+/** Shown next to an alternative that leads into another country. */
+export const CROSS_BORDER_NOTE =
+  'Альтернатива веде в іншу країну: перевірте документи, страховку (Зелена картка), віньєтку й маршрут після кордону.';
 import {
   DIRECTION,
   STATUS,
@@ -43,6 +50,10 @@ export interface DrawerInput {
   direction?: DirectionFilter;
   /** «Швидші альтернативи поруч» (home drawer only). */
   alternatives?: AlternativesInput;
+  /** 24-hour history (public/data/queue_history.json); sparklines appear in the trend block once it has loaded. */
+  history?: HistoryIndex | null;
+  /** Duty Free zones near this checkpoint (public/data/osm_amenities.json); the block is left out when empty. */
+  amenities?: AmenityLite[];
 }
 
 export type Alternative = AltResult<KppLite>;
@@ -188,7 +199,7 @@ export function officialQueueBody(input: DrawerInput): string {
         const cnt = item.official_vehicles_cnt;
         return `<li class="py-3">${head}
           <p class="mt-1.5 text-sm text-ink-muted">Джерело показує ${cnt === null ? '' : `<span class="num font-semibold text-ink">${cnt}</span> авто і `}<span class="num font-semibold text-ink">0</span> хв очікування. Таке значення неоднозначне (воно не означає, що черги немає), тому ми не показуємо його як «0 хв». Перевірте офіційне джерело.</p>
-          <p class="mt-2">${directionBadge(item.direction)}</p>${sourceLine(true)}</li>`;
+          <p class="mt-2">${directionBadge(item.direction)}</p>${lanesHtml(item, r.type)}${sourceLine(true)}</li>`;
       }
       const note = KIND_NOTE[kind];
       return `<li class="py-3">${head}
@@ -201,6 +212,7 @@ export function officialQueueBody(input: DrawerInput): string {
           }</p></div>
         </div>
         ${note ? `<p class="mt-2 text-xs text-ink-muted">${note}</p>` : ''}
+        ${lanesHtml(item, r.type)}
         <p class="mt-2.5">${directionBadge(item.direction)}</p>
         ${sourceLine(true)}
       </li>`;
@@ -218,25 +230,28 @@ const TYPE_GEN: Record<VehicleType, string> = { car: 'легкових', truck: 
 function alternatives(input: DrawerInput): string {
   const a = input.alternatives;
   if (!input.live || !a) return '';
+  const cross = a.list.some(({ kpp }) => kpp.corridor !== input.kpp.corridor);
   const rows = a.list
     .map(({ kpp, km, item, kind }) => {
       const s = statusOfKind(item, kind);
       const st = STATUS[s];
       const gain = a.currentWait !== null && kind === 'measured' ? a.currentWait - sortWait(item, kind) : 0;
+      const other = kpp.corridor !== input.kpp.corridor ? ` · <span class="font-semibold text-amber-900">інша країна: ${esc(kpp.country)}</span>` : '';
       return `<li><button type="button" data-alt-kpp="${esc(kpp.slug)}" class="tap flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-sky-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
           <span class="size-2.5 shrink-0 rounded-full" style="background:${st.color}" aria-hidden="true"></span>
           <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">${esc(kpp.title)}</span>
-            <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span> · ${statusLabel(s, kind)}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
+            <span class="block text-xs text-ink-muted"><span class="num">${Math.round(km)} км</span>${other} · ${statusLabel(s, kind)}${gain > 0 ? ` · <span class="num font-semibold text-emerald-700">на ${formatWaitCompact(gain)} швидше</span>` : ''}</span></span>
           <span class="num shrink-0 text-right text-sm font-bold text-ink">${formatWaitFor(item, kind)}</span>
           <span class="shrink-0 text-accent" aria-hidden="true">➜</span>
         </button></li>`;
     })
     .join('');
-  const sub = `Для ${TYPE_GEN[a.type]}, напрямок ${DIRECTION[a.direction].arrow}, той самий коридор${a.currentWait === null ? ' (на цьому КПП немає свіжих даних для цієї комбінації)' : ''}.`;
+  const sub = `Для ${TYPE_GEN[a.type]}, напрямок ${DIRECTION[a.direction].arrow}, той самий коридор і сусідні кордони до ${CROSS_CORRIDOR_RADIUS_KM} км${a.currentWait === null ? ' (на цьому КПП немає свіжих даних для цієї комбінації)' : ''}.`;
+  const docs = cross ? `<p class="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900 ring-1 ring-amber-200 ring-inset">${CROSS_BORDER_NOTE}</p>` : '';
   return card(
     'Швидші альтернативи поруч',
     `<p class="mt-1 text-xs text-ink-muted">${sub}</p>
-     ${rows ? `<ul class="mt-2 -mx-2">${rows}</ul>` : `<p class="mt-2 text-sm text-ink-muted">Поруч немає КПП з меншою чергою.</p>`}`,
+     ${rows ? `<ul class="mt-2 -mx-2">${rows}</ul>${docs}` : `<p class="mt-2 text-sm text-ink-muted">Поруч немає КПП з меншою чергою.</p>`}`,
     'py-3',
   );
 }
@@ -257,7 +272,9 @@ export function trendBody(input: DrawerInput): string {
           const d = item.trend_delta_3h;
           const unit = item.trend_delta_unit === 'min' ? 'хв очікування' : 'авто';
           const delta = d ? ` <span class="num text-xs text-ink-muted">${d > 0 ? '+' : '−'}${Math.abs(d)} ${unit} за 3 год</span>` : '';
-          return `<li class="flex items-center justify-between gap-2 py-2"><span class="text-sm text-ink">${rowTitle(r)}</span>
+          const spark = input.history ? sparklineSvg(input.history.get(historyKey(input.kpp.slug, r.type, item.direction)), `${VEHICLE_LABEL[r.type]}, ${DIRECTION[item.direction].arrow}`) : '';
+          return `<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span class="text-sm text-ink">${rowTitle(r)}</span>
+            ${spark ? `<span class="order-last w-full sm:order-none sm:w-auto">${spark}</span>` : ''}
             <span class="text-right"><span class="text-sm font-semibold ${tr.cls}"><span aria-hidden="true">${tr.icon}</span> ${tr.text}</span>${delta}</span></li>`;
         })
         .join('')

@@ -44,7 +44,47 @@ export interface LiveItem {
   trend_delta_3h?: number;
   /** Unit of trend_delta_3h: vehicles in queue (default) or minutes of waiting. */
   trend_delta_unit?: 'vehicles' | 'min';
+  /** Every lane the source publishes for this type + direction (empty / loaded trucks, tankers, buses …). */
+  lanes?: LiveLane[];
 }
+
+/** Narrow sub-queue categories (same list as schemas.ts → LANE_CATEGORIES and scripts/fetch_queues.py). */
+export type LaneCategory =
+  | 'empty_truck'
+  | 'loaded_truck'
+  | 'light_cargo'
+  | 'tanker'
+  | 'priority_cargo'
+  | 'bus_regular'
+  | 'bus_irregular'
+  | 'passenger'
+  | 'other';
+
+/** One lane of a queue, as sanitizeLiveData() keeps it (plain text only, length-limited). */
+export interface LiveLane {
+  name: string;
+  category: LaneCategory;
+  vehicles: number | null;
+  wait_min: number | null;
+  wait_kind?: PublishedWaitKind;
+  /** Short notes of the source: paused lane, notice text, raw status text, empty tanker. */
+  note?: string;
+  paused?: boolean;
+}
+
+/** Short Ukrainian names of lane categories, in display order. */
+export const LANE_LABEL: Record<LaneCategory, string> = {
+  loaded_truck: 'Вантажні (основна)',
+  empty_truck: 'Порожні вантажівки',
+  light_cargo: 'Малотоннажні (≤ 7,5 т)',
+  tanker: 'Цистерни / паливовози',
+  priority_cargo: 'Пріоритетні вантажі',
+  bus_regular: 'Автобуси за розкладом',
+  bus_irregular: 'Нерегулярні автобуси',
+  passenger: 'Легкові',
+  other: 'Інша смуга',
+};
+export const LANE_ORDER: readonly LaneCategory[] = Object.keys(LANE_LABEL) as LaneCategory[];
 
 export type SourceStatus = 'ok' | 'degraded' | 'error' | 'disabled';
 

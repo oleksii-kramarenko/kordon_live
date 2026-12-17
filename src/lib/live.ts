@@ -1,11 +1,14 @@
 // Helpers for live_status.json data (demo rebasing, per-checkpoint index). Loading: ./liveStatus.ts → fetchLiveStatus().
 import {
+  LANE_ORDER,
   PUBLISHED_WAIT_KINDS,
   directionOf,
   waitKindMatches,
   type Direction,
+  type LaneCategory,
   type LiveData,
   type LiveItem,
+  type LiveLane,
   type LiveSource,
   type PublishedWaitKind,
   type SourceStatus,
@@ -31,6 +34,34 @@ const intOrNull = (v: unknown, max: number): number | null | undefined =>
   v === null ? null : typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : undefined;
 const shortText = (v: unknown, max: number): string | undefined =>
   typeof v === 'string' && v.trim().length >= 2 && v.length <= max ? v : undefined;
+
+/** Plain one-line text: no tags, no control characters, collapsed spaces, 2…max chars. */
+const plainText = (v: unknown, max: number): string | undefined => {
+  if (typeof v !== 'string' || v.length > max * 2) return undefined;
+  const t = v.replace(/[<>\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.length >= 2 ? t.slice(0, max) : undefined;
+};
+
+export const MAX_LANES = 60;
+
+/** One lane → LiveLane, or null. Older files have only label / vehicles_cnt / wait_min: the category is then "other". */
+export function sanitizeLane(x: unknown): LiveLane | null {
+  if (!x || typeof x !== 'object') return null;
+  const r = x as Record<string, unknown>;
+  const name = plainText(r.name ?? r.label, 120);
+  const vehicles = intOrNull(r.vehicles ?? r.vehicles_cnt ?? null, MAX_VEHICLES);
+  const wait = intOrNull(r.wait_min ?? null, MAX_WAIT_MIN);
+  if (!name || vehicles === undefined || wait === undefined) return null;
+  const category = LANE_ORDER.includes(r.lane_category as LaneCategory) ? (r.lane_category as LaneCategory) : 'other';
+  const lane: LiveLane = { name, category, vehicles, wait_min: wait };
+  const kind = r.wait_kind as PublishedWaitKind;
+  if (PUBLISHED_WAIT_KINDS.includes(kind) && waitKindMatches(kind, vehicles, wait)) lane.wait_kind = kind;
+  const meta = r.raw_meta && typeof r.raw_meta === 'object' ? (r.raw_meta as Record<string, unknown>) : {};
+  if (meta.paused === true) lane.paused = true;
+  const note = plainText(meta.notice, 120) ?? plainText(meta.additional, 120) ?? plainText(meta.status_raw, 120);
+  if (note && note !== name) lane.note = note;
+  return lane;
+}
 
 function sanitizeItem(x: unknown): LiveItem | null {
   if (!x || typeof x !== 'object') return null;
@@ -74,6 +105,10 @@ function sanitizeItem(x: unknown): LiveItem | null {
     item.trend_delta_3h = d;
     item.trend_delta_unit = r.trend_delta_unit === 'min' ? 'min' : 'vehicles';
   }
+  if (Array.isArray(r.lanes)) {
+    const lanes = r.lanes.slice(0, MAX_LANES).map(sanitizeLane).filter((l): l is LiveLane => l !== null);
+    if (lanes.length) item.lanes = lanes;
+  }
   return item;
 }
 
@@ -100,7 +135,7 @@ function sanitizeSource(x: unknown): LiveSource | null {
 
 /**
  * Validated copy of a parsed live_status.json, or null when the file itself is unusable.
- * Only the fields the site reads are kept (notes, lanes, etl are dropped; sources are normalised).
+ * Only the fields the site reads are kept (notes and etl are dropped; lanes and sources are normalised).
  * Unknown or missing fields never make the file unusable: older and newer files both load.
  */
 export function sanitizeLiveData(x: unknown): LiveData | null {

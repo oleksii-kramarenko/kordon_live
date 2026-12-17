@@ -74,13 +74,23 @@
       "lanes": [
         {
           "label": "Ягодин – Дорогуськ (для вантажівок ≥ 7,5 тонн)",
+          "name": "Ягодин – Дорогуськ (для вантажівок ≥ 7,5 тонн)",
+          "lane_category": "loaded_truck",
           "vehicles_cnt": 640,
-          "wait_min": 1575
+          "vehicles": 640,
+          "wait_min": 1575,
+          "wait_kind": "measured",
+          "source_lane_id": "101"
         },
         {
           "label": "Ягодин – Дорогуськ (для порожніх вантажівок ≥ 7,5 тонн)",
+          "name": "Ягодин – Дорогуськ (для порожніх вантажівок ≥ 7,5 тонн)",
+          "lane_category": "empty_truck",
           "vehicles_cnt": 910,
-          "wait_min": 3120
+          "vehicles": 910,
+          "wait_min": 3120,
+          "wait_kind": "measured",
+          "source_lane_id": "102"
         }
       ]
     },
@@ -95,7 +105,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:15:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Dorohusk · понад 7,5T DMC",
+          "name": "Dorohusk · понад 7,5T DMC",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 300,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-01",
@@ -134,7 +155,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:15:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Zosin · ≤7,5T DMC",
+          "name": "Zosin · ≤7,5T DMC",
+          "lane_category": "light_cargo",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 0,
+          "wait_kind": "under_one_hour"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-02",
@@ -173,7 +205,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:15:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Dołhobyczów · ≤7,5T DMC",
+          "name": "Dołhobyczów · ≤7,5T DMC",
+          "lane_category": "light_cargo",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 240,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-03",
@@ -212,7 +255,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:15:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Hrebenne · понад 7,5T DMC",
+          "name": "Hrebenne · понад 7,5T DMC",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 480,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-04",
@@ -251,7 +305,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:19:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Budomierz · ≤7,5T DMC",
+          "name": "Budomierz · ≤7,5T DMC",
+          "lane_category": "light_cargo",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 240,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-05",
@@ -294,13 +359,23 @@
       "lanes": [
         {
           "label": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
+          "name": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
+          "lane_category": "priority_cargo",
           "vehicles_cnt": 75,
-          "wait_min": 580
+          "vehicles": 75,
+          "wait_min": 580,
+          "wait_kind": "measured",
+          "source_lane_id": "103"
         },
         {
           "label": "Краківець – Корчова (для вантажівок ≥ 7,5 тонн)",
+          "name": "Краківець – Корчова (для вантажівок ≥ 7,5 тонн)",
+          "lane_category": "loaded_truck",
           "vehicles_cnt": 312,
-          "wait_min": 845
+          "vehicles": 312,
+          "wait_min": 845,
+          "wait_kind": "measured",
+          "source_lane_id": "104"
         }
       ]
     },
@@ -315,7 +390,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:19:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Korczowa · понад 7,5T DMC",
+          "name": "Korczowa · понад 7,5T DMC",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 1260,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-06",
@@ -368,7 +454,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:19:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Medyka · понад 7,5T DMC",
+          "name": "Medyka · понад 7,5T DMC",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 1080,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-07",
@@ -433,7 +530,18 @@
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
       "updated_at": "2026-12-16T19:19:00Z",
       "stale_after_min": 210,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Krościenko · ≤7,5T DMC",
+          "name": "Krościenko · ≤7,5T DMC",
+          "lane_category": "light_cargo",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 0,
+          "wait_kind": "under_one_hour"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-pl-09",
@@ -459,7 +567,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-01",
@@ -472,7 +594,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-01",
@@ -485,7 +621,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Záhony · виїзд з Угорщини: 60 perc",
+          "name": "Záhony · виїзд з Угорщини: 60 perc",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 60,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "60 perc"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-01",
@@ -498,7 +648,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Záhony · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-02",
@@ -511,7 +675,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Lónya · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Lónya · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-02",
@@ -524,7 +702,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Lónya · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Lónya · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-03",
@@ -537,7 +729,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Barabás · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Barabás · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-03",
@@ -550,7 +756,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Barabás · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Barabás · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-03",
@@ -563,7 +783,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Barabás · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Barabás · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-03",
@@ -576,7 +810,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Barabás · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Barabás · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -589,7 +837,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -602,7 +864,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -615,7 +891,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -628,7 +918,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -641,7 +945,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-04",
@@ -654,7 +972,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Beregsurány · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-05",
@@ -667,7 +999,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Tiszabecs · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Tiszabecs · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-05",
@@ -680,7 +1026,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Tiszabecs · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Tiszabecs · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-05",
@@ -693,7 +1053,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Tiszabecs · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Tiszabecs · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-05",
@@ -706,7 +1080,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Tiszabecs · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Tiszabecs · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "other",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-06",
@@ -719,7 +1107,21 @@
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Nagyhódos · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Nagyhódos · вʼїзд до Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-hu-06",
@@ -732,7 +1134,21 @@
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Nagyhódos · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "name": "Nagyhódos · виїзд з Угорщини: Nincs 15 percet meghaladó várakozás",
+          "lane_category": "passenger",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 15,
+          "wait_kind": "measured",
+          "raw_meta": {
+            "status_raw": "Nincs 15 percet meghaladó várakozás"
+          }
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-01",
@@ -771,7 +1187,18 @@
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Halmeu · вʼїзд до Румунії",
+          "name": "Halmeu · вʼїзд до Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 30,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-01",
@@ -784,7 +1211,18 @@
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Halmeu · виїзд з Румунії",
+          "name": "Halmeu · виїзд з Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 30,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-02",
@@ -801,13 +1239,21 @@
       "lanes": [
         {
           "label": "Sighetu Marmației · вʼїзд до Румунії",
+          "name": "Sighetu Marmației · вʼїзд до Румунії",
+          "lane_category": "passenger",
           "vehicles_cnt": null,
-          "wait_min": 10
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
         },
         {
           "label": "Sighetu Marmației II · вʼїзд до Румунії",
+          "name": "Sighetu Marmației II · вʼїзд до Румунії",
+          "lane_category": "passenger",
           "vehicles_cnt": null,
-          "wait_min": 10
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
         }
       ]
     },
@@ -826,13 +1272,21 @@
       "lanes": [
         {
           "label": "Sighetu Marmației · виїзд з Румунії",
+          "name": "Sighetu Marmației · виїзд з Румунії",
+          "lane_category": "passenger",
           "vehicles_cnt": null,
-          "wait_min": 10
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
         },
         {
           "label": "Sighetu Marmației II · виїзд з Румунії",
+          "name": "Sighetu Marmației II · виїзд з Румунії",
+          "lane_category": "passenger",
           "vehicles_cnt": null,
-          "wait_min": 10
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
         }
       ]
     },
@@ -847,7 +1301,18 @@
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Sighetu Marmației II · вʼїзд до Румунії",
+          "name": "Sighetu Marmației II · вʼїзд до Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-02",
@@ -860,7 +1325,18 @@
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Sighetu Marmației II · виїзд з Румунії",
+          "name": "Sighetu Marmației II · виїзд з Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 10,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-03",
@@ -925,7 +1401,18 @@
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Siret · вʼїзд до Румунії",
+          "name": "Siret · вʼїзд до Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 30,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-04",
@@ -938,7 +1425,18 @@
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Siret · виїзд з Румунії",
+          "name": "Siret · виїзд з Румунії",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": null,
+          "vehicles": null,
+          "wait_min": 120,
+          "wait_kind": "measured"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-ro-05",
@@ -977,7 +1475,19 @@
       "source_name": "єЧерга",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Сокиряни - Окниця (для вантажівок ≥ 3,5 тонн)",
+          "name": "Сокиряни - Окниця (для вантажівок ≥ 3,5 тонн)",
+          "lane_category": "loaded_truck",
+          "vehicles_cnt": 12,
+          "vehicles": 12,
+          "wait_min": 0,
+          "wait_kind": "unknown",
+          "source_lane_id": "105"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-md-11",
@@ -990,7 +1500,19 @@
       "source_name": "єЧерга",
       "updated_at": "2026-12-16T20:40:00Z",
       "stale_after_min": 120,
-      "trend": "stable"
+      "trend": "stable",
+      "lanes": [
+        {
+          "label": "Маяки-Удобне – Паланка. Автобуси",
+          "name": "Маяки-Удобне – Паланка. Автобуси",
+          "lane_category": "bus_irregular",
+          "vehicles_cnt": 0,
+          "vehicles": 0,
+          "wait_min": 0,
+          "wait_kind": "unknown",
+          "source_lane_id": "202"
+        }
+      ]
     },
     {
       "checkpoint_id": "ua-md-21",

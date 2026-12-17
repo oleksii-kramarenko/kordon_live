@@ -78,6 +78,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CHECKPOINTS = ROOT / "src" / "data" / "checkpoints.json"
 LIVE = ROOT / "public" / "data" / "live_status.json"
 HISTORY = ROOT / "data" / "queue_history.json"
+# Public 24-hour slice for the charts (src/scripts/history-chart.ts); data/queue_history.json stays the master copy.
+PUBLIC_HISTORY = ROOT / "public" / "data" / "queue_history.json"
+MAX_PUBLIC_HISTORY_BYTES = 400_000
 
 STALE_AFTER_MIN = 120
 # granica.gov.pl updates about every 3 h (≈ 8×/day), so its values stay fresh longer than the 30-min sources.
@@ -146,6 +149,12 @@ class Lane:
     label: str
     vehicles_cnt: int | None
     wait_min: int | None
+    # Narrow sub-queue (see LANE_CATEGORIES / classify_lane). None → classified from the label when published.
+    category: str | None = None
+    # The source's own id of the lane (єЧерга row id), as a string; None where the source has no ids.
+    source_lane_id: str | None = None
+    # Short, safe extra facts of the source (paused lane, notice text, raw status text, empty tanker, …).
+    meta: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -167,6 +176,91 @@ class SourceUnavailable(Exception):
 class SourceDisabled(SourceUnavailable):
     """The source is switched off on purpose (no public endpoint, required secret not set): status "disabled",
     never an alert. Subclass of SourceUnavailable, so older callers that catch that still work."""
+
+
+# --------------------------------------------------------------------------------------------------
+# Narrow sub-queues (lanes): category classifier
+# --------------------------------------------------------------------------------------------------
+#
+# Every lane a source publishes is kept in live_status.json → items[].lanes with a `lane_category`. A lane that does
+# not match any rule is never dropped: it becomes "other" and keeps its exact name. Order matters: the most specific
+# rule wins (a «порожній паливовоз» is a tanker; the «empty» fact is kept in raw_meta.empty).
+LANE_CATEGORIES = (
+    "empty_truck",     # порожні вантажівки / без вантажу
+    "loaded_truck",    # завантажені / ≥ 7,5 т / основна вантажна смуга
+    "light_cargo",     # малотоннажні: < 3,5 т, 3,5–7,5 т, ≤ 7,5 т
+    "tanker",          # паливовози / цистерни / наливні вантажі
+    "priority_cargo",  # товари 1–24 груп УКТЗЕД / швидкопсувні / живі тварини / гуманітарні / ADR
+    "bus_regular",     # регулярні рейси (за розкладом)
+    "bus_irregular",   # нерегулярні / туристичні автобуси
+    "passenger",       # легкові
+    "other",           # усе інше або нерозпізнане
+)
+MAX_LANES = 60  # sanity cap against a broken response (real crossings publish ≤ 6 lanes); never 8
+MAX_LANE_META = 6
+
+_EMPTY_RE = re.compile(r"порожн|без\s+вантаж|\bempty\b|pust[ey]|\büres|\bgoale?\b", re.I)
+_TANKER_RE = re.compile(r"паливовоз|цистерн|налив|tanker|cystern|tartály|cistern", re.I)
+_PRIORITY_RE = re.compile(
+    r"товари\s*1\s*[-–]\s*24|уктзед|швидкопсув|жив(их|і)\s+тварин|тварин|гуманітар|\badr\b|небезпечн|perishable|humanitar",
+    re.I,
+)
+_BUS_REG_RE = re.compile(r"за\s+розкладом|регулярн(?!о)|\bregular\b|menetrend", re.I)
+_BUS_IRREG_RE = re.compile(r"нерегулярн|туристич|чартер|irregular|tourist", re.I)
+_BUS_RE = re.compile(r"автобус|autokar|\bbus\b|busz|autocar", re.I)
+_CAR_RE = re.compile(r"легков|osobow|személy|autoturism|\bcars?\b|szgk", re.I)
+# Tonnage: «≤ 7,5», «до ≤ 7,5», «< 3,5», «3,5–7,5» → light cargo; «≥ 7,5», «> 7,5» → main (loaded) lane.
+_LIGHT_RE = re.compile(r"(≤|<=|<|до)\s*(3[,.]5|7[,.]5)|3[,.]5\s*[-–]\s*7[,.]5|малотонаж", re.I)
+_HEAVY_RE = re.compile(r"(≥|>=|>|понад)\s*7[,.]5|завантаж|loaded", re.I)
+_TRUCK_RE = re.compile(r"вантаж|ciężar|ciezar|camion|tgk|truck|teher", re.I)
+
+
+def classify_lane(label: str, vehicle_type: str | None = None, generic_bus: str = "other") -> str:
+    """lane_category of one lane from its name (any of the source languages) and the queue's vehicle type.
+    `generic_bus`: category of a bus lane without a qualifier (єЧерга's bus queue is the irregular one: its
+    scheduled lanes say «за розкладом»). Unknown lanes are "other", never dropped."""
+    s = label or ""
+    # The queue's vehicle type decides only when the source gives the lane no name of its own (RO, HU, granica cars);
+    # a named lane that matches nothing stays "other" instead of being passed off as the main lane.
+    bare = not s.strip()
+    if _TANKER_RE.search(s):
+        return "tanker"
+    if _PRIORITY_RE.search(s):
+        return "priority_cargo"
+    if _EMPTY_RE.search(s):
+        return "empty_truck"
+    if _BUS_RE.search(s) or _BUS_IRREG_RE.search(s) or (bare and vehicle_type == "bus"):
+        if _BUS_IRREG_RE.search(s):
+            return "bus_irregular"
+        if _BUS_REG_RE.search(s):
+            return "bus_regular"
+        return generic_bus
+    if _LIGHT_RE.search(s):
+        return "light_cargo"
+    if _HEAVY_RE.search(s):
+        return "loaded_truck"
+    if _TRUCK_RE.search(s) or (bare and vehicle_type == "truck"):
+        return "loaded_truck"  # the main truck lane of the crossing (no tonnage / empty qualifier)
+    if _CAR_RE.search(s) or (bare and vehicle_type == "car"):
+        return "passenger"
+    return "other"
+
+
+def lane_meta(raw: dict[str, Any]) -> dict[str, Any]:
+    """Safe raw_meta: at most MAX_LANE_META keys, strings cleaned to one line of ≤ 120 chars, no HTML."""
+    out: dict[str, Any] = {}
+    for k, v in raw.items():
+        if len(out) >= MAX_LANE_META or not isinstance(k, str) or not re.fullmatch(r"[a-z_]{2,24}", k):
+            continue
+        if isinstance(v, bool):
+            out[k] = v
+        elif isinstance(v, int) and 0 <= v <= MAX_WAIT_MIN:
+            out[k] = v
+        elif isinstance(v, str):
+            t = clean_text(re.sub(r"<[^>]*>", " ", v))
+            if len(t) >= 2:
+                out[k] = t
+    return out
 
 
 # --------------------------------------------------------------------------------------------------
@@ -431,6 +525,39 @@ def echerha_wait(row: dict) -> Any:
     return _first(row, WAIT_KEYS)
 
 
+def echerha_lane_id(row: dict) -> str | None:
+    v = row.get("id")
+    if isinstance(v, bool) or v is None:
+        return None
+    t = str(v).strip()
+    return t if re.fullmatch(r"[A-Za-z0-9_-]{1,40}", t) else None
+
+
+def _block_text(block: Any) -> str | None:
+    if isinstance(block, dict):
+        t = " ".join(str(block.get(k) or "") for k in ("label", "text")).strip()
+        return t or None
+    if isinstance(block, str):
+        return block or None
+    return None
+
+
+def echerha_lane_meta(row: dict, title: str) -> dict[str, Any]:
+    """Facts of an єЧерга lane that are not numbers: paused lane, the «notice» / «additional» texts of the timing
+    block (e.g. «Проїзд за розкладом»), and «empty» for empty tankers (classified as tanker)."""
+    meta: dict[str, Any] = {}
+    if row.get("is_paused") is True:
+        meta["paused"] = True
+    timing = row.get("timing") if isinstance(row.get("timing"), dict) else {}
+    for key in ("notice", "additional"):
+        t = _block_text(timing.get(key))
+        if t and "очікування" not in t.lower():
+            meta[key] = t
+    if _EMPTY_RE.search(title) and _TANKER_RE.search(title):
+        meta["empty"] = True
+    return lane_meta(meta)
+
+
 def _echerha_rows(payload: Any) -> list[dict]:
     rows = [d for d in _iter_dicts(payload) if isinstance(_first(d, NAME_KEYS), str)
             and LANE_SPLIT.search(_first(d, NAME_KEYS))]
@@ -508,7 +635,9 @@ def collect_echerha(ctx: Context) -> list[Observation]:
                 when = ctx.now
             if when.tzinfo is None:
                 when = when.replace(tzinfo=ZoneInfo("Europe/Kyiv"))
-            lane = Lane(label=title, vehicles_cnt=_to_int(_first(r, COUNT_KEYS)), wait_min=parse_duration_min(w, unit))
+            lane = Lane(label=title, vehicles_cnt=_to_int(_first(r, COUNT_KEYS)), wait_min=parse_duration_min(w, unit),
+                        category=classify_lane(title, vtype, generic_bus="bus_irregular"),
+                        source_lane_id=echerha_lane_id(r), meta=echerha_lane_meta(r, title))
             grouped.setdefault(cp["slug"], []).append((lane, when))
         if unmapped:
             log(f"  echerha/{vtype}: not one of the 43 checkpoints: {sorted(set(unmapped))}")
@@ -687,13 +816,16 @@ def parse_granica(raw: bytes, matcher: CheckpointMatcher, now: datetime) -> list
                 continue
             h, mi = hm[-1]
             lane_label = re.sub(r"\s*\d{1,3}:\d{2}\s*$", "", txt).strip()
+            # «>7,5T DMC» / «≤7,5T DMC»: clean_text() strips angle brackets, so keep the meaning in words / ≤ ≥.
+            lane_label = re.sub(r"\s*>=\s*", " ≥", re.sub(r"\s*<=\s*", " ≤", lane_label))
+            lane_label = re.sub(r"\s*>\s*", " понад ", re.sub(r"\s*<\s*", " до ", lane_label)).strip()
             out.append(Observation(
                 slug=cp["slug"], vehicle_type=vt, vehicles_cnt=None,
                 wait_min=int(h) * 60 + int(mi),
                 updated_at=when.astimezone(timezone.utc),
                 source_name=GRANICA_SOURCE,
                 lanes=[Lane(label=f"{name}{' · ' + lane_label if lane_label else ''}", vehicles_cnt=None,
-                            wait_min=int(h) * 60 + int(mi))],
+                            wait_min=int(h) * 60 + int(mi), category=classify_lane(lane_label, vt))],
                 direction="entry",  # WYJAZD Z RP: leaving Poland towards Ukraine
             ))
     if unmapped:
@@ -807,7 +939,8 @@ def collect_ro(ctx: Context) -> list[Observation]:
                 if wait is None:
                     continue  # «trafic suspendat temporar» or no value: no queue figure to show
                 per_dir.setdefault(dir_label, {}).setdefault((cp["slug"], vtype), []).append(
-                    Lane(label=f"{name} · {dir_label}", vehicles_cnt=None, wait_min=wait))
+                    Lane(label=f"{name} · {dir_label}", vehicles_cnt=None, wait_min=wait,
+                         category=classify_lane("", vtype)))
     if not per_dir:
         raise SourceUnavailable("; ".join(errors) or "politiadefrontiera.ro: no UA–RO crossing found")
     for e in errors:
@@ -945,7 +1078,8 @@ def collect_hu(ctx: Context) -> list[Observation]:
                 if wait is None:
                     continue
                 per_dir.setdefault(dir_label, {}).setdefault((cp["slug"], vt), []).append(
-                    Lane(label=f"{hu_name} · {dir_label}: {txt}", vehicles_cnt=None, wait_min=wait))
+                    Lane(label=f"{hu_name} · {dir_label}: {txt}", vehicles_cnt=None, wait_min=wait,
+                         category=classify_lane("", vt), meta=lane_meta({"status_raw": txt})))
     if unmapped:
         log(f"  hu: unmapped crossings: {unmapped}")
     return _split_directions(per_dir, {HU_DIRS["ki"]: ("entry", HU_SOURCE), HU_DIRS["be"]: ("exit", HU_SOURCE_IN)},
@@ -1097,6 +1231,8 @@ def validate_live(live: dict, checkpoints: list[dict]) -> list[str]:
             errs.append(f"{where}: trend")
         if "trend_delta_3h" in it and (not isinstance(it["trend_delta_3h"], int) or it.get("trend_delta_unit") not in ("vehicles", "min")):
             errs.append(f"{where}: trend_delta")
+        if "lanes" in it:
+            errs.extend(validate_lanes(it["lanes"], where))
     for s in live.get("sources", []):
         where = f"sources.{s.get('id')}"
         err = s.get("error")
@@ -1192,6 +1328,71 @@ def update_history(history: dict, obs: list[Observation], now: datetime) -> dict
     return {"updated_at": iso(now), "window_hours": HISTORY_HOURS, "series": series}
 
 
+def public_history(history: dict, now: datetime) -> dict:
+    """The last HISTORY_HOURS of data/queue_history.json in a compact form for the browser charts:
+    {"generated_at", "window_hours", "fields": ["t", "cnt", "wait"], "series": {"slug/type/direction": [[unix_s, cnt, wait], …]}}.
+    Facts only (measured points, no forecast). Thinned (every 2nd point) while larger than MAX_PUBLIC_HISTORY_BYTES."""
+    cutoff = now - timedelta(hours=HISTORY_HOURS)
+    series: dict[str, list[list[int | None]]] = {}
+    raw = history.get("series") if isinstance(history, dict) else None
+    for key, pts in sorted((raw or {}).items()):
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9-]{3,80}/(car|truck|bus)/(exit|entry)", key) or not isinstance(pts, list):
+            continue
+        rows = []
+        for p in pts:
+            if not valid_point(p):
+                continue
+            t = parse_iso(p["t"])
+            if t < cutoff or t > now + timedelta(minutes=10):
+                continue
+            rows.append([int(t.timestamp()), p.get("cnt"), p.get("wait")])
+        rows.sort(key=lambda r: r[0])
+        if rows:
+            series[key] = rows
+    doc = {"generated_at": iso(now), "window_hours": HISTORY_HOURS, "fields": ["t", "cnt", "wait"], "series": series}
+    while len(json.dumps(doc, separators=(",", ":"))) > MAX_PUBLIC_HISTORY_BYTES and any(len(v) > 2 for v in series.values()):
+        series = {k: (v[::2] + ([v[-1]] if len(v) % 2 == 0 else [])) if len(v) > 2 else v for k, v in series.items()}
+        doc["series"] = series
+    return doc
+
+
+def validate_public_history(doc: Any) -> list[str]:
+    """Errors of public/data/queue_history.json (mirrors publicHistorySchema in src/lib/schemas.ts)."""
+    errs: list[str] = []
+    if not isinstance(doc, dict) or not ISO_RE.match(str(doc.get("generated_at", ""))):
+        return ["generated_at"]
+    if doc.get("fields") != ["t", "cnt", "wait"]:
+        errs.append("fields")
+    series = doc.get("series")
+    if not isinstance(series, dict):
+        return errs + ["series"]
+    for k, rows in series.items():
+        if not re.fullmatch(r"[a-z0-9-]{3,80}/(car|truck|bus)/(exit|entry)", str(k)) or not isinstance(rows, list):
+            errs.append(f"series.{k}")
+            continue
+        for r in rows:
+            if (not isinstance(r, list) or len(r) != 3 or isinstance(r[0], bool) or not isinstance(r[0], int)
+                    or not _int_or_none(r[1], MAX_VEHICLES)[0] or not _int_or_none(r[2], MAX_WAIT_MIN)[0]):
+                errs.append(f"series.{k}: point {r!r}")
+                break
+    if len(json.dumps(doc, separators=(",", ":"))) > MAX_PUBLIC_HISTORY_BYTES:
+        errs.append("too large")
+    return errs
+
+
+def write_public_history(history: dict, now: datetime, path: Path | None = None) -> bool:
+    """Validated, atomic write of the public history slice; on a validation error the previous file stays."""
+    doc = public_history(history, now)
+    errs = validate_public_history(doc)
+    if errs:
+        log(f"  public history NOT written: {errs[:5]}")
+        return False
+    target = path or PUBLIC_HISTORY
+    write_atomic(target, json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
+    log(f"Wrote {target.name} ({sum(len(v) for v in doc['series'].values())} points)")
+    return True
+
+
 def compute_trend(points: list[dict], current: dict) -> tuple[str, int | None, str]:
     """Compare the current point with the one closest to 3 h earlier (accepted 1.5–3.5 h back).
 
@@ -1268,12 +1469,10 @@ def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str, str], Observ
             if delta is not None:
                 item["trend_delta_3h"] = int(delta)
                 item["trend_delta_unit"] = unit
-            if o and o.lanes and len(o.lanes) > 1:
-                item["lanes"] = [
-                    {"label": clean_text(l.label), "vehicles_cnt": l.vehicles_cnt, "wait_min": l.wait_min}
-                    for l in o.lanes
-                    if _int_or_none(l.vehicles_cnt, MAX_VEHICLES)[0] and _int_or_none(l.wait_min, MAX_WAIT_MIN)[0]
-                ][:20]
+            if o and o.lanes:
+                lanes = public_lanes(o)
+                if lanes:
+                    item["lanes"] = lanes
             items.append(item)
     return {
         "demo": False,
@@ -1285,6 +1484,73 @@ def build_live(checkpoints: list[dict], fresh: dict[tuple[str, str, str], Observ
         "sources": sources,
         "items": items,
     }
+
+
+def public_lanes(o: Observation) -> list[dict]:
+    """items[].lanes of one observation: every lane the source published (no top-N cut, only the MAX_LANES sanity cap),
+    each with its category, wait meaning and safe raw facts. The old keys (label, vehicles_cnt, wait_min) stay for
+    older readers; name = label, vehicles = vehicles_cnt. A single plain lane (one car figure) adds nothing and is
+    left out; a single lane with a category or a note (e.g. «≤ 7,5 т» on granica.gov.pl) is kept."""
+    out: list[dict] = []
+    for l in o.lanes:
+        if not (_int_or_none(l.vehicles_cnt, MAX_VEHICLES)[0] and _int_or_none(l.wait_min, MAX_WAIT_MIN)[0]):
+            continue
+        name = clean_text(l.label)
+        if len(name) < 2:
+            continue
+        cat = l.category if l.category in LANE_CATEGORIES else classify_lane(name, o.vehicle_type)
+        lane: dict[str, Any] = {
+            "label": name,
+            "name": name,
+            "lane_category": cat,
+            "vehicles_cnt": l.vehicles_cnt,
+            "vehicles": l.vehicles_cnt,
+            "wait_min": l.wait_min,
+            "wait_kind": classify_wait(o.source_name, l.vehicles_cnt, l.wait_min),
+        }
+        if l.source_lane_id:
+            lane["source_lane_id"] = clean_text(l.source_lane_id, 40)
+        meta = lane_meta(l.meta or {})
+        if meta:
+            lane["raw_meta"] = meta
+        out.append(lane)
+    if len(out) > MAX_LANES:
+        log(f"  {o.slug}/{o.vehicle_type}: {len(out)} lanes, more than MAX_LANES={MAX_LANES}; extra lanes dropped")
+        out = out[:MAX_LANES]
+    if len(out) == 1 and out[0]["lane_category"] in ("passenger", "other") and "raw_meta" not in out[0]:
+        return []
+    return out
+
+
+def validate_lanes(lanes: Any, where: str) -> list[str]:
+    """Errors of items[].lanes (optional field; mirrors liveLaneSchema in src/lib/schemas.ts)."""
+    if not isinstance(lanes, list) or len(lanes) > MAX_LANES:
+        return [f"{where}: lanes"]
+    errs: list[str] = []
+    for j, l in enumerate(lanes):
+        w = f"{where}.lanes[{j}]"
+        if not isinstance(l, dict):
+            errs.append(w)
+            continue
+        label = l.get("label")
+        if not isinstance(label, str) or not 2 <= len(label) <= MAX_TEXT or label != clean_text(label):
+            errs.append(f"{w}: label")
+        if "name" in l and l["name"] != label:
+            errs.append(f"{w}: name")
+        if "lane_category" in l and l["lane_category"] not in LANE_CATEGORIES:
+            errs.append(f"{w}: lane_category")
+        for k, hi in (("vehicles_cnt", MAX_VEHICLES), ("vehicles", MAX_VEHICLES), ("wait_min", MAX_WAIT_MIN)):
+            if k in l and not _int_or_none(l[k], hi)[0]:
+                errs.append(f"{w}: {k}")
+        if "wait_kind" in l and l["wait_kind"] not in WAIT_KINDS:
+            errs.append(f"{w}: wait_kind")
+        sid = l.get("source_lane_id")
+        if sid is not None and (not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", sid)):
+            errs.append(f"{w}: source_lane_id")
+        meta = l.get("raw_meta")
+        if meta is not None and (not isinstance(meta, dict) or meta != lane_meta(meta)):
+            errs.append(f"{w}: raw_meta")
+    return errs
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1469,10 +1735,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", type=Path, help="read saved responses from this directory (sends no alert)")
     ap.add_argument("--now", help="override current time (ISO, UTC), for tests")
     ap.add_argument("--no-alert", action="store_true", help="never send a Telegram alert")
+    ap.add_argument("--export-history", action="store_true",
+                    help="only write public/data/queue_history.json from data/queue_history.json, then exit")
     args = ap.parse_args(argv)
 
     t_start = time.monotonic()
     now = parse_iso(args.now) if args.now else utcnow()
+    if args.export_history:
+        hist = load_json(HISTORY, {"series": {}})
+        ref = parse_iso(hist["updated_at"]) if isinstance(hist, dict) and ISO_RE.match(str(hist.get("updated_at", ""))) and not args.now else now
+        return 0 if write_public_history(hist, ref) else 1
     checkpoints = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))
     ctx = Context(checkpoints=checkpoints, now=now, offline_dir=args.offline, matcher=CheckpointMatcher(checkpoints))
     only = set(args.only.split(",")) if args.only else None
@@ -1542,6 +1814,7 @@ def main(argv: list[str] | None = None) -> int:
     write_atomic(LIVE, json.dumps(live, ensure_ascii=False, indent=2) + "\n")
     write_atomic(HISTORY, json.dumps(history, ensure_ascii=False, separators=(",", ":")) + "\n")
     log(f"Wrote {LIVE.relative_to(ROOT)} and {HISTORY.relative_to(ROOT)}")
+    write_public_history(history, now)
     print(summary_line(sources, live, n_fresh, duration_ms, "written"), flush=True)
     return 0
 
