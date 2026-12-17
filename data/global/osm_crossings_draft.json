@@ -1,0 +1,5240 @@
+{
+  "generated_at": "2026-12-17T16:29:29Z",
+  "source": "osm_odbl",
+  "status": "draft — not used by the site, needs review",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "crossings": [
+    {
+      "pair": "RO-BG",
+      "id": "ro-bg-way368966079",
+      "side_a": {
+        "name": "RO",
+        "lat": 43.9979465,
+        "lon": 22.9317697,
+        "osm_id": "way/368966079",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "BG",
+        "lat": 44.0054874,
+        "lon": 22.9075369,
+        "osm_id": "node/1422985317",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BG"
+      },
+      "side_pair_distance_m": 2112,
+      "verified": false
+    },
+    {
+      "pair": "RO-MD",
+      "id": "ro-md-node314840726",
+      "side_a": {
+        "name": "RO",
+        "lat": 45.917398,
+        "lon": 28.1180106,
+        "osm_id": "node/314840726",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "MD",
+        "lat": 45.9168084,
+        "lon": 28.1252589,
+        "osm_id": "node/9757305673",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MD"
+      },
+      "side_pair_distance_m": 565,
+      "verified": false
+    },
+    {
+      "pair": "RO-MD",
+      "id": "ro-md-node11744937989",
+      "side_a": {
+        "name": "RO",
+        "lat": 46.4837351,
+        "lon": 28.2281271,
+        "osm_id": "node/11744937989",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "MD",
+        "lat": 46.4805874,
+        "lon": 28.2316392,
+        "osm_id": "way/1146470799",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MD"
+      },
+      "side_pair_distance_m": 441,
+      "verified": false
+    },
+    {
+      "pair": "RO-MD",
+      "id": "ro-md-node8222829543",
+      "side_a": {
+        "name": "Punctul de trecere a frontierei Galati Rutier",
+        "lat": 45.4692865,
+        "lon": 28.1879228,
+        "osm_id": "node/8222829543",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Punctul de trecere a frontierei „Giurgiulești - Galați“ (Rutier)",
+        "lat": 45.4732691,
+        "lon": 28.1989061,
+        "osm_id": "way/754761889",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MD"
+      },
+      "side_pair_distance_m": 964,
+      "verified": false
+    },
+    {
+      "pair": "RO-MD",
+      "id": "ro-md-way483683620",
+      "side_a": {
+        "name": "Vama Albița",
+        "lat": 46.7869844,
+        "lon": 28.1434359,
+        "osm_id": "way/483683620",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "MD",
+        "lat": 46.7939182,
+        "lon": 28.1620303,
+        "osm_id": "node/6773526159",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MD"
+      },
+      "side_pair_distance_m": 1612,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node6806450343",
+      "side_a": {
+        "name": "RO",
+        "lat": 44.6753641,
+        "lon": 22.5326531,
+        "osm_id": "node/6806450343",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Ђердап",
+        "lat": 44.6682879,
+        "lon": 22.5235641,
+        "osm_id": "node/8868738636",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 1066,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node4510291904",
+      "side_a": {
+        "name": "RO",
+        "lat": 45.4728849,
+        "lon": 20.8486611,
+        "osm_id": "node/4510291904",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "RS",
+        "lat": 45.4711384,
+        "lon": 20.8496389,
+        "osm_id": "node/6504556080",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 209,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node8868783131",
+      "side_a": {
+        "name": "RO",
+        "lat": 44.9016425,
+        "lon": 21.5618305,
+        "osm_id": "node/8868783131",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Калуђерово",
+        "lat": 44.9009799,
+        "lon": 21.5553505,
+        "osm_id": "node/1638244454",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 516,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node8875415191",
+      "side_a": {
+        "name": "Vălcani",
+        "lat": 45.9925491,
+        "lon": 20.3618468,
+        "osm_id": "node/8875415191",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Врбица",
+        "lat": 45.9914696,
+        "lon": 20.3576009,
+        "osm_id": "node/8875415190",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 349,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node6485723529",
+      "side_a": {
+        "name": "RO",
+        "lat": 45.752297,
+        "lon": 20.7009791,
+        "osm_id": "node/6485723529",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Српска Црња",
+        "lat": 45.7501629,
+        "lon": 20.7003028,
+        "osm_id": "node/599523042",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 243,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-way784043199",
+      "side_a": {
+        "name": "Punct de trecere a frontierei Stamora Moravița",
+        "lat": 45.2325024,
+        "lon": 21.2722166,
+        "osm_id": "way/784043199",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Ватин",
+        "lat": 45.2293714,
+        "lon": 21.2767173,
+        "osm_id": "node/1395848807",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 495,
+      "verified": false
+    },
+    {
+      "pair": "RO-RS",
+      "id": "ro-rs-node8875408613",
+      "side_a": {
+        "name": "Lunga",
+        "lat": 45.8780837,
+        "lon": 20.5772718,
+        "osm_id": "node/8875408613",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RO"
+      },
+      "side_b": {
+        "name": "Наково",
+        "lat": 45.8773135,
+        "lon": 20.5746862,
+        "osm_id": "node/8875423927",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 218,
+      "verified": false
+    },
+    {
+      "pair": "HU-RS",
+      "id": "hu-rs-node2094884001",
+      "side_a": {
+        "name": "HU",
+        "lat": 46.0364599,
+        "lon": 19.3805505,
+        "osm_id": "node/2094884001",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HU"
+      },
+      "side_b": {
+        "name": "RS",
+        "lat": 46.0348214,
+        "lon": 19.3809744,
+        "osm_id": "node/2094883935",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 185,
+      "verified": false
+    },
+    {
+      "pair": "HU-RS",
+      "id": "hu-rs-node877003825",
+      "side_a": {
+        "name": "HU",
+        "lat": 46.1793278,
+        "lon": 19.9829167,
+        "osm_id": "node/877003825",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HU"
+      },
+      "side_b": {
+        "name": "RS",
+        "lat": 46.1740034,
+        "lon": 19.9749273,
+        "osm_id": "node/1200021094",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 854,
+      "verified": false
+    },
+    {
+      "pair": "HU-RS",
+      "id": "hu-rs-node1614974601",
+      "side_a": {
+        "name": "Tiszasziget Border Crossing - EU citizens only",
+        "lat": 46.1583808,
+        "lon": 20.1163387,
+        "osm_id": "node/1614974601",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HU"
+      },
+      "side_b": {
+        "name": "Ђала (само за држављане ЕУ)",
+        "lat": 46.157459,
+        "lon": 20.1142206,
+        "osm_id": "node/1802535933",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 193,
+      "verified": false
+    },
+    {
+      "pair": "HU-RS",
+      "id": "hu-rs-node5327957594",
+      "side_a": {
+        "name": "HU",
+        "lat": 46.1682843,
+        "lon": 19.557637,
+        "osm_id": "node/5327957594",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HU"
+      },
+      "side_b": {
+        "name": "Келебија",
+        "lat": 46.1668993,
+        "lon": 19.5611232,
+        "osm_id": "node/974126078",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "RS"
+      },
+      "side_pair_distance_m": 310,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node4221393261",
+      "side_a": {
+        "name": "Granični prijelaz Užljebić",
+        "lat": 44.7060056,
+        "lon": 15.9314835,
+        "osm_id": "node/4221393261",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Ripač",
+        "lat": 44.7138462,
+        "lon": 15.9280583,
+        "osm_id": "node/1983711921",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 913,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node4374932148",
+      "side_a": {
+        "name": "Granični prijelaz Kordunski Ljeskovac (HR)",
+        "lat": 44.9755338,
+        "lon": 15.7825627,
+        "osm_id": "node/4374932148",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Tržačka Raštela (BIH)",
+        "lat": 44.9755964,
+        "lon": 15.7835128,
+        "osm_id": "node/14063423216",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 75,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node2337013143",
+      "side_a": {
+        "name": "Granični prijelaz za pogranični promet Bogovolja",
+        "lat": 45.0625991,
+        "lon": 15.7434812,
+        "osm_id": "node/2337013143",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Hadžin Potok",
+        "lat": 45.0623479,
+        "lon": 15.7446811,
+        "osm_id": "node/2135304417",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 98,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node132727143",
+      "side_a": {
+        "name": "Velika Kladuša - Maljevac",
+        "lat": 45.1975686,
+        "lon": 15.7923039,
+        "osm_id": "node/132727143",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Zagrad",
+        "lat": 45.1765706,
+        "lon": 15.7778443,
+        "osm_id": "node/4374932172",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 2595,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node9236040812",
+      "side_a": {
+        "name": "Granični prijelaz Dvor",
+        "lat": 45.0500964,
+        "lon": 16.3719101,
+        "osm_id": "node/9236040812",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prelaz Novi Grad",
+        "lat": 45.049216,
+        "lon": 16.373952,
+        "osm_id": "node/2912612593",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 188,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node5805855790",
+      "side_a": {
+        "name": "Granični prijelaz Gunja",
+        "lat": 44.8866936,
+        "lon": 18.8143605,
+        "osm_id": "node/5805855790",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prelaz Brčko",
+        "lat": 44.8788747,
+        "lon": 18.8101438,
+        "osm_id": "node/363516909",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 931,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node5032468740",
+      "side_a": {
+        "name": "Granični prijelaz Hrvatska Dubica",
+        "lat": 45.1863662,
+        "lon": 16.8091876,
+        "osm_id": "node/5032468740",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prelaz Kozarska Dubica",
+        "lat": 45.1842428,
+        "lon": 16.8088443,
+        "osm_id": "node/5032468749",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 238,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node1565697342",
+      "side_a": {
+        "name": "Granični prijelaz Svilaj",
+        "lat": 45.1147036,
+        "lon": 18.3218336,
+        "osm_id": "node/1565697342",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Svilaj",
+        "lat": 45.1015632,
+        "lon": 18.304046,
+        "osm_id": "node/6642053617",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 2021,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node6274981494",
+      "side_a": {
+        "name": "Granični prijelaz Slavonski Šamac",
+        "lat": 45.066243,
+        "lon": 18.4964299,
+        "osm_id": "node/6274981494",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "BA",
+        "lat": 45.0577205,
+        "lon": 18.4911563,
+        "osm_id": "node/2985699833",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 1034,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node1049808507",
+      "side_a": {
+        "name": "HR",
+        "lat": 45.0463096,
+        "lon": 18.7033605,
+        "osm_id": "node/1049808507",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Orašje",
+        "lat": 45.031339,
+        "lon": 18.7017143,
+        "osm_id": "node/5429426930",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 1670,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node700181662",
+      "side_a": {
+        "name": "Granični prijelaz Stara Gradiška",
+        "lat": 45.1510796,
+        "lon": 17.2462787,
+        "osm_id": "node/700181662",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "BA",
+        "lat": 45.1471637,
+        "lon": 17.2541658,
+        "osm_id": "node/33086216",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 756,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node78468446",
+      "side_a": {
+        "name": "Granični prijelaz Slavonski Brod",
+        "lat": 45.1567938,
+        "lon": 18.0021663,
+        "osm_id": "node/78468446",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prelaz Brod",
+        "lat": 45.1462242,
+        "lon": 18.0059127,
+        "osm_id": "node/1588412042",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 1211,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node11453332824",
+      "side_a": {
+        "name": "Granični prijelaz Prud",
+        "lat": 43.1043645,
+        "lon": 17.6072608,
+        "osm_id": "node/11453332824",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Zvirići",
+        "lat": 43.1052262,
+        "lon": 17.6065039,
+        "osm_id": "node/356953368",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 114,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node6942922089",
+      "side_a": {
+        "name": "Granični prijelaz Nova Sela",
+        "lat": 43.1235358,
+        "lon": 17.5639603,
+        "osm_id": "node/6942922089",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Bijača",
+        "lat": 43.1233777,
+        "lon": 17.5748846,
+        "osm_id": "node/2424868071",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 887,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node9455453559",
+      "side_a": {
+        "name": "Granični prijelaz Brgat Gornji",
+        "lat": 42.6521938,
+        "lon": 18.1590742,
+        "osm_id": "node/9455453559",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Ivanica - Brgat I",
+        "lat": 42.6591895,
+        "lon": 18.1630133,
+        "osm_id": "node/429481068",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 842,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node2225638549",
+      "side_a": {
+        "name": "Granični prijelaz Dvorine",
+        "lat": 43.5563669,
+        "lon": 17.0411827,
+        "osm_id": "node/2225638549",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Vinica",
+        "lat": 43.5593931,
+        "lon": 17.0467534,
+        "osm_id": "node/2225638560",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 561,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node285487726",
+      "side_a": {
+        "name": "Granični prijelaz Aržano",
+        "lat": 43.5977758,
+        "lon": 16.984804,
+        "osm_id": "node/285487726",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "BA",
+        "lat": 43.6064619,
+        "lon": 16.9914891,
+        "osm_id": "node/285487840",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 1106,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node12495846131",
+      "side_a": {
+        "name": "Granični prelaz Drinovačko Brdo - Slivno",
+        "lat": 43.3186504,
+        "lon": 17.296398,
+        "osm_id": "node/12495846131",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prelaz Drinovačko Brdo - Slivno",
+        "lat": 43.3190258,
+        "lon": 17.2982783,
+        "osm_id": "node/12685956896",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 158,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node307107625",
+      "side_a": {
+        "name": "Granični prijelaz Vinjani Donji",
+        "lat": 43.4222365,
+        "lon": 17.2743073,
+        "osm_id": "node/307107625",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Gorica",
+        "lat": 43.4220086,
+        "lon": 17.275562,
+        "osm_id": "node/1983711890",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 104,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node6699500580",
+      "side_a": {
+        "name": "Granični prijelaz Vinjani Gornji",
+        "lat": 43.4601716,
+        "lon": 17.2845117,
+        "osm_id": "node/6699500580",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "Granični prijelaz Osoje",
+        "lat": 43.460299,
+        "lon": 17.2859427,
+        "osm_id": "node/1258811730",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 116,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node1811351982",
+      "side_a": {
+        "name": "Granični prijelaz Podprolog / Prolog",
+        "lat": 43.1908696,
+        "lon": 17.42754,
+        "osm_id": "node/1811351982",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "BA",
+        "lat": 43.1906337,
+        "lon": 17.4287053,
+        "osm_id": "way/1193753394",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 98,
+      "verified": false
+    },
+    {
+      "pair": "HR-BA",
+      "id": "hr-ba-node471034612",
+      "side_a": {
+        "name": "Gabela Polje II - Gabela",
+        "lat": 43.0536299,
+        "lon": 17.6602606,
+        "osm_id": "node/471034612",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "HR"
+      },
+      "side_b": {
+        "name": "BA",
+        "lat": 43.0536465,
+        "lon": 17.6605587,
+        "osm_id": "node/1922013754",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BA"
+      },
+      "side_pair_distance_m": 24,
+      "verified": false
+    },
+    {
+      "pair": "BG-TR",
+      "id": "bg-tr-node6699211645",
+      "side_a": {
+        "name": "BG",
+        "lat": 41.7173978,
+        "lon": 26.351138,
+        "osm_id": "node/6699211645",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BG"
+      },
+      "side_b": {
+        "name": "TR",
+        "lat": 41.7174002,
+        "lon": 26.3577768,
+        "osm_id": "node/1064597715",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "TR"
+      },
+      "side_pair_distance_m": 551,
+      "verified": false
+    },
+    {
+      "pair": "BG-TR",
+      "id": "bg-tr-node6291760774",
+      "side_a": {
+        "name": "BG",
+        "lat": 41.9611624,
+        "lon": 26.6053447,
+        "osm_id": "node/6291760774",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BG"
+      },
+      "side_b": {
+        "name": "TR",
+        "lat": 41.9581624,
+        "lon": 26.61095,
+        "osm_id": "node/12834781792",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "TR"
+      },
+      "side_pair_distance_m": 571,
+      "verified": false
+    },
+    {
+      "pair": "BG-TR",
+      "id": "bg-tr-node2894116379",
+      "side_a": {
+        "name": "BG",
+        "lat": 41.9699529,
+        "lon": 27.4615382,
+        "osm_id": "node/2894116379",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "BG"
+      },
+      "side_b": {
+        "name": "TR",
+        "lat": 41.9676554,
+        "lon": 27.459075,
+        "osm_id": "node/13137550499",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "TR"
+      },
+      "side_pair_distance_m": 327,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node10079769566",
+      "side_a": {
+        "name": "US",
+        "lat": 32.461266,
+        "lon": -114.6988047,
+        "osm_id": "node/10079769566",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 32.4570359,
+        "lon": -114.7013467,
+        "osm_id": "node/10081288819",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 527,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node8168055467",
+      "side_a": {
+        "name": "US",
+        "lat": 32.7184603,
+        "lon": -114.72797,
+        "osm_id": "node/8168055467",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 32.7181328,
+        "lon": -114.7285907,
+        "osm_id": "node/10239575611",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 69,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node2965428068",
+      "side_a": {
+        "name": "US",
+        "lat": 31.8804437,
+        "lon": -112.8169053,
+        "osm_id": "node/2965428068",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Immagration Mexicano y Aduanas de Sonoyta",
+        "lat": 31.879749,
+        "lon": -112.8178993,
+        "osm_id": "node/175263242",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 122,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node1433047923",
+      "side_a": {
+        "name": "US",
+        "lat": 31.4832822,
+        "lon": -111.5444049,
+        "osm_id": "node/1433047923",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.48242,
+        "lon": -111.5446849,
+        "osm_id": "node/1433047893",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 99,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node4334643028",
+      "side_a": {
+        "name": "US",
+        "lat": 31.3344267,
+        "lon": -109.9479861,
+        "osm_id": "node/4334643028",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.3338646,
+        "lon": -109.9484461,
+        "osm_id": "node/8168043056",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 76,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node5668222287",
+      "side_a": {
+        "name": "US",
+        "lat": 31.3348578,
+        "lon": -108.5302915,
+        "osm_id": "node/5668222287",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.3326594,
+        "lon": -108.5301048,
+        "osm_id": "node/5668237675",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 245,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node4158749721",
+      "side_a": {
+        "name": "US",
+        "lat": 31.3340065,
+        "lon": -110.9647174,
+        "osm_id": "node/4158749721",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.3322342,
+        "lon": -110.9656956,
+        "osm_id": "node/1063025415",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 218,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node10089265504",
+      "side_a": {
+        "name": "US",
+        "lat": 31.3343963,
+        "lon": -109.5603966,
+        "osm_id": "node/10089265504",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Aduana Agua Prieta",
+        "lat": 31.3336986,
+        "lon": -109.5608062,
+        "osm_id": "way/409040326",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 87,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node12942881830",
+      "side_a": {
+        "name": "Puerto Palomas Port of Entry",
+        "lat": 31.7848058,
+        "lon": -107.6278479,
+        "osm_id": "node/12942881830",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Aduanas y Immagration Mexicano, Puerto Palomas",
+        "lat": 31.7835352,
+        "lon": -107.6275791,
+        "osm_id": "node/2988482408",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 144,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node3725455115",
+      "side_a": {
+        "name": "US",
+        "lat": 29.5620504,
+        "lon": -104.391631,
+        "osm_id": "node/3725455115",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Aduana Ojinaga",
+        "lat": 29.5597589,
+        "lon": -104.3966,
+        "osm_id": "node/1502135681",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 544,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node9395663120",
+      "side_a": {
+        "name": "Fort Hancock Port of Entry",
+        "lat": 31.2746898,
+        "lon": -105.8534466,
+        "osm_id": "node/9395663120",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.2718309,
+        "lon": -105.855718,
+        "osm_id": "node/10079716662",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 384,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node12606540273",
+      "side_a": {
+        "name": "US",
+        "lat": 31.7852106,
+        "lon": -106.6800302,
+        "osm_id": "node/12606540273",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.7831335,
+        "lon": -106.6793197,
+        "osm_id": "node/12977678000",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 241,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node5801925353",
+      "side_a": {
+        "name": "US",
+        "lat": 31.669477,
+        "lon": -106.3346537,
+        "osm_id": "node/5801925353",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.6688222,
+        "lon": -106.339625,
+        "osm_id": "node/10089266865",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 476,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node13816855489",
+      "side_a": {
+        "name": "Paseo del Norte Port of Entry",
+        "lat": 31.7496548,
+        "lon": -106.4863479,
+        "osm_id": "node/13816855489",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.7466781,
+        "lon": -106.4830269,
+        "osm_id": "node/4343684039",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 456,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node1501776501",
+      "side_a": {
+        "name": "Cordova Port of Entry",
+        "lat": 31.7668844,
+        "lon": -106.4511898,
+        "osm_id": "node/1501776501",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Aduanas e Inmigracion Mexicano, Cd. Juárez",
+        "lat": 31.7626654,
+        "lon": -106.4515179,
+        "osm_id": "node/1501776522",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 470,
+      "verified": false
+    },
+    {
+      "pair": "US-MX",
+      "id": "us-mx-node4783798524",
+      "side_a": {
+        "name": "US",
+        "lat": 31.4351378,
+        "lon": -106.1427285,
+        "osm_id": "node/4783798524",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "MX",
+        "lat": 31.4333148,
+        "lon": -106.1531458,
+        "osm_id": "node/4783788764",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "MX"
+      },
+      "side_pair_distance_m": 1009,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node9311639661",
+      "side_a": {
+        "name": "US",
+        "lat": 49.0013321,
+        "lon": -123.0683595,
+        "osm_id": "node/9311639661",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 49.0022372,
+        "lon": -123.0680348,
+        "osm_id": "node/9311639792",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 103,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10701128107",
+      "side_a": {
+        "name": "Port of Entry - Danville",
+        "lat": 49.0000068,
+        "lon": -118.5036346,
+        "osm_id": "node/10701128107",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Carson",
+        "lat": 49.0001146,
+        "lon": -118.5033226,
+        "osm_id": "node/10701128482",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 26,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node127377732",
+      "side_a": {
+        "name": "Port of Entry - Porthill",
+        "lat": 48.9992169,
+        "lon": -116.499149,
+        "osm_id": "node/127377732",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Rykerts",
+        "lat": 49.0020261,
+        "lon": -116.5003233,
+        "osm_id": "node/5737190561",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 324,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node8288274962",
+      "side_a": {
+        "name": "Port of Entry - Blaine",
+        "lat": 49.0019216,
+        "lon": -122.7381959,
+        "osm_id": "node/8288274962",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Pacific Highway",
+        "lat": 49.0030041,
+        "lon": -122.7349252,
+        "osm_id": "node/4426775232",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 267,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10695453055",
+      "side_a": {
+        "name": "US",
+        "lat": 49.0016648,
+        "lon": -122.4860068,
+        "osm_id": "node/10695453055",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 49.002812,
+        "lon": -122.4845786,
+        "osm_id": "way/1149817866",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 165,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4977594208",
+      "side_a": {
+        "name": "Port of Entry - Sumas",
+        "lat": 49.0019124,
+        "lon": -122.2653834,
+        "osm_id": "node/4977594208",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Abbotsford-Huntington (817)",
+        "lat": 49.002618,
+        "lon": -122.2652965,
+        "osm_id": "node/6407203165",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 79,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node5669949406",
+      "side_a": {
+        "name": "Port of Entry - Nighthawk",
+        "lat": 48.9999664,
+        "lon": -119.669104,
+        "osm_id": "node/5669949406",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Chopaka",
+        "lat": 49.0010362,
+        "lon": -119.670997,
+        "osm_id": "node/9252029419",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 182,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10701248285",
+      "side_a": {
+        "name": "Port of Entry - Oroville",
+        "lat": 48.9999454,
+        "lon": -119.4627575,
+        "osm_id": "node/10701248285",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Osoyoos",
+        "lat": 49.0004653,
+        "lon": -119.4627656,
+        "osm_id": "node/10702095882",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 58,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1106240952",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9995352,
+        "lon": -118.7613831,
+        "osm_id": "way/1106240952",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Midway",
+        "lat": 49.0004841,
+        "lon": -118.7611903,
+        "osm_id": "node/5669998960",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 106,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1150353165",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9994224,
+        "lon": -118.224345,
+        "osm_id": "way/1150353165",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 49.0004521,
+        "lon": -118.2236895,
+        "osm_id": "way/296989409",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 124,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node2626540348",
+      "side_a": {
+        "name": "Port of Entry - Frontier",
+        "lat": 48.9997761,
+        "lon": -117.8321257,
+        "osm_id": "node/2626540348",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 49.0010994,
+        "lon": -117.831779,
+        "osm_id": "way/1150365449",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 149,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1150882153",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9986981,
+        "lon": -117.6288193,
+        "osm_id": "way/1150882153",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Waneta",
+        "lat": 49.0008626,
+        "lon": -117.6247116,
+        "osm_id": "node/5813504085",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 384,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10706443682",
+      "side_a": {
+        "name": "Port of Entry - Metaline Falls",
+        "lat": 48.9995451,
+        "lon": -117.3001106,
+        "osm_id": "node/10706443682",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Nelway",
+        "lat": 49.0001749,
+        "lon": -117.2994698,
+        "osm_id": "node/10706463063",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 84,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10706497911",
+      "side_a": {
+        "name": "Port of Entry - Eastport",
+        "lat": 49.0001131,
+        "lon": -116.1816513,
+        "osm_id": "node/10706497911",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Kingsgate",
+        "lat": 49.0010488,
+        "lon": -116.180745,
+        "osm_id": "node/10705172260",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 123,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node5674462778",
+      "side_a": {
+        "name": "Port of Entry - Roosville",
+        "lat": 48.9987462,
+        "lon": -115.0571222,
+        "osm_id": "node/5674462778",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Port of Entry - Roosville",
+        "lat": 49.0001163,
+        "lon": -115.0550543,
+        "osm_id": "node/1069982050",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 214,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1151024690",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9968636,
+        "lon": -113.6602222,
+        "osm_id": "way/1151024690",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9980172,
+        "lon": -113.6609785,
+        "osm_id": "node/10678828523",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 140,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10678750512",
+      "side_a": {
+        "name": "Piegan Border Station",
+        "lat": 48.9970743,
+        "lon": -113.3802906,
+        "osm_id": "node/10678750512",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9989023,
+        "lon": -113.3789495,
+        "osm_id": "way/1151029456",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 226,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node5674892201",
+      "side_a": {
+        "name": "US",
+        "lat": 48.996856,
+        "lon": -112.7887072,
+        "osm_id": "node/5674892201",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9995855,
+        "lon": -112.7879657,
+        "osm_id": "way/1147679785",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 308,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1147658994",
+      "side_a": {
+        "name": "Secondary Inspection",
+        "lat": 48.9974197,
+        "lon": -111.9601991,
+        "osm_id": "way/1147658994",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9987354,
+        "lon": -111.9600041,
+        "osm_id": "node/364551748",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 147,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node13986861109",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9960354,
+        "lon": -111.2592878,
+        "osm_id": "node/13986861109",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9976468,
+        "lon": -111.2576373,
+        "osm_id": "node/2057537713",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 216,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node43142646",
+      "side_a": {
+        "name": "US",
+        "lat": 48.9977606,
+        "lon": -110.2155438,
+        "osm_id": "node/43142646",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 48.9994981,
+        "lon": -110.2158819,
+        "osm_id": "node/5675061788",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 195,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10303103360",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0035302,
+        "lon": -73.6019751,
+        "osm_id": "node/10303103360",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0047692,
+        "lon": -73.6033523,
+        "osm_id": "node/11047172990",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 175,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node1895593802",
+      "side_a": {
+        "name": "US",
+        "lat": 45.015371,
+        "lon": -72.8257615,
+        "osm_id": "node/1895593802",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0166594,
+        "lon": -72.8251345,
+        "osm_id": "node/1895593805",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 152,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node1682615114",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0056612,
+        "lon": -72.1418365,
+        "osm_id": "node/1682615114",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0059548,
+        "lon": -72.1419016,
+        "osm_id": "node/1688728188",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 33,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node12574510905",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0127244,
+        "lon": -71.5059145,
+        "osm_id": "node/12574510905",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0145418,
+        "lon": -71.5051309,
+        "osm_id": "node/1187490850",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 211,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10255544897",
+      "side_a": {
+        "name": "US",
+        "lat": 45.252679,
+        "lon": -71.2046323,
+        "osm_id": "node/10255544897",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.2537748,
+        "lon": -71.205461,
+        "osm_id": "node/970659697",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 138,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4317786894",
+      "side_a": {
+        "name": "US",
+        "lat": 45.3786373,
+        "lon": -70.8069263,
+        "osm_id": "node/4317786894",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.3787154,
+        "lon": -70.8086341,
+        "osm_id": "node/4317786896",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 134,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10225751522",
+      "side_a": {
+        "name": "US",
+        "lat": 46.5456723,
+        "lon": -70.0275284,
+        "osm_id": "node/10225751522",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.5463949,
+        "lon": -70.0317917,
+        "osm_id": "node/10225751524",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 336,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10173676617",
+      "side_a": {
+        "name": "US",
+        "lat": 45.5684239,
+        "lon": -67.4295288,
+        "osm_id": "node/10173676617",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.5682046,
+        "lon": -67.4275983,
+        "osm_id": "node/10173676618",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 152,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node12963597838",
+      "side_a": {
+        "name": "Houlton Port of Entry",
+        "lat": 46.1346141,
+        "lon": -67.7824905,
+        "osm_id": "node/12963597838",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.1376702,
+        "lon": -67.7784238,
+        "osm_id": "node/10173709949",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 462,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10173766242",
+      "side_a": {
+        "name": "US",
+        "lat": 46.3175561,
+        "lon": -67.7827359,
+        "osm_id": "node/10173766242",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.3173541,
+        "lon": -67.7822201,
+        "osm_id": "node/1635978797",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 46,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4913790979",
+      "side_a": {
+        "name": "US",
+        "lat": 46.4502478,
+        "lon": -67.7854454,
+        "osm_id": "node/4913790979",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.4504339,
+        "lon": -67.7837127,
+        "osm_id": "node/4913790976",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 134,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node1934632795",
+      "side_a": {
+        "name": "US",
+        "lat": 47.4496852,
+        "lon": -69.2347431,
+        "osm_id": "node/1934632795",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 47.4562135,
+        "lon": -69.228362,
+        "osm_id": "node/4691589433",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 870,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node11393207705",
+      "side_a": {
+        "name": "US",
+        "lat": 46.7656908,
+        "lon": -67.7900819,
+        "osm_id": "node/11393207705",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.7648975,
+        "lon": -67.788454,
+        "osm_id": "node/11393207709",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 152,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10748581916",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0017214,
+        "lon": -73.7563363,
+        "osm_id": "node/10748581916",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0034084,
+        "lon": -73.7563015,
+        "osm_id": "node/1894595815",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 188,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node7697726455",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0065492,
+        "lon": -73.4531853,
+        "osm_id": "node/7697726455",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0093105,
+        "lon": -73.4521898,
+        "osm_id": "node/10750370280",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 317,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4689549824",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0009566,
+        "lon": -73.3675327,
+        "osm_id": "node/4689549824",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0126198,
+        "lon": -73.3706311,
+        "osm_id": "node/4689549825",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 1320,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10303089057",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0128243,
+        "lon": -73.2124329,
+        "osm_id": "node/10303089057",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0134329,
+        "lon": -73.2113631,
+        "osm_id": "node/11032791558",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 108,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1156434715",
+      "side_a": {
+        "name": "Highgate Springs–St. Armand/Philipsburg Border Crossing",
+        "lat": 45.0129418,
+        "lon": -73.0858326,
+        "osm_id": "way/1156434715",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0165512,
+        "lon": -73.0846808,
+        "osm_id": "way/1156797675",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 411,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1157253234",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0125509,
+        "lon": -72.9780181,
+        "osm_id": "way/1157253234",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0146461,
+        "lon": -72.9778488,
+        "osm_id": "node/1895591386",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 233,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4664166697",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0137929,
+        "lon": -72.6627578,
+        "osm_id": "node/4664166697",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0155304,
+        "lon": -72.6624161,
+        "osm_id": "node/10763295242",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 195,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4687990593",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0110703,
+        "lon": -72.5877055,
+        "osm_id": "node/4687990593",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0130373,
+        "lon": -72.5871589,
+        "osm_id": "node/4687990607",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 223,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way508191713",
+      "side_a": {
+        "name": "US",
+        "lat": 45.00649,
+        "lon": -72.416163,
+        "osm_id": "way/508191713",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0081894,
+        "lon": -72.4165486,
+        "osm_id": "node/10764522225",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 191,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4382789200",
+      "side_a": {
+        "name": "US",
+        "lat": 45.0047228,
+        "lon": -72.0895281,
+        "osm_id": "node/4382789200",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.0064891,
+        "lon": -72.0876009,
+        "osm_id": "node/2887135749",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 248,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node12600985103",
+      "side_a": {
+        "name": "US",
+        "lat": 45.010343,
+        "lon": -71.7941421,
+        "osm_id": "node/12600985103",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.013687,
+        "lon": -71.7906734,
+        "osm_id": "node/11062253573",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 461,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10770133638",
+      "side_a": {
+        "name": "Canaan",
+        "lat": 45.0119799,
+        "lon": -71.5597975,
+        "osm_id": "node/10770133638",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "Hereford",
+        "lat": 45.0130551,
+        "lon": -71.5605425,
+        "osm_id": "node/10770163210",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 133,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node4844523418",
+      "side_a": {
+        "name": "US",
+        "lat": 45.8054267,
+        "lon": -70.3960097,
+        "osm_id": "node/4844523418",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.8064259,
+        "lon": -70.3972363,
+        "osm_id": "node/4987185172",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 146,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node5000070487",
+      "side_a": {
+        "name": "US",
+        "lat": 45.1694225,
+        "lon": -67.2964981,
+        "osm_id": "node/5000070487",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.1705769,
+        "lon": -67.2970301,
+        "osm_id": "node/8446907561",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 135,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10173688960",
+      "side_a": {
+        "name": "US",
+        "lat": 45.8170088,
+        "lon": -67.7815241,
+        "osm_id": "node/10173688960",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 45.8165947,
+        "lon": -67.7794263,
+        "osm_id": "node/10173688964",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 169,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node10227690736",
+      "side_a": {
+        "name": "US",
+        "lat": 47.2483637,
+        "lon": -68.6026193,
+        "osm_id": "node/10227690736",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 47.2505238,
+        "lon": -68.6054428,
+        "osm_id": "node/12604114165",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 321,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way1112413045",
+      "side_a": {
+        "name": "US",
+        "lat": 47.3571725,
+        "lon": -68.334563,
+        "osm_id": "way/1112413045",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 47.3617594,
+        "lon": -68.3284653,
+        "osm_id": "node/7090735647",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 686,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node101667723",
+      "side_a": {
+        "name": "US",
+        "lat": 46.6003309,
+        "lon": -67.7882696,
+        "osm_id": "node/101667723",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 46.6002232,
+        "lon": -67.7876423,
+        "osm_id": "node/7127080786",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 49,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node6600819772",
+      "side_a": {
+        "name": "US",
+        "lat": 46.9245894,
+        "lon": -67.78985,
+        "osm_id": "node/6600819772",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CBSA-ASFC",
+        "lat": 46.9245962,
+        "lon": -67.789199,
+        "osm_id": "way/1364560671",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 49,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-way642395514",
+      "side_a": {
+        "name": "USCBP",
+        "lat": 47.0630829,
+        "lon": -67.7909723,
+        "osm_id": "way/642395514",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CBSA-ASFC",
+        "lat": 47.059562,
+        "lon": -67.7894783,
+        "osm_id": "way/642365852",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 408,
+      "verified": false
+    },
+    {
+      "pair": "US-CA",
+      "id": "us-ca-node11393215233",
+      "side_a": {
+        "name": "US",
+        "lat": 47.1576608,
+        "lon": -67.933018,
+        "osm_id": "node/11393215233",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "US"
+      },
+      "side_b": {
+        "name": "CA",
+        "lat": 47.1604615,
+        "lon": -67.9294546,
+        "osm_id": "node/1797336900",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "country": "CA"
+      },
+      "side_pair_distance_m": 412,
+      "verified": false
+    }
+  ],
+  "review": [
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/5360435130",
+          "kind": "post",
+          "name": null,
+          "country": "BG",
+          "evidence": "osm_area",
+          "lat": 43.8480274,
+          "lon": 22.3825891,
+          "distance_to_anchor_m": 233
+        },
+        {
+          "osm_id": "node/1643958766",
+          "kind": "post",
+          "name": null,
+          "country": "BG",
+          "evidence": "osm_area",
+          "lat": 43.8482116,
+          "lon": 22.3827298,
+          "distance_to_anchor_m": 229
+        },
+        {
+          "osm_id": "node/5360434913",
+          "kind": "post",
+          "name": "Вршка чука",
+          "country": "BG",
+          "evidence": "tag name:bg only",
+          "lat": 43.850367,
+          "lon": 22.3791052,
+          "distance_to_anchor_m": 149
+        },
+        {
+          "osm_id": "node/4761461711",
+          "kind": "post",
+          "name": "Вршка чука",
+          "country": "BG",
+          "evidence": "tag name:bg only",
+          "lat": 43.8502537,
+          "lon": 22.3788657,
+          "distance_to_anchor_m": 155
+        },
+        {
+          "osm_id": "node/1643958767",
+          "kind": "post",
+          "name": "Вршка чука",
+          "country": "BG",
+          "evidence": "tag name:bg only",
+          "lat": 43.8502108,
+          "lon": 22.378792,
+          "distance_to_anchor_m": 158
+        }
+      ]
+    },
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1923780397",
+          "kind": "post",
+          "name": "ГКПП Брегово",
+          "country": "BG",
+          "evidence": "osm_area",
+          "lat": 44.1536401,
+          "lon": 22.6330566,
+          "distance_to_anchor_m": 285
+        },
+        {
+          "osm_id": "node/1853227540",
+          "kind": "post",
+          "name": "ГКПП Брегово",
+          "country": "BG",
+          "evidence": "osm_area",
+          "lat": 44.1535153,
+          "lon": 22.6330413,
+          "distance_to_anchor_m": 286
+        },
+        {
+          "osm_id": "node/11571869242",
+          "kind": "post",
+          "name": "Гранични Прелаз Мокрање",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.1548148,
+          "lon": 22.6224468,
+          "distance_to_anchor_m": 571
+        }
+      ]
+    },
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/14094356362",
+          "kind": "post",
+          "name": "Granični prelaz Kusjak",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.2986961,
+          "lon": 22.5580658,
+          "distance_to_anchor_m": 15
+        },
+        {
+          "osm_id": "node/3329958362",
+          "kind": "post",
+          "name": "Granični prelaz Kusjak",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.2986146,
+          "lon": 22.5583266,
+          "distance_to_anchor_m": 37
+        },
+        {
+          "osm_id": "node/3029736919",
+          "kind": "post",
+          "name": "Granični prelaz Kusjak",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.298669,
+          "lon": 22.5581241,
+          "distance_to_anchor_m": 20
+        },
+        {
+          "osm_id": "node/4442554141",
+          "kind": "post",
+          "name": "Granični prelaz Kusjak",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.2987452,
+          "lon": 22.5573612,
+          "distance_to_anchor_m": 41
+        },
+        {
+          "osm_id": "node/3029736920",
+          "kind": "post",
+          "name": "Granični prelaz Kusjak",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.2986763,
+          "lon": 22.5574876,
+          "distance_to_anchor_m": 31
+        }
+      ]
+    },
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1293008399",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 43.7495803,
+          "lon": 23.9544512,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1448146491",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 43.7131779,
+          "lon": 24.8886512,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-BG",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/8868339003",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 43.9042932,
+          "lon": 25.9924003,
+          "distance_to_anchor_m": 90
+        },
+        {
+          "osm_id": "node/8868339004",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 43.9053272,
+          "lon": 25.990685,
+          "distance_to_anchor_m": 90
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/8124157522",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 45.4574566,
+          "lon": 28.2667401,
+          "distance_to_anchor_m": 397
+        },
+        {
+          "osm_id": "node/8137222159",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 45.4585864,
+          "lon": 28.2645962,
+          "distance_to_anchor_m": 190
+        },
+        {
+          "osm_id": "node/8123966730",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 45.4618302,
+          "lon": 28.255786,
+          "distance_to_anchor_m": 586
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/5848787455",
+          "kind": "post",
+          "name": "România",
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.2005671,
+          "lon": 27.7837021,
+          "distance_to_anchor_m": 2
+        },
+        {
+          "osm_id": "node/5848787454",
+          "kind": "post",
+          "name": "România",
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.2005244,
+          "lon": 27.7836826,
+          "distance_to_anchor_m": 2
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/3426368692",
+          "kind": "post",
+          "name": "Ямпіль",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 48.2401478,
+          "lon": 28.2957769,
+          "distance_to_anchor_m": 166
+        },
+        {
+          "osm_id": "node/3426380406",
+          "kind": "post",
+          "name": "Cosăuți",
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2377021,
+          "lon": 28.2983255,
+          "distance_to_anchor_m": 166
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1486316794",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.8334646,
+          "lon": 27.2203862,
+          "distance_to_anchor_m": 26
+        },
+        {
+          "osm_id": "way/1486316793",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.8334653,
+          "lon": 27.2196864,
+          "distance_to_anchor_m": 26
+        },
+        {
+          "osm_id": "node/6853140872",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.8334391,
+          "lon": 27.2203667,
+          "distance_to_anchor_m": 25
+        },
+        {
+          "osm_id": "node/6853140871",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.8334481,
+          "lon": 27.2197034,
+          "distance_to_anchor_m": 25
+        },
+        {
+          "osm_id": "node/4791305557",
+          "kind": "post",
+          "name": "Punctul de Trecere a Frontierei Stânca-Costești",
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 47.8335127,
+          "lon": 27.2200585,
+          "distance_to_anchor_m": 5
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "relation/16755480",
+          "kind": "post",
+          "name": "Punctul internațional de trecere a frontierei Criva",
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2654211,
+          "lon": 26.6266349,
+          "distance_to_anchor_m": 137
+        },
+        {
+          "osm_id": "relation/12026014",
+          "kind": "post",
+          "name": "Міжнародний автомобільний пункт пропуску Мамалига",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 48.2643901,
+          "lon": 26.6232424,
+          "distance_to_anchor_m": 140
+        },
+        {
+          "osm_id": "node/2634781244",
+          "kind": "post",
+          "name": null,
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2656383,
+          "lon": 26.6266724,
+          "distance_to_anchor_m": 150
+        },
+        {
+          "osm_id": "node/277009518",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 48.2646114,
+          "lon": 26.6229752,
+          "distance_to_anchor_m": 148
+        }
+      ]
+    },
+    {
+      "pair": "RO-MD",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "relation/12348279",
+          "kind": "post",
+          "name": "Punctul de trecere a frontierei „Lipcani - Rădăuți-Prut“ (Rutier, Internațional)",
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2563166,
+          "lon": 26.8020862,
+          "distance_to_anchor_m": 6
+        },
+        {
+          "osm_id": "node/8445852282",
+          "kind": "post",
+          "name": null,
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2562489,
+          "lon": 26.8023952,
+          "distance_to_anchor_m": 21
+        },
+        {
+          "osm_id": "node/8445852281",
+          "kind": "post",
+          "name": null,
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 48.2562496,
+          "lon": 26.8018713,
+          "distance_to_anchor_m": 18
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/13395746869",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.8186564,
+          "lon": 20.2913144,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/256725650",
+          "kind": "post",
+          "name": "Слободна царинска зона",
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.8270893,
+          "lon": 20.4743247,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/10028087097",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.7083375,
+          "lon": 21.6441379,
+          "distance_to_anchor_m": 30
+        },
+        {
+          "osm_id": "node/8868777444",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.7078634,
+          "lon": 21.643785,
+          "distance_to_anchor_m": 30
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/4968093183",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.4674423,
+          "lon": 22.1513009,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/8252835717",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 45.5777968,
+          "lon": 20.7538966,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/3027598036",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 45.5274105,
+          "lon": 20.8184141,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/5329432026",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 45.58785,
+          "lon": 20.7947269,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/6790389206",
+          "kind": "post",
+          "name": "Kübekháza - Rábé Határátkelőhely",
+          "country": "RO",
+          "evidence": "tag name:ro only",
+          "lat": 46.1270771,
+          "lon": 20.2647205,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1459284352",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.6854007,
+          "lon": 21.6031836,
+          "distance_to_anchor_m": 42
+        },
+        {
+          "osm_id": "node/10028087086",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.6851865,
+          "lon": 21.6024565,
+          "distance_to_anchor_m": 21
+        },
+        {
+          "osm_id": "node/8868777443",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 44.6851092,
+          "lon": 21.602494,
+          "distance_to_anchor_m": 22
+        }
+      ]
+    },
+    {
+      "pair": "RO-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/326350292",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.3090869,
+          "lon": 22.5699451,
+          "distance_to_anchor_m": 2
+        },
+        {
+          "osm_id": "node/8868705641",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.3089942,
+          "lon": 22.5701207,
+          "distance_to_anchor_m": 15
+        },
+        {
+          "osm_id": "node/8868705640",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.3089005,
+          "lon": 22.5703141,
+          "distance_to_anchor_m": 34
+        },
+        {
+          "osm_id": "node/8868705639",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.3091641,
+          "lon": 22.5697622,
+          "distance_to_anchor_m": 19
+        },
+        {
+          "osm_id": "node/8868705638",
+          "kind": "post",
+          "name": null,
+          "country": "RO",
+          "evidence": "osm_area",
+          "lat": 44.3092152,
+          "lon": 22.569661,
+          "distance_to_anchor_m": 29
+        }
+      ]
+    },
+    {
+      "pair": "HU-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/5527519142",
+          "kind": "post",
+          "name": null,
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 45.9664944,
+          "lon": 19.0542057,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HU-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/2453912273",
+          "kind": "post",
+          "name": "Ásotthalom/Бачки Виногради",
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 46.1430801,
+          "lon": 19.8446567,
+          "distance_to_anchor_m": 14
+        },
+        {
+          "osm_id": "node/2453912043",
+          "kind": "post",
+          "name": "Ásotthalom/Бачки Виногради",
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 46.1430407,
+          "lon": 19.8446153,
+          "distance_to_anchor_m": 11
+        },
+        {
+          "osm_id": "node/2453911797",
+          "kind": "post",
+          "name": "Ásotthalom/Бачки Виногради",
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 46.1428789,
+          "lon": 19.844754,
+          "distance_to_anchor_m": 10
+        },
+        {
+          "osm_id": "node/2453911742",
+          "kind": "post",
+          "name": "Ásotthalom/Бачки Виногради",
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 46.1428322,
+          "lon": 19.8447009,
+          "distance_to_anchor_m": 14
+        }
+      ]
+    },
+    {
+      "pair": "HU-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/6790389206",
+          "kind": "post",
+          "name": "Kübekháza - Rábé Határátkelőhely",
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 46.1270771,
+          "lon": 20.2647205,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HU-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1026849840",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 46.0751382,
+          "lon": 19.6383705,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HU-RS",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1026859244",
+          "kind": "post",
+          "name": null,
+          "country": "RS",
+          "evidence": "osm_area",
+          "lat": 46.0930818,
+          "lon": 19.6963836,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1415914966",
+          "kind": "post",
+          "name": "Granični prijelaz Izačić - Ličko Petrovo Selo",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 44.8751524,
+          "lon": 15.7640144,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/904020984",
+          "kind": "post",
+          "name": "Granični prijelaz Hrvatska Kostajnica - Bosanska Kostajnica",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.2201917,
+          "lon": 16.5470247,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/901987868",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 44.8747966,
+          "lon": 19.0880612,
+          "distance_to_anchor_m": 338
+        },
+        {
+          "osm_id": "node/901987876",
+          "kind": "post",
+          "name": "Гранични прелаз Јамена",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 44.8790029,
+          "lon": 19.0818683,
+          "distance_to_anchor_m": 338
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1710111947",
+          "kind": "post",
+          "name": "Granični prelaz Gradina - Jasenovac",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.2654546,
+          "lon": 16.9187732,
+          "distance_to_anchor_m": 5
+        },
+        {
+          "osm_id": "node/1710111937",
+          "kind": "post",
+          "name": "Granični prelaz Gradina - Jasenovac",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.2654105,
+          "lon": 16.918896,
+          "distance_to_anchor_m": 5
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/7284848022",
+          "kind": "post",
+          "name": "Granični prelaz Gradiška - Novi most",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1358818,
+          "lon": 17.2034911,
+          "distance_to_anchor_m": 13
+        },
+        {
+          "osm_id": "node/7284848021",
+          "kind": "post",
+          "name": "Granični prelaz Gradiška - Novi most",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1358665,
+          "lon": 17.2036182,
+          "distance_to_anchor_m": 19
+        },
+        {
+          "osm_id": "node/7284848019",
+          "kind": "post",
+          "name": "Granični prelaz Gradiška - Novi most",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1358233,
+          "lon": 17.2037625,
+          "distance_to_anchor_m": 28
+        },
+        {
+          "osm_id": "node/7284848018",
+          "kind": "post",
+          "name": "Granični prelaz Gradiška - Novi most",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1359129,
+          "lon": 17.2033729,
+          "distance_to_anchor_m": 15
+        },
+        {
+          "osm_id": "node/7284848014",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1357423,
+          "lon": 17.2042699,
+          "distance_to_anchor_m": 68
+        },
+        {
+          "osm_id": "node/7284848017",
+          "kind": "post",
+          "name": "Granični prelaz Gradiška - Novi most",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1359774,
+          "lon": 17.2030326,
+          "distance_to_anchor_m": 36
+        },
+        {
+          "osm_id": "node/7284848015",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 45.1352741,
+          "lon": 17.2022844,
+          "distance_to_anchor_m": 104
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/5399468686",
+          "kind": "post",
+          "name": "Granični prijelaz Gornji Varoš",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.1631171,
+          "lon": 17.2049888,
+          "distance_to_anchor_m": 6
+        },
+        {
+          "osm_id": "node/5399468678",
+          "kind": "post",
+          "name": "Granični prijelaz Gornji Varoš",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.1631288,
+          "lon": 17.2048484,
+          "distance_to_anchor_m": 6
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/6283130065",
+          "kind": "post",
+          "name": "Granični prijelaz Bajakovo",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.0477957,
+          "lon": 19.0982538,
+          "distance_to_anchor_m": 50
+        },
+        {
+          "osm_id": "node/6283130064",
+          "kind": "post",
+          "name": "Granični prijelaz Bajakovo",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.0487127,
+          "lon": 19.0984111,
+          "distance_to_anchor_m": 53
+        },
+        {
+          "osm_id": "node/293932705",
+          "kind": "post",
+          "name": "Granični prijelaz Bajakovo",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.0483897,
+          "lon": 19.0983475,
+          "distance_to_anchor_m": 17
+        },
+        {
+          "osm_id": "node/251441197",
+          "kind": "post",
+          "name": "Granični prijelaz Bajakovo",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 45.0480652,
+          "lon": 19.0982919,
+          "distance_to_anchor_m": 20
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/9195989228",
+          "kind": "post",
+          "name": "Granični prijelaz Neum l",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9401371,
+          "lon": 17.5793342,
+          "distance_to_anchor_m": 73
+        },
+        {
+          "osm_id": "node/6840043609",
+          "kind": "post",
+          "name": "Granični prijelaz Klek-Neum l",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9400158,
+          "lon": 17.5792215,
+          "distance_to_anchor_m": 71
+        },
+        {
+          "osm_id": "node/631511708",
+          "kind": "post",
+          "name": "Granični prijelaz Neum l",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9391618,
+          "lon": 17.5805569,
+          "distance_to_anchor_m": 74
+        },
+        {
+          "osm_id": "node/631511707",
+          "kind": "post",
+          "name": "Granični prijelaz Neum l",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9392812,
+          "lon": 17.5806541,
+          "distance_to_anchor_m": 71
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/13713140545",
+          "kind": "post",
+          "name": null,
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.5604745,
+          "lon": 18.2626135,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/6680223801",
+          "kind": "post",
+          "name": "Granični prelaz Zupci",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.5817974,
+          "lon": 18.4309735,
+          "distance_to_anchor_m": 821
+        },
+        {
+          "osm_id": "node/6680223790",
+          "kind": "post",
+          "name": "Granični prelaz Zupci",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.5818449,
+          "lon": 18.4305198,
+          "distance_to_anchor_m": 842
+        },
+        {
+          "osm_id": "node/6680201778",
+          "kind": "post",
+          "name": "Granični prelaz Zupci",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.5818388,
+          "lon": 18.4307316,
+          "distance_to_anchor_m": 834
+        },
+        {
+          "osm_id": "node/1898441466",
+          "kind": "post",
+          "name": "Granični prelaz Zupci",
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.5818414,
+          "lon": 18.4306444,
+          "distance_to_anchor_m": 837
+        },
+        {
+          "osm_id": "node/1898441363",
+          "kind": "post",
+          "name": "Granični prelaz Sitnica",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.5615867,
+          "lon": 18.444047,
+          "distance_to_anchor_m": 1668
+        },
+        {
+          "osm_id": "node/1768771454",
+          "kind": "post",
+          "name": "Granični prelaz Sitnica",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.5615789,
+          "lon": 18.4439813,
+          "distance_to_anchor_m": 1667
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/7438240111",
+          "kind": "post",
+          "name": "Granični prijelaz Dubrovnik",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.6585742,
+          "lon": 18.0857978,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/12240928152",
+          "kind": "post",
+          "name": null,
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9442975,
+          "lon": 17.6212955,
+          "distance_to_anchor_m": 57
+        },
+        {
+          "osm_id": "node/6066645072",
+          "kind": "post",
+          "name": null,
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9443802,
+          "lon": 17.621218,
+          "distance_to_anchor_m": 46
+        },
+        {
+          "osm_id": "node/504004067",
+          "kind": "post",
+          "name": "GP Vukov klanac",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9456112,
+          "lon": 17.620467,
+          "distance_to_anchor_m": 104
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/11439700506",
+          "kind": "post",
+          "name": "Granični prijelaz Neum II - Zaton Doli",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.912393,
+          "lon": 17.6705283,
+          "distance_to_anchor_m": 2015
+        },
+        {
+          "osm_id": "node/336170642",
+          "kind": "post",
+          "name": "Granični prijelaz Neum II - Zaton Doli",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.9123376,
+          "lon": 17.670479,
+          "distance_to_anchor_m": 2008
+        },
+        {
+          "osm_id": "node/9196031485",
+          "kind": "post",
+          "name": "Granični prijelaz Zaton Doli",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.888178,
+          "lon": 17.6525222,
+          "distance_to_anchor_m": 1052
+        },
+        {
+          "osm_id": "node/9196031484",
+          "kind": "post",
+          "name": "Granični prijelaz Zaton Doli",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8883062,
+          "lon": 17.6526398,
+          "distance_to_anchor_m": 1035
+        },
+        {
+          "osm_id": "node/9196031448",
+          "kind": "post",
+          "name": "Granični prijelaz Neum 2",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8894065,
+          "lon": 17.6517589,
+          "distance_to_anchor_m": 965
+        },
+        {
+          "osm_id": "node/60041818",
+          "kind": "post",
+          "name": "Granični prijelaz Neum 2",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8893571,
+          "lon": 17.6515452,
+          "distance_to_anchor_m": 979
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/521509426",
+          "kind": "post",
+          "name": "Granični prijelaz Čepikuće",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8703148,
+          "lon": 17.8496209,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1719360869",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.684036,
+          "lon": 18.549906,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/2317177578",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.7130601,
+          "lon": 18.5699914,
+          "distance_to_anchor_m": 1118
+        },
+        {
+          "osm_id": "node/310643266",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.7129913,
+          "lon": 18.5700189,
+          "distance_to_anchor_m": 1120
+        },
+        {
+          "osm_id": "node/2030245886",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.7123554,
+          "lon": 18.5494352,
+          "distance_to_anchor_m": 563
+        },
+        {
+          "osm_id": "node/2030245884",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.7126321,
+          "lon": 18.5495732,
+          "distance_to_anchor_m": 551
+        },
+        {
+          "osm_id": "node/2030245883",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.7124706,
+          "lon": 18.5495097,
+          "distance_to_anchor_m": 557
+        },
+        {
+          "osm_id": "node/2030245882",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 42.712279,
+          "lon": 18.549388,
+          "distance_to_anchor_m": 568
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1598850451",
+          "kind": "post",
+          "name": "Granični prijelaz Vraćenovići",
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 42.8619396,
+          "lon": 18.4797987,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/6699405624",
+          "kind": "post",
+          "name": "Granični prijelaz Cera",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 43.5285695,
+          "lon": 17.1032896,
+          "distance_to_anchor_m": 4
+        },
+        {
+          "osm_id": "node/6699405623",
+          "kind": "post",
+          "name": "Granični prijelaz Cera",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 43.5286292,
+          "lon": 17.1032196,
+          "distance_to_anchor_m": 4
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1078812988",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 43.3621245,
+          "lon": 17.2727202,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1692015803",
+          "kind": "post",
+          "name": null,
+          "country": "BA",
+          "evidence": "osm_area",
+          "lat": 43.6492362,
+          "lon": 16.9412064,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "HR-BA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1124671008",
+          "kind": "post",
+          "name": "Pogranični prijelaz Slano Local border control Slano",
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8093779,
+          "lon": 17.8907977,
+          "distance_to_anchor_m": 1
+        },
+        {
+          "osm_id": "node/614128905",
+          "kind": "post",
+          "name": null,
+          "country": "HR",
+          "evidence": "osm_area",
+          "lat": 42.8093584,
+          "lon": 17.8908107,
+          "distance_to_anchor_m": 1
+        }
+      ]
+    },
+    {
+      "pair": "BG-TR",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1183487385",
+          "kind": "post",
+          "name": "Pazarkule Sınır Kapısı",
+          "country": "TR",
+          "evidence": "osm_area",
+          "lat": 41.6542184,
+          "lon": 26.4914056,
+          "distance_to_anchor_m": 476
+        },
+        {
+          "osm_id": "way/1183497389",
+          "kind": "post",
+          "name": "Συνοριακός Σταθμός Καστανιών",
+          "country": "TR",
+          "evidence": "tag name:tr only",
+          "lat": 41.6498136,
+          "lon": 26.4815387,
+          "distance_to_anchor_m": 479
+        },
+        {
+          "osm_id": "node/10990194111",
+          "kind": "post",
+          "name": null,
+          "country": "TR",
+          "evidence": "osm_area",
+          "lat": 41.6543334,
+          "lon": 26.4912854,
+          "distance_to_anchor_m": 474
+        },
+        {
+          "osm_id": "node/10990140467",
+          "kind": "post",
+          "name": null,
+          "country": "TR",
+          "evidence": "osm_area",
+          "lat": 41.6547902,
+          "lon": 26.4910142,
+          "distance_to_anchor_m": 485
+        },
+        {
+          "osm_id": "node/10990262840",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 41.6496652,
+          "lon": 26.4816769,
+          "distance_to_anchor_m": 478
+        },
+        {
+          "osm_id": "node/5676007030",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "no country evidence",
+          "lat": 41.6497463,
+          "lon": 26.4816582,
+          "distance_to_anchor_m": 475
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/13797724224",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859622,
+          "lon": -114.7811209,
+          "distance_to_anchor_m": 3
+        },
+        {
+          "osm_id": "node/13797724223",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.485945,
+          "lon": -114.7810603,
+          "distance_to_anchor_m": 9
+        },
+        {
+          "osm_id": "node/13797724222",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.485929,
+          "lon": -114.7810029,
+          "distance_to_anchor_m": 14
+        },
+        {
+          "osm_id": "node/13797724221",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859116,
+          "lon": -114.7809398,
+          "distance_to_anchor_m": 21
+        },
+        {
+          "osm_id": "node/13797724220",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858766,
+          "lon": -114.7808215,
+          "distance_to_anchor_m": 32
+        },
+        {
+          "osm_id": "node/13797724219",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858573,
+          "lon": -114.780763,
+          "distance_to_anchor_m": 38
+        },
+        {
+          "osm_id": "node/13797724218",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858455,
+          "lon": -114.7807017,
+          "distance_to_anchor_m": 44
+        },
+        {
+          "osm_id": "node/13761886178",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859645,
+          "lon": -114.7802306,
+          "distance_to_anchor_m": 86
+        },
+        {
+          "osm_id": "node/13761886148",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.485893,
+          "lon": -114.7808815,
+          "distance_to_anchor_m": 26
+        },
+        {
+          "osm_id": "node/13761886119",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859501,
+          "lon": -114.7802904,
+          "distance_to_anchor_m": 80
+        },
+        {
+          "osm_id": "node/13761886118",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859332,
+          "lon": -114.7803479,
+          "distance_to_anchor_m": 75
+        },
+        {
+          "osm_id": "node/13761886117",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858985,
+          "lon": -114.7804658,
+          "distance_to_anchor_m": 64
+        },
+        {
+          "osm_id": "node/13761886116",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858803,
+          "lon": -114.7805275,
+          "distance_to_anchor_m": 59
+        },
+        {
+          "osm_id": "node/13761886115",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858625,
+          "lon": -114.7805875,
+          "distance_to_anchor_m": 54
+        },
+        {
+          "osm_id": "node/13761886114",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4858481,
+          "lon": -114.7806489,
+          "distance_to_anchor_m": 49
+        },
+        {
+          "osm_id": "node/13761886113",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4859167,
+          "lon": -114.7804091,
+          "distance_to_anchor_m": 70
+        },
+        {
+          "osm_id": "node/13728951834",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4863269,
+          "lon": -114.7837165,
+          "distance_to_anchor_m": 244
+        },
+        {
+          "osm_id": "node/13728951833",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.4863286,
+          "lon": -114.7836157,
+          "distance_to_anchor_m": 235
+        },
+        {
+          "osm_id": "node/13682894017",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.486328,
+          "lon": -114.7836664,
+          "distance_to_anchor_m": 240
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/336189803",
+          "kind": "post",
+          "name": "Aduana de San Emeterio",
+          "country": "MX",
+          "evidence": "osm_area",
+          "lat": 31.6374662,
+          "lon": -112.8089155,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/4586234729",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.202499,
+          "lon": -112.759176,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/11711467117",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.8284078,
+          "lon": -111.4247724,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/7232072655",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.5508388,
+          "lon": -111.9292229,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/849940327",
+          "kind": "post",
+          "name": "Wellton Border Patrol Station",
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.6659112,
+          "lon": -114.1104956,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1049096993",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.6616486,
+          "lon": -111.0612165,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1259724959",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 32.0647117,
+          "lon": -111.3749908,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/342833758",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.6786812,
+          "lon": -110.6571806,
+          "distance_to_anchor_m": 50
+        },
+        {
+          "osm_id": "way/1090680233",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.6784825,
+          "lon": -110.658427,
+          "distance_to_anchor_m": 70
+        },
+        {
+          "osm_id": "way/342833738",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.6786412,
+          "lon": -110.6575003,
+          "distance_to_anchor_m": 20
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1049096995",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.7817501,
+          "lon": -110.6929388,
+          "distance_to_anchor_m": 3
+        },
+        {
+          "osm_id": "node/9994454184",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.7817208,
+          "lon": -110.6929927,
+          "distance_to_anchor_m": 3
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/2686930689",
+          "kind": "post",
+          "name": null,
+          "country": "MX",
+          "evidence": "osm_area",
+          "lat": 31.1533642,
+          "lon": -106.50258,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/10887396864",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.1912601,
+          "lon": -105.4299761,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/10887392246",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.8261724,
+          "lon": -105.9180441,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/813712604",
+          "kind": "post",
+          "name": "U.S. Customs and Border Protection Van Horn Station",
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 31.0346885,
+          "lon": -104.8449877,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-MX",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/463258904",
+          "kind": "post",
+          "name": null,
+          "country": "MX",
+          "evidence": "osm_area",
+          "lat": 31.5257328,
+          "lon": -106.4734856,
+          "distance_to_anchor_m": 65
+        },
+        {
+          "osm_id": "way/264624917",
+          "kind": "post",
+          "name": null,
+          "country": "MX",
+          "evidence": "osm_area",
+          "lat": 31.5246057,
+          "lon": -106.4738601,
+          "distance_to_anchor_m": 65
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/2467282504",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 49.0570092,
+          "lon": -122.8686464,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/3712383933",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 49.0231392,
+          "lon": -122.3800757,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/10073039696",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 49.0000732,
+          "lon": -118.6008271,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/960035648",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 49.0012884,
+          "lon": -114.478454,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/631182066",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 49.0803208,
+          "lon": -123.0083896,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/976774299",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 48.9979998,
+          "lon": -111.8758655,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/976774298",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 48.9978471,
+          "lon": -111.8312314,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/976774296",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 48.9975236,
+          "lon": -111.7791668,
+          "distance_to_anchor_m": 273
+        },
+        {
+          "osm_id": "way/976774297",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 48.9975836,
+          "lon": -111.7866439,
+          "distance_to_anchor_m": 273
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/4684285886",
+          "kind": "post",
+          "name": "Douane Canadienne",
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 45.0049285,
+          "lon": -72.2554374,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/481610255",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 46.0928655,
+          "lon": -70.2905116,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/102499179",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 46.2072064,
+          "lon": -70.2756328,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/1151632545",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 46.9427382,
+          "lon": -69.7503382,
+          "distance_to_anchor_m": 730
+        },
+        {
+          "osm_id": "node/1151591279",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 46.9424278,
+          "lon": -69.7505706,
+          "distance_to_anchor_m": 692
+        },
+        {
+          "osm_id": "node/495807474",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 46.9425397,
+          "lon": -69.7504059,
+          "distance_to_anchor_m": 709
+        },
+        {
+          "osm_id": "node/4485811319",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 46.9214762,
+          "lon": -69.7715525,
+          "distance_to_anchor_m": 2131
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "node/2791328725",
+          "kind": "post",
+          "name": "QC-NB Border Control",
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 47.4688928,
+          "lon": -68.4498992,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/815449603",
+          "kind": "post",
+          "name": "US Border and Customs Service",
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 45.0115396,
+          "lon": -73.2966578,
+          "distance_to_anchor_m": 12
+        },
+        {
+          "osm_id": "node/11034139640",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 45.0116377,
+          "lon": -73.2963952,
+          "distance_to_anchor_m": 11
+        },
+        {
+          "osm_id": "node/1851859555",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 45.0116264,
+          "lon": -73.296347,
+          "distance_to_anchor_m": 15
+        },
+        {
+          "osm_id": "node/1851854333",
+          "kind": "post",
+          "name": null,
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 45.0116226,
+          "lon": -73.2967328,
+          "distance_to_anchor_m": 16
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1149267425",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 45.662598,
+          "lon": -67.72891,
+          "distance_to_anchor_m": 15
+        },
+        {
+          "osm_id": "node/10173710373",
+          "kind": "post",
+          "name": null,
+          "country": "US",
+          "evidence": "osm_area",
+          "lat": 45.6624536,
+          "lon": -67.728592,
+          "distance_to_anchor_m": 15
+        }
+      ]
+    },
+    {
+      "pair": "US-CA",
+      "reason": "sides not split unambiguously",
+      "candidates": [
+        {
+          "osm_id": "way/1464265678",
+          "kind": "post",
+          "name": "Four Falls",
+          "country": "CA",
+          "evidence": "osm_area",
+          "lat": 46.8233693,
+          "lon": -67.7889801,
+          "distance_to_anchor_m": 0
+        }
+      ]
+    }
+  ],
+  "failed_batches": [
+    "HR-RS#0",
+    "US-MX#0",
+    "US-MX#3",
+    "US-CA#1",
+    "US-CA#2",
+    "US-CA#3"
+  ]
+}

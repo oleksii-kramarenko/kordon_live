@@ -40,8 +40,8 @@
     "HR-BA": {
       "region": "eu_external",
       "crossings": 7,
-      "with_coordinates": 0,
-      "with_both_sides": 0,
+      "with_coordinates": 2,
+      "with_both_sides": 2,
       "with_open_queue_source": 0,
       "types": {
         "bridge": 4,
@@ -84,8 +84,8 @@
     "RO-MD": {
       "region": "eu_external",
       "crossings": 6,
-      "with_coordinates": 0,
-      "with_both_sides": 0,
+      "with_coordinates": 1,
+      "with_both_sides": 1,
       "with_open_queue_source": 6,
       "types": {
         "road": 3,
@@ -153,10 +153,11 @@
       "tunnel": 1
     },
     "by_verification": {
-      "unverified": 57
+      "osm_sides": 3,
+      "unverified": 54
     },
-    "with_coordinates": 0,
-    "with_both_sides": 0,
+    "with_coordinates": 3,
+    "with_both_sides": 3,
     "with_open_queue_source": 37,
     "queue_sources": {
       "ca_cbsa_bwt": 13,
@@ -315,15 +316,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HR",
+        "name": "Granični prijelaz Slavonski Brod",
+        "lat": 45.1567938,
+        "lon": 18.0021663,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/78468446"
+      },
+      "side_b": {
+        "country": "BA",
+        "name": "Granični prelaz Brod",
+        "lat": 45.1462242,
+        "lon": 18.0059127,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/1588412042"
+      },
+      "side_pair_distance_m": 1211,
       "catalog": {
         "pair": "HR-BA",
         "type": "bridge",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/78468446 / node/1588412042"
           ]
         },
         "queue_sources": [],
@@ -414,15 +437,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HR",
+        "name": "Granični prijelaz Nova Sela",
+        "lat": 43.1235358,
+        "lon": 17.5639603,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/6942922089"
+      },
+      "side_b": {
+        "country": "BA",
+        "name": "Granični prijelaz Bijača",
+        "lat": 43.1233777,
+        "lon": 17.5748846,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/2424868071"
+      },
+      "side_pair_distance_m": 887,
       "catalog": {
         "pair": "HR-BA",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/6942922089 / node/2424868071"
           ]
         },
         "queue_sources": [],
@@ -1212,15 +1257,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "RO",
+        "name": "Punctul de trecere a frontierei Galati Rutier",
+        "lat": 45.4692865,
+        "lon": 28.1879228,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/8222829543"
+      },
+      "side_b": {
+        "country": "MD",
+        "name": "Punctul de trecere a frontierei „Giurgiulești - Galați“ (Rutier)",
+        "lat": 45.4732691,
+        "lon": 28.1989061,
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "way/754761889"
+      },
+      "side_pair_distance_m": 964,
       "catalog": {
         "pair": "RO-MD",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/8222829543 / way/754761889"
           ]
         },
         "queue_sources": [
