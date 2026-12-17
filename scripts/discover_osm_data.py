@@ -35,6 +35,7 @@ Python standard library only. Data © OpenStreetMap contributors, ODbL 1.0.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import math
@@ -60,22 +61,38 @@ CACHE_DIR = ROOT / "data" / "drafts" / "osm_cache"
 BACKUP = ROOT / "data" / "drafts" / "checkpoints.backup.json"
 GLOBAL_OUT = ROOT / "data" / "global" / "osm_crossings_draft.json"
 
-OVERPASS_URLS = [u for u in os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter").split(",") if u]
+# Public Overpass instances, tried in turn (attempt n of a batch goes to mirror (batch + n) % len). Incident 17.12.2026:
+# overpass-api.de answered 502 / read timeouts for 23 minutes in a row and the job was cancelled by hand, so a single
+# endpoint is not enough. OVERPASS_URL (comma-separated) replaces the list.
+DEFAULT_OVERPASS_URLS = (
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+)
+OVERPASS_URLS = [u.strip() for u in os.environ.get("OVERPASS_URL", ",".join(DEFAULT_OVERPASS_URLS)).split(",") if u.strip()]
 # ASCII only: a Cyrillic character in a header raises UnicodeEncodeError in http.client.
 USER_AGENT = "KordonLiveOSMDiscovery/1.0 (+https://github.com/oleksii-kramarenko/kordon_live)"
-HTTP_TIMEOUT_S = 120
-QUERY_TIMEOUT_S = 90
+HTTP_TIMEOUT_S = 75       # a little over the server-side [timeout:]: a hung mirror is dropped, not waited on
+QUERY_TIMEOUT_S = 60
 MAX_BATCH = 3
-PAUSE_S = (6.0, 10.0)
-MAX_ATTEMPTS = 5
-BACKOFF_BASE_S = 8.0
+DEFAULT_BATCH = 2
+PAUSE_S = (4.0, 7.0)
+MAX_ATTEMPTS = 4
+BACKOFF_BASE_S = 5.0
+# Whole run: past this, the remaining batches are not requested (they go to «missing», the run ends normally, the
+# results so far and the cache are kept). Lower than the job's timeout-minutes, so a run is never killed half-way.
+TIME_BUDGET_S = int(os.environ.get("OSM_TIME_BUDGET_S", "2400"))
 RETRY_STATUS = (429, 500, 502, 503, 504)
 
 POST_RADIUS_M = 3500       # search radius around each checkpoint for posts and Duty Free
 DUTY_FREE_RADIUS_M = 2500  # a Duty Free zone counts only this close to a post (or to the checkpoint)
 PAIR_MIN_M = 15            # closer: the «two sides» are one point
 PAIR_REVIEW_M = 6000       # farther: probably two different crossings → human review
-CLUSTER_SPLIT_M = 1000     # two posts of the same side farther apart than this → ambiguous
+CLUSTER_SPLIT_M = 1000     # two posts of the same side farther apart than this → separate clusters
+CLUSTER_DOMINANCE = 2.0    # the nearest cluster wins only if the next one is at least this many times farther…
+CLUSTER_NEAR_M = 1500      # …and it is itself this close to the checkpoint; otherwise → review
+PAIR_MIDPOINT_MAX_M = 3000 # the midpoint of a pair must lie this close to the checkpoint
+DUTY_FREE_SIDE_M = 400     # a Duty Free without country evidence takes the side of a post this close (labelled)
 
 COUNTRY_OF_CORRIDOR = {"ua-pl": "PL", "ua-sk": "SK", "ua-hu": "HU", "ua-ro": "RO", "ua-md": "MD"}
 # Language tags that hint at a side (in addition to explicit country tags).
@@ -222,6 +239,19 @@ class Runner:
     attempts: int = MAX_ATTEMPTS
     requests: int = 0
     failed: list[str] = field(default_factory=list)
+    budget_s: float = TIME_BUDGET_S
+    clock: Callable[[], float] = time.monotonic
+    started: float | None = None
+    batches_run: int = 0
+    over_budget: bool = False
+
+    def out_of_time(self) -> bool:
+        if self.started is None:
+            self.started = self.clock()
+        if not self.over_budget and self.clock() - self.started > self.budget_s:
+            self.over_budget = True
+            log(f"  time budget of {self.budget_s:.0f} s spent: remaining batches are skipped (run again to finish)")
+        return self.over_budget
 
     def cache_path(self, tag: str, query: str) -> Path | None:
         if not self.cache_dir:
@@ -236,18 +266,25 @@ class Runner:
                 return check_response(cp.read_bytes(), "application/json")
             except OverpassError:
                 log(f"  cache {cp.name} unusable, fetching again")
+        if self.out_of_time():
+            self.failed.append(f"{tag}: time budget")
+            return None
         if self.requests:
             self.sleep(random.uniform(*self.pause))
         last = ""
+        offset = self.batches_run
+        self.batches_run += 1
         for attempt in range(self.attempts):
-            url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
+            if attempt and self.out_of_time():
+                break
+            url = OVERPASS_URLS[(offset + attempt) % len(OVERPASS_URLS)]
             self.requests += 1
             try:
                 raw, ct = self.fetch(url, query)
                 doc = check_response(raw, ct)
             except OverpassError as e:
                 last = str(e)
-                log(f"  {tag}: attempt {attempt + 1}/{self.attempts} failed: {e}")
+                log(f"  {tag}: attempt {attempt + 1}/{self.attempts} failed ({urllib.parse.urlsplit(url).hostname}): {e}")
                 if not e.retryable or attempt + 1 == self.attempts:
                     break
                 self.sleep(BACKOFF_BASE_S * (2 ** attempt) + random.uniform(0, 3))
@@ -427,8 +464,74 @@ def parse_elements(doc: dict) -> list[Candidate]:
     return list(out.values())
 
 
-def side_country(c: Candidate, home: str, neighbor: str) -> tuple[str | None, str]:
-    """(country, evidence) of a candidate among {home, neighbor}; (None, why) when it cannot be told for certain."""
+# Letters that only (or almost only) one of the languages around the UA border uses. A name with them says which side
+# of the border it was written on. Romanian is also the state language of Moldova, so «ro» letters mean RO or MD.
+LANG_LETTERS: dict[str, re.Pattern[str]] = {
+    "uk": UA_LETTERS,
+    "pl": re.compile(r"[ąćęłńśźżĄĆĘŁŃŚŹŻ]"),
+    "sk": re.compile(r"[ľĺŕťďňôäĽĹŔŤĎŇÔÄ]"),
+    "hu": re.compile(r"[őűŐŰ]"),
+    "ro": re.compile(r"[ăâîșțşţĂÂÎȘȚŞŢ]"),
+}
+# Border-post words. Ukrainian wording → UA; the neighbour's language → that neighbour.
+LANG_WORDS: dict[str, re.Pattern[str]] = {
+    "uk": re.compile(r"пункт пропуску|митн[иі]|прикордонн|державн\w* кордон", re.I),
+    "pl": re.compile(r"przej[sś]cie graniczne|granic|placówka|stra[zż] graniczn|urz[aą]d celny|odprawa", re.I),
+    "sk": re.compile(r"hrani[cč]n|colnic|colný|priechod", re.I),
+    "hu": re.compile(r"határ|átkelő|vámhivatal|vám\b", re.I),
+    "ro": re.compile(r"vam[aă]|punct(ul)? de trecere|frontier|poli[tț]ia de frontier[aă]|biroul vamal", re.I),
+}
+COUNTRY_LANGS = {"UA": ("uk",), "PL": ("pl",), "SK": ("sk",), "HU": ("hu",), "RO": ("ro",), "MD": ("ro",)}
+COUNTRY_WORDS = {"UA": r"ukrain|україн", "PL": r"pol(and|ska)", "SK": r"slovak", "HU": r"hungar|magyar",
+                 "RO": r"romani", "MD": r"moldov"}
+
+# Ukrainian → Latin (the national 2010 transliteration), only to compare a Latin post name with a Ukrainian place.
+_TRANSLIT = {"а": "a", "б": "b", "в": "v", "г": "h", "ґ": "g", "д": "d", "е": "e", "є": "ie", "ж": "zh", "з": "z",
+             "и": "y", "і": "i", "ї": "i", "й": "i", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p",
+             "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh",
+             "щ": "shch", "ь": "", "ю": "iu", "я": "ia", "'": "", "’": "", "ʼ": ""}
+
+
+def fold(text: str) -> str:
+    """Lower-case ASCII skeleton of a place name: Ukrainian transliterated, diacritics dropped, only letters kept."""
+    import unicodedata
+
+    t = "".join(_TRANSLIT.get(ch, ch) for ch in text.lower())
+    t = unicodedata.normalize("NFKD", t.replace("ł", "l"))
+    return re.sub(r"[^a-z]", "", "".join(ch for ch in t if not unicodedata.combining(ch)))
+
+
+def place_stems(name: str | None) -> list[str]:
+    """Folded words (≥ 4 letters) of a place name: «Рава-Руська» → ['rava', 'ruska']."""
+    if not name:
+        return []
+    return [w for w in (fold(x) for x in re.split(r"[\s\-–—/()]+", name)) if len(w) >= 4]
+
+
+def name_place_side(c: Candidate, home: str, neighbor: str, places: dict[str, list[str]] | None) -> str | None:
+    """The side whose place name (and only that one) occurs in the candidate's names."""
+    if not places:
+        return None
+    names = " ".join(v for k, v in c.tags.items() if k == "name" or k.startswith(("name:", "official_name", "alt_name")))
+    words = place_stems(names)
+    if not words:
+        return None
+
+    def found(stem: str) -> bool:  # «krakivets» ≈ «krakovets» (Russian-style spelling): ratio ≥ 0.8
+        return any(stem in w or difflib.SequenceMatcher(None, stem, w).ratio() >= 0.8 for w in words)
+
+    hits = {side for side in (home, neighbor) if any(found(stem) for stem in places.get(side, []))}
+    return next(iter(hits)) if len(hits) == 1 else None
+
+
+def side_country(c: Candidate, home: str, neighbor: str,
+                 places: dict[str, list[str]] | None = None) -> tuple[str | None, str]:
+    """(country, evidence) of a candidate among {home, neighbor}; (None, why) when it cannot be told for certain.
+
+    Evidence, strongest first: the OSM country area that contains it; explicit country tags; the script / letters /
+    border-post words of its name (Ukrainian letters → UA, Polish ł/ż, Slovak ľ/ť, Hungarian ő/ű, Romanian ș/ț → that
+    neighbour); the place name of exactly one side in its names (transliteration-tolerant: «Krakovets» = «Краківець»);
+    finally a name:<lang> tag of one side only. Conflicting signals → no answer."""
     pair = {home, neighbor}
     hits = c.countries & pair
     if len(hits) == 1:
@@ -441,26 +544,45 @@ def side_country(c: Candidate, home: str, neighbor: str) -> tuple[str | None, st
         if v in pair:
             return v, f"tag {key}"
     is_in = t.get("is_in", "") + " " + t.get("is_in:country", "")
-    named = [code for code in pair if re.search({"UA": r"ukrain|україн", "PL": r"pol(and|ska)", "SK": r"slovak",
-                                                  "HU": r"hungar|magyar", "RO": r"romani", "MD": r"moldov"}.get(code, r"$^"),
-                                                 is_in, re.I)]
+    named = [code for code in pair if re.search(COUNTRY_WORDS.get(code, r"$^"), is_in, re.I)]
     if len(named) == 1:
         return named[0], "tag is_in"
     name = t.get("name", "")
-    if home == "UA":
-        if UA_LETTERS.search(name):
-            return "UA", "name script (Ukrainian letters)"
+    # Letters and words of the name's language. Romanian letters fit both RO and MD, which is fine: never a pair.
+    votes: dict[str, str] = {}
+    for side in (home, neighbor):
+        for lang in COUNTRY_LANGS.get(side, ()):
+            if LANG_LETTERS[lang].search(name):
+                votes.setdefault(side, f"name letters ({lang})")
+            elif LANG_WORDS[lang].search(name):
+                votes.setdefault(side, f"name words ({lang})")
+    if len(votes) == 1:
+        side, why = next(iter(votes.items()))
+        return side, why
+    if home == "UA" and not votes:
         # Cyrillic without Ukrainian-only letters: UA for Latin-script neighbours; not for MD, where Russian names occur.
         if CYRILLIC.search(name) and neighbor != "MD":
             return "UA", "name script (Cyrillic)"
-        if name and not CYRILLIC.search(name) and neighbor in ("PL", "SK", "HU", "RO", "MD"):
-            return neighbor, "name script (Latin)"
+    place = name_place_side(c, home, neighbor, places)
+    if place:
+        return place, "place name"
+    if home == "UA" and not votes and name and not CYRILLIC.search(name) and neighbor in ("PL", "SK", "HU", "RO", "MD"):
+        return neighbor, "name script (Latin)"
     lang_home, lang_nb = f"name:{NAME_LANG.get(home, '')}", f"name:{NAME_LANG.get(neighbor, '')}"
     if lang_home in t and lang_nb not in t:
         return home, f"tag {lang_home} only"
     if lang_nb in t and lang_home not in t:
         return neighbor, f"tag {lang_nb} only"
-    return None, "no country evidence"
+    return None, "no country evidence" if len(votes) < 2 else "conflicting name evidence"
+
+
+def checkpoint_places(cp: dict) -> dict[str, list[str]]:
+    """Place-name stems of both sides of a UA checkpoint, for name_place_side()."""
+    nb = COUNTRY_OF_CORRIDOR[cp["corridor_slug"]]
+    ua = place_stems(cp.get("name_ua")) + place_stems(str(cp.get("name_en") or "").split(" - ")[0])
+    other = place_stems(cp.get("name_neighbor")) + place_stems(cp.get("name_neighbor_ua"))
+    shared = set(ua) & set(other)  # e.g. Tysa / Tisa: a name of both sides proves nothing
+    return {"UA": [w for w in ua if w not in shared], nb: sorted(set(other) - shared)}
 
 
 # --------------------------------------------------------------------------------------------------
@@ -486,17 +608,56 @@ def side_json(c: Candidate, display_name: str) -> dict:
     return s
 
 
+# Posts of railway, river or pedestrian-only crossings near a road checkpoint (Chop: road «Тиса» and the railway
+# station 2 km away) are not the road post. Matched on tags and on the word in UA / PL / SK / HU / RO / EN.
+NOT_ROAD = re.compile(r"залізни|railway|kolej|železni|vasút|feroviar|cfr\b|пішохід|pedestrian|piesz|gyalog|pietonal", re.I)
+
+
+def is_road_post(c: Candidate) -> bool:
+    t = c.tags
+    if t.get("railway") or t.get("public_transport") == "station" or t.get("foot") == "designated" and not t.get("motor_vehicle"):
+        return False
+    return not NOT_ROAD.search(" ".join(v for k, v in t.items() if k == "name" or k.startswith("name:")))
+
+
+def split_clusters(posts: list[Candidate], within_m: float = CLUSTER_SPLIT_M) -> list[list[Candidate]]:
+    return cluster(posts, within_m)
+
+
+def pick_side(posts: list[Candidate], anchor: tuple[float, float]) -> tuple[Candidate | None, str]:
+    """Best post of one side: the nearest cluster when it clearly dominates, else (None, reason)."""
+    groups = split_clusters(posts)
+    if len(groups) > 1:
+        dist = sorted((min(haversine_m(anchor, (c.lat, c.lon)) for c in g), i) for i, g in enumerate(groups))
+        (d0, i0), (d1, _i1) = dist[0], dist[1]
+        if d0 > CLUSTER_NEAR_M or d1 < CLUSTER_DOMINANCE * max(d0, 1.0):
+            return None, (f"several posts more than {CLUSTER_SPLIT_M} m apart (possibly two crossings: "
+                          f"{round(d0)} m and {round(d1)} m from the checkpoint)")
+        posts = groups[i0]
+    return min(posts, key=lambda c: _rank(c, anchor)), ""
+
+
 def match_checkpoint(cp: dict, cands: list[Candidate], radius: int = POST_RADIUS_M) -> tuple[dict | None, dict | None]:
     """(pair, review): pair = {side_a, side_b, side_pair_distance_m} only when the sides split unambiguously;
-    otherwise review = {slug, reason, candidates}. Never both."""
+    otherwise review = {slug, reason, candidates}. Never both.
+
+    1. posts (border_control / customs) within `radius`, minus railway / pedestrian posts;
+    2. the country of each (side_country: OSM area, tags, letters and words of the name, place names of the sides);
+    3. per side, the cluster nearest to the checkpoint — only when it clearly dominates (CLUSTER_DOMINANCE);
+    4. the pair must be PAIR_MIN_M…PAIR_REVIEW_M apart and its midpoint within PAIR_MIDPOINT_MAX_M of the checkpoint."""
     anchor = (cp["lat"], cp["lon"])
     home, neighbor = "UA", COUNTRY_OF_CORRIDOR[cp["corridor_slug"]]
-    posts = [c for c in cands if c.kind == "post" and haversine_m(anchor, (c.lat, c.lon)) <= radius]
+    places = checkpoint_places(cp)
+    near = [c for c in cands if c.kind == "post" and haversine_m(anchor, (c.lat, c.lon)) <= radius]
+    posts = [c for c in near if is_road_post(c)]
     by_side: dict[str, list[Candidate]] = {home: [], neighbor: []}
     listed = []
     unknown = 0
-    for c in posts:
-        country, ev = side_country(c, home, neighbor)
+    for c in near:
+        country, ev = side_country(c, home, neighbor, places)
+        if c not in posts:
+            listed.append(_cand_json(c, anchor, country, ev) | {"skipped": "not a road post"})
+            continue
         listed.append(_cand_json(c, anchor, country, ev))
         if country in by_side:
             by_side[country].append(c)
@@ -514,12 +675,9 @@ def match_checkpoint(cp: dict, cands: list[Candidate], radius: int = POST_RADIUS
         return review(f"no post with certain country {missing} ({unknown} without country evidence)")
     chosen: dict[str, Candidate] = {}
     for side, lst in by_side.items():
-        lst.sort(key=lambda c: _rank(c, anchor))
-        best = lst[0]
-        far = [c for c in lst[1:] if c.tags.get("barrier") == best.tags.get("barrier")
-               and haversine_m((best.lat, best.lon), (c.lat, c.lon)) > CLUSTER_SPLIT_M]
-        if far:
-            return review(f"several {side} posts more than {CLUSTER_SPLIT_M} m apart (possibly two crossings)")
+        best, why = pick_side(lst, anchor)
+        if best is None:
+            return review(f"{side}: {why}")
         chosen[side] = best
     a, b = chosen[home], chosen[neighbor]
     dist = round(haversine_m((a.lat, a.lon), (b.lat, b.lon)))
@@ -527,29 +685,51 @@ def match_checkpoint(cp: dict, cands: list[Candidate], radius: int = POST_RADIUS
         return review(f"the two sides are {dist} m apart (one point twice?)")
     if dist > PAIR_REVIEW_M:
         return review(f"the two sides are {dist} m apart (more than {PAIR_REVIEW_M} m)")
+    mid = ((a.lat + b.lat) / 2, (a.lon + b.lon) / 2)
+    mid_d = round(haversine_m(anchor, mid))
+    if mid_d > PAIR_MIDPOINT_MAX_M:
+        return review(f"the pair's midpoint is {mid_d} m from the checkpoint (more than {PAIR_MIDPOINT_MAX_M} m)")
     return {
         "slug": cp["slug"],
         "side_a": side_json(a, cp["name_ua"]),
         "side_b": side_json(b, cp["name_neighbor"]),
         "side_pair_distance_m": dist,
+        "evidence": {"side_a": side_country(a, home, neighbor, places)[1],
+                     "side_b": side_country(b, home, neighbor, places)[1]},
     }, None
 
 
 def duty_free_for(cp: dict, cands: list[Candidate], pair: dict | None, radius: int = DUTY_FREE_RADIUS_M) -> list[dict]:
-    anchors = [(cp["lat"], cp["lon"])]
-    if pair:
-        anchors += [(pair["side_a"]["lat"], pair["side_a"]["lon"]), (pair["side_b"]["lat"], pair["side_b"]["lon"])]
+    """Duty Free zones (shop=duty_free or «duty free» in the name) within `radius` of the checkpoint or of one of its
+    posts. Side: country evidence of the element; without it, the side of a post within DUTY_FREE_SIDE_M (labelled
+    «nearest post»); otherwise «unknown». distance_m = to the nearest anchor (dedupe_amenities keeps the nearest
+    checkpoint when two are in range)."""
+    anchors: list[tuple[tuple[float, float], str | None]] = [((cp["lat"], cp["lon"]), None)]
     home, neighbor = "UA", COUNTRY_OF_CORRIDOR[cp["corridor_slug"]]
+    if pair:
+        anchors += [((pair["side_a"]["lat"], pair["side_a"]["lon"]), home),
+                    ((pair["side_b"]["lat"], pair["side_b"]["lon"]), neighbor)]
+    places = checkpoint_places(cp)
     out = []
     for c in cands:
-        if c.kind != "duty_free" or min(haversine_m(x, (c.lat, c.lon)) for x in anchors) > radius:
+        if c.kind != "duty_free":
             continue
-        country, _ev = side_country(c, home, neighbor)
+        dists = [(haversine_m(x, (c.lat, c.lon)), side) for x, side in anchors]
+        nearest = min(d for d, _ in dists)
+        if nearest > radius:
+            continue
+        country, ev = side_country(c, home, neighbor, places)
+        if country is None:
+            post = min(((d, side) for d, side in dists if side), default=None)
+            if post and post[0] <= DUTY_FREE_SIDE_M:
+                country, ev = post[1], f"nearest post ({round(post[0])} m)"
         item: dict[str, Any] = {
             "id": f"df-{c.osm_id.replace('/', '-')}",
             "checkpoint_slug": cp["slug"],
             "kind": "duty_free",
             "side": "ua" if country == home else "neighbor" if country == neighbor else "unknown",
+            "side_evidence": clean(ev, 60) or "none",
+            "distance_m": round(nearest),
             "lat": c.lat,
             "lon": c.lon,
             "osm_id": c.osm_id,
@@ -567,16 +747,21 @@ def duty_free_for(cp: dict, cands: list[Candidate], pair: dict | None, radius: i
 
 
 def dedupe_amenities(items: Iterable[dict], checkpoints: list[dict]) -> list[dict]:
-    """One entry per osm_id: an element found for several checkpoints goes to the nearest one."""
+    """One entry per osm_id: an element found for several checkpoints goes to the nearest one (distance_m, or the
+    distance to the checkpoint itself for entries without it)."""
     by_cp = {c["slug"]: c for c in checkpoints}
-    best: dict[str, dict] = {}
+    best: dict[str, tuple[float, dict]] = {}
     for it in items:
-        cp = by_cp[it["checkpoint_slug"]]
-        d = haversine_m((cp["lat"], cp["lon"]), (it["lat"], it["lon"]))
+        cp = by_cp.get(it["checkpoint_slug"])
+        if cp is None:
+            continue
+        d = it.get("distance_m")
+        if not isinstance(d, (int, float)):
+            d = haversine_m((cp["lat"], cp["lon"]), (it["lat"], it["lon"]))
         prev = best.get(it["osm_id"])
         if prev is None or d < prev[0]:
-            best[it["osm_id"]] = (d, it)  # type: ignore[assignment]
-    return sorted((v[1] for v in best.values()), key=lambda x: (x["checkpoint_slug"], x["osm_id"]))  # type: ignore[index]
+            best[it["osm_id"]] = (d, it)
+    return sorted((v[1] for v in best.values()), key=lambda x: (x["checkpoint_slug"], x["osm_id"]))
 
 
 # --------------------------------------------------------------------------------------------------
@@ -617,6 +802,10 @@ def validate_amenity(a: dict) -> list[str]:
         errs.append("osm_id")
     if a.get("source") != "osm_odbl" or a.get("verified") is not False:
         errs.append("source")
+    if "distance_m" in a and not (isinstance(a["distance_m"], int) and 0 <= a["distance_m"] <= 10000):
+        errs.append("distance_m")
+    if "side_evidence" in a and not (isinstance(a["side_evidence"], str) and 1 <= len(a["side_evidence"]) <= 60):
+        errs.append("side_evidence")
     g = a.get("geometry")
     if g is not None and (not isinstance(g, dict) or g.get("type") not in ("Polygon", "MultiPolygon")):
         errs.append("geometry")
@@ -777,7 +966,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--global", dest="global_mode", action="store_true", help="with --offline: run the global matcher")
     ap.add_argument("--apply-ua", action="store_true", help="write unambiguous pairs into src/data/checkpoints.json")
     ap.add_argument("--only", help="comma-separated checkpoint slugs (UA) or pairs like RO-MD (global)")
-    ap.add_argument("--batch-size", type=int, default=MAX_BATCH, help=f"checkpoints per query (max {MAX_BATCH})")
+    ap.add_argument("--batch-size", type=int, default=DEFAULT_BATCH, help=f"checkpoints per query (max {MAX_BATCH})")
+    ap.add_argument("--time-budget", type=int, default=TIME_BUDGET_S, help="seconds for all Overpass requests of a run")
     ap.add_argument("--refresh", action="store_true", help="ignore cached batches")
     ap.add_argument("--checkpoints", type=Path, default=CHECKPOINTS)
     ap.add_argument("--amenities-out", type=Path, default=AMENITIES)
@@ -790,7 +980,8 @@ def main(argv: list[str] | None = None) -> int:
     offline_doc = None
     if args.offline:
         offline_doc = check_response(args.offline.read_bytes(), "application/json")
-    runner = None if offline_doc is not None else Runner(cache_dir=args.cache_dir, refresh=args.refresh)
+    runner = None if offline_doc is not None else Runner(cache_dir=args.cache_dir, refresh=args.refresh,
+                                                         budget_s=args.time_budget)
     now = utcnow_iso()
     only = set(args.only.split(",")) if args.only else None
 

@@ -2,9 +2,12 @@ name: Update border queues
 
 on:
   schedule:
-    # Every 30 min. GitHub runs scheduled workflows on a best-effort basis (delays of 5–30 min at busy times, at
-    # worst a skipped run). For a backup trigger see README → «Підстраховка розкладу» (external cron → workflow_dispatch).
-    - cron: '*/30 * * * *'
+    # Every 15 min, off the busy :00 / :30 marks. GitHub runs scheduled workflows on a best-effort basis: on 16–17.12.2026
+    # the former '*/30 * * * *' fired twice in ~18 hours (01:39 and 07:56 UTC), so the site went grey (stale after
+    # 120 min) between manual runs. Four slots an hour at odd minutes give several chances per 2-hour freshness window;
+    # an unchanged result commits nothing. The repository is public, so the extra runs cost no Actions minutes.
+    # Reliable backup: README → «Підстраховка розкладу» (external cron → workflow_dispatch).
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,17 +18,18 @@ concurrency:
   cancel-in-progress: false
 
 # Actions are pinned to major-version tags of the official actions/* repositories (as in ci.yml). To pin full commit
-# SHAs, copy them from each action's release page; never guess a SHA.
+# SHAs, copy them from each action's release page; never guess a SHA. checkout@v5 / setup-python@v6 are the first
+# majors on Node 24 (Node 20 actions are deprecated on the runners, GitHub changelog 19.09.2025).
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -34,7 +38,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r scripts/requirements.txt
 
+      # Before the fetch, and buffered (-b): a broken collector fails fast instead of after the network calls, and the
+      # deliberate failures inside the tests («[granica] FAILED: KeyError», «partial failure: bus: HTTP 500») no longer
+      # show up in the log of a green run, where they looked like real errors.
+      - name: Unit tests of the collector
+        run: python3 -m unittest -b scripts/test_fetch_queues.py
+
       - name: Fetch queues
+        timeout-minutes: 6
         env:
           # Optional: the X-User-Agent header value of the echerha.gov.ua web client (see README).
           ECHERHA_X_USER_AGENT: ${{ secrets.ECHERHA_X_USER_AGENT }}
@@ -45,7 +56,6 @@ jobs:
 
       - name: Validate data
         run: |
-          python3 -m unittest scripts/test_fetch_queues.py
           python3 - <<'PY'
           import json
           d = json.load(open('public/data/live_status.json', encoding='utf-8'))

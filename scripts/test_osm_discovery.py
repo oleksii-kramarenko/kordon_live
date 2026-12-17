@@ -125,7 +125,7 @@ class RunnerTest(unittest.TestCase):
             r.run("a", "Q1")
             r.run("b", "Q2")
             self.assertEqual(len(sleeps), 1)
-            self.assertTrue(6 <= sleeps[0] <= 10)
+            self.assertTrue(osm.PAUSE_S[0] <= sleeps[0] <= osm.PAUSE_S[1])
 
 
 class MatchingTest(unittest.TestCase):
@@ -150,8 +150,7 @@ class MatchingTest(unittest.TestCase):
         self.assertEqual(osm.validate_side(pair["side_a"]), [])
 
     def test_ambiguous_and_one_sided_go_to_review(self):
-        for slug, words in (("chop-zahony", "more than 1000 m"), ("luzhanka-beregsurany", "certain country UA"),
-                            ("vylok-tiszabecs", "certain country UA")):
+        for slug, words in (("luzhanka-beregsurany", "certain country UA"), ("vylok-tiszabecs", "certain country UA")):
             pair, review = osm.match_checkpoint(BY[slug], self.cands)
             self.assertIsNone(pair, slug)
             self.assertIn(words, review["reason"])
@@ -180,6 +179,125 @@ class MatchingTest(unittest.TestCase):
         self.assertEqual(osm.side_country(c, "UA", "HU")[0], "UA")
         c2 = osm.Candidate("node/6", "post", {"addr:country": "HU"}, 0, 0, "exact_osm")
         self.assertEqual(osm.side_country(c2, "UA", "HU"), ("HU", "tag addr:country"))
+
+
+def mkpost(oid, lat, lon, tags=None, countries=()):
+    c = osm.Candidate(oid, "post", dict({"barrier": "border_control"}, **(tags or {})), lat, lon, "exact_osm")
+    c.countries = set(countries)
+    return c
+
+
+class HeuristicsTest(unittest.TestCase):
+    """Sprint 17.12.2026: language letters / words, place names, railway posts, nearest dominant cluster."""
+
+    def test_neighbour_letters_and_words(self):
+        cases = [("Przejście graniczne Korczowa", "UA", "PL", "PL"), ("Hraničný priechod Vyšné Nemecké", "UA", "SK", "SK"),
+                 ("Határátkelő", "UA", "HU", "HU"), ("Vama Siret", "UA", "RO", "RO"),
+                 ("Punctul de trecere Ocnița", "UA", "MD", "MD"), ("Митний пост Мамалига", "UA", "MD", "UA"),
+                 ("Пункт пропуска Паланка", "UA", "MD", None)]  # Russian, near Moldova: unknown on purpose
+        for name, home, nb, want in cases:
+            c = osm.Candidate("node/1", "post", {"name": name}, 0, 0, "exact_osm")
+            self.assertEqual(osm.side_country(c, home, nb)[0], want, name)
+
+    def test_conflicting_letters_give_no_answer(self):
+        c = osm.Candidate("node/1", "post", {"name": "Пункт пропуску / Przejście graniczne"}, 0, 0, "exact_osm")
+        self.assertEqual(osm.side_country(c, "UA", "PL"), (None, "conflicting name evidence"))
+
+    def test_place_name_with_transliteration(self):
+        cp = BY["krakivets-korczowa"]
+        places = osm.checkpoint_places(cp)
+        ua = osm.Candidate("node/1", "post", {"name": "Krakovets border crossing"}, 0, 0, "exact_osm")
+        pl = osm.Candidate("node/2", "post", {"name": "Korczowa"}, 0, 0, "exact_osm")
+        self.assertEqual(osm.side_country(ua, "UA", "PL", places), ("UA", "place name"))
+        self.assertEqual(osm.side_country(pl, "UA", "PL", places), ("PL", "place name"))
+        self.assertEqual(osm.fold("Рава-Руська"), "ravaruska")
+        self.assertEqual(osm.fold("Dołhobyczów"), "dolhobyczow")
+
+    def test_railway_post_is_not_the_road_post(self):
+        self.assertFalse(osm.is_road_post(mkpost("node/1", 0, 0, {"name": "Пункт пропуску Чоп-залізничний"})))
+        self.assertFalse(osm.is_road_post(mkpost("node/1", 0, 0, {"railway": "station"})))
+        self.assertTrue(osm.is_road_post(mkpost("node/1", 0, 0, {"name": "Пункт пропуску Чоп (Тиса)"})))
+
+    def test_chop_pairs_with_the_road_post_and_lists_the_railway_one(self):
+        pair, review = osm.match_checkpoint(BY["chop-zahony"], osm.parse_elements(UA_DOC))
+        self.assertIsNone(review)
+        self.assertEqual(pair["side_a"]["osm_id"], "node/900000011")
+        self.assertEqual(pair["side_b"]["osm_id"], "node/900000013")
+        self.assertEqual(pair["evidence"], {"side_a": "osm_area", "side_b": "osm_area"})
+
+    def test_dominant_cluster_wins_and_close_clusters_go_to_review(self):
+        cp = BY["kosyno-barabas"]
+        lat, lon = cp["lat"], cp["lon"]
+        hu = mkpost("node/3", lat - 0.002, lon - 0.01, countries=["HU"])
+        near = mkpost("node/1", lat + 0.001, lon, countries=["UA"])          # ≈ 110 m
+        far = mkpost("node/2", lat + 0.025, lon, countries=["UA"])           # ≈ 2.8 km
+        pair, review = osm.match_checkpoint(cp, [near, far, hu])
+        self.assertIsNone(review)
+        self.assertEqual(pair["side_a"]["osm_id"], "node/1")
+        twin = mkpost("node/4", lat - 0.006, lon, countries=["UA"])          # 1.4 km from node/5, about as near
+        pair, review = osm.match_checkpoint(cp, [mkpost("node/5", lat + 0.007, lon, countries=["UA"]), twin, hu])
+        self.assertIsNone(pair)
+        self.assertIn("possibly two crossings", review["reason"])
+
+    def test_midpoint_far_from_checkpoint_goes_to_review(self):
+        cp = BY["kosyno-barabas"]
+        a = mkpost("node/1", cp["lat"] + 0.031, cp["lon"], countries=["UA"])
+        b = mkpost("node/2", cp["lat"] + 0.030, cp["lon"] + 0.002, countries=["HU"])
+        pair, review = osm.match_checkpoint(cp, [a, b], radius=5000)
+        self.assertIsNone(pair)
+        self.assertIn("midpoint", review["reason"])
+
+    def test_duty_free_side_from_nearest_post_is_labelled(self):
+        cp = BY["kosyno-barabas"]
+        cands = osm.parse_elements(UA_DOC)
+        pair, _ = osm.match_checkpoint(cp, cands)
+        df = osm.Candidate("node/77", "duty_free", {"shop": "duty_free"}, pair["side_b"]["lat"] + 0.001,
+                           pair["side_b"]["lon"], "exact_osm")
+        [item] = osm.duty_free_for(cp, [df], pair)
+        self.assertEqual(item["side"], "neighbor")
+        self.assertTrue(item["side_evidence"].startswith("nearest post"))
+        self.assertLessEqual(item["distance_m"], 200)
+        self.assertEqual(osm.validate_amenity(item), [])
+        lone = osm.Candidate("node/78", "duty_free", {"shop": "duty_free"}, cp["lat"] + 0.012, cp["lon"], "exact_osm")
+        self.assertEqual(osm.duty_free_for(cp, [lone], pair)[0]["side"], "unknown")
+        too_far = osm.Candidate("node/79", "duty_free", {"shop": "duty_free"}, cp["lat"] + 0.05, cp["lon"], "exact_osm")
+        self.assertEqual(osm.duty_free_for(cp, [too_far], pair), [])
+
+
+class RunnerBudgetTest(unittest.TestCase):
+    OK = (b'{"elements": []}', "application/json")
+
+    def test_mirrors_rotate_between_attempts(self):
+        urls = []
+
+        def fetch(url, q):
+            urls.append(url)
+            if len(urls) < 3:
+                raise osm.OverpassError("HTTP 502")
+            return self.OK
+
+        with quiet():
+            r = osm.Runner(fetch=fetch, sleep=lambda s: None, cache_dir=None)
+            self.assertIsNotNone(r.run("x", "Q"))
+        self.assertEqual(len(set(urls)), min(3, len(osm.OVERPASS_URLS)))
+
+    def test_time_budget_skips_the_rest_without_requests(self):
+        t = [0.0]
+        calls = []
+
+        def fetch(url, q):
+            calls.append(q)
+            t[0] += 100
+            return self.OK
+
+        with quiet():
+            r = osm.Runner(fetch=fetch, sleep=lambda s: None, cache_dir=None, budget_s=150, clock=lambda: t[0])
+            self.assertIsNotNone(r.run("a", "Q1"))
+            self.assertIsNotNone(r.run("b", "Q2"))
+            self.assertIsNone(r.run("c", "Q3"))
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(r.over_budget)
+        self.assertIn("time budget", r.failed[0])
 
 
 class DutyFreeTest(unittest.TestCase):
@@ -214,6 +332,7 @@ class DutyFreeTest(unittest.TestCase):
     def test_dedupe_keeps_nearest_checkpoint(self):
         a = dict(self.items["way/900000101"])
         b = dict(a, checkpoint_slug="luzhanka-beregsurany")
+        b.pop("distance_m")
         self.assertEqual([x["checkpoint_slug"] for x in osm.dedupe_amenities([b, a], CPS)], ["kosyno-barabas"])
 
     def test_stitch_rings(self):
@@ -230,7 +349,7 @@ class ApplyTest(unittest.TestCase):
             cps = json.loads(json.dumps(CPS))
             path.write_text(json.dumps(cps, ensure_ascii=False), encoding="utf-8")
             updated, applied, skipped = osm.apply_pairs(cps, res["pairs"])
-            self.assertEqual(applied, ["kosyno-barabas"])
+            self.assertEqual(applied, ["chop-zahony", "kosyno-barabas"])
             osm.write_checkpoints(path, updated, Path(d) / "backup.json")
             self.assertTrue((Path(d) / "backup.json").exists())
             k = next(c for c in json.loads(path.read_text()) if c["slug"] == "kosyno-barabas")
@@ -239,9 +358,9 @@ class ApplyTest(unittest.TestCase):
             # a hand-verified side is never overwritten
             for c in cps:
                 if c["slug"] == "kosyno-barabas":
-                    c["side_a"] = dict(res["pairs"][0]["side_a"], source="verified", side_verified=True)
+                    c["side_a"] = dict(res["pairs"][1]["side_a"], source="verified", side_verified=True)
             _, applied2, skipped2 = osm.apply_pairs(cps, res["pairs"])
-            self.assertEqual(applied2, [])
+            self.assertEqual(applied2, ["chop-zahony"])
             self.assertIn("verified", skipped2[0])
 
     def test_cli_offline_with_apply(self):
@@ -252,11 +371,11 @@ class ApplyTest(unittest.TestCase):
                            "--amenities-out", str(Path(d) / "am.json"), "--review-out", str(Path(d) / "rev.json"),
                            "--backup", str(Path(d) / "bk.json")])
             self.assertEqual(rc, 0)
-            self.assertIn("exact side_a / side_b pairs | 1", out.getvalue())
+            self.assertIn("exact side_a / side_b pairs | 2", out.getvalue())
             am = json.loads((Path(d) / "am.json").read_text())
             self.assertEqual(len(am["items"]), 3)
             rev = json.loads((Path(d) / "rev.json").read_text())
-            self.assertEqual(len(rev["pairs_proposed"]), 1)
+            self.assertEqual(len(rev["pairs_proposed"]), 2)
             self.assertEqual(len(json.loads(cp_path.read_text())), 43)
 
     def test_committed_production_files_have_no_invented_data(self):

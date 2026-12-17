@@ -88,6 +88,10 @@ export const osmAmenitySchema = z.object({
   operator: z.string().min(1).max(120).optional(),
   hours: z.string().min(1).max(120).optional(),
   side: z.enum(['ua', 'neighbor', 'neutral_zone', 'unknown']),
+  /** How the side was decided (osm_area, tag addr:country, name letters (pl), nearest post (120 m), …). */
+  side_evidence: z.string().min(1).max(60).optional(),
+  /** Metres to the nearest anchor (the checkpoint or one of its posts) when it was found. */
+  distance_m: z.number().int().min(0).max(10000).optional(),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
   geometry: polygonGeometrySchema.optional(),

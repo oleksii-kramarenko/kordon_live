@@ -28,22 +28,24 @@ concurrency:
   group: discover-osm
   cancel-in-progress: false
 
+# Node 24 majors of the official actions (Node 20 actions are deprecated on the runners, 19.09.2025 changelog).
 jobs:
   discover:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       # Batches that succeeded in an earlier run are reused, so a run that failed half-way only fetches what is missing.
+      # restore + save (always) instead of actions/cache: the cache is kept even when a later step fails.
       - name: Restore Overpass cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v5
         with:
           path: data/drafts/osm_cache
           key: osm-cache-${{ inputs.mode }}-${{ github.run_id }}
@@ -52,8 +54,13 @@ jobs:
       - name: Unit tests of the OSM matcher
         run: python3 -m unittest scripts/test_osm_discovery.py
 
+      # Incident 17.12.2026: overpass-api.de answered 502 / timeouts for 23 min and the run was cancelled with nothing
+      # saved. Now: three mirrors in rotation, 75 s per request, and a 35-min budget for the whole run — past it the
+      # remaining batches are skipped, the results so far are written and committed, and the next run fetches the rest.
       - name: Discover (${{ inputs.mode }})
+        timeout-minutes: 45
         env:
+          OSM_TIME_BUDGET_S: '2100'
           MODE: ${{ inputs.mode }}
           ONLY: ${{ inputs.only }}
           REFRESH: ${{ inputs.refresh }}
@@ -64,7 +71,14 @@ jobs:
           if [ "$REFRESH" = "true" ]; then args="$args --refresh"; fi
           python3 scripts/discover_osm_data.py $args
 
-      - uses: actions/setup-node@v4
+      - name: Save Overpass cache
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: data/drafts/osm_cache
+          key: osm-cache-${{ inputs.mode }}-${{ github.run_id }}
+
+      - uses: actions/setup-node@v5
         if: inputs.mode == 'ua'
         with:
           node-version: '22'
