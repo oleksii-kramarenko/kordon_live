@@ -10,13 +10,15 @@ import { initCopyCoords } from './copy-coords.ts';
 import { loadCss } from './map-preview.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { indexLive, type LiveRow } from '../lib/live.ts';
-import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
+import { MANUAL_REFRESH_COOLDOWN_MS, liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
+import { joinUa, staleNote, uncoveredCountries } from '../lib/freshness.ts';
 import { basisFor as computeBasis, fasterAlternatives, rankLeast, type Basis } from '../lib/queue.ts';
 import {
   DEFAULT_STALE_MIN,
   DIRECTION,
   STATUS,
   VEHICLE_LABEL,
+  formatUpdated,
   formatWaitFor,
   isUsableKind,
   sortWait,
@@ -84,15 +86,16 @@ export function initHome(): void {
   const applyLive = () => {
     shownSignature = liveSignature(live);
     refresh(false);
+    renderUpdated();
     if (state.selected && drawerOpen()) rerenderDrawer();
   };
-  subscribeLiveStatus(
+  const subscription = subscribeLiveStatus(
     (d) => {
       live = d;
       liveFailed = false;
       liveIndex.clear();
       indexLive(d).forEach((v, k) => liveIndex.set(k, v));
-      document.getElementById('demo-note')?.classList.toggle('hidden', !d.demo);
+      document.querySelectorAll('[data-demo-note]').forEach((el) => el.classList.toggle('hidden', !d.demo));
       applyLive();
     },
     () => {
@@ -103,12 +106,116 @@ export function initHome(): void {
   // Every minute: «… хв тому» labels; statuses are re-rendered only when one actually changed (e.g. turned stale).
   startAgoTicker(() => {
     if (live && liveSignature(live) !== shownSignature) applyLive();
+    else renderHint(visible()); // the «застаріли понад N хв» figure grows every minute
+  });
+
+  // ---------- «Останнє оновлення» + «Оновити дані» ----------
+  const updatedEl = document.getElementById('live-updated');
+  const reloadBtn = document.getElementById('live-reload') as HTMLButtonElement | null;
+  const reloadText = document.getElementById('live-reload-text');
+  function renderUpdated() {
+    if (!updatedEl) return;
+    if (!live) {
+      updatedEl.textContent = liveFailed ? 'Не вдалося завантажити дані про черги.' : 'Дані про черги завантажуються…';
+      return;
+    }
+    // Collection time of the file; [data-ago] keeps «… хв тому» current (startAgoTicker).
+    updatedEl.dataset.ago = live.generated_at;
+    updatedEl.textContent = formatUpdated(live.generated_at);
+  }
+  reloadBtn?.addEventListener('click', async () => {
+    if (reloadBtn.disabled) return;
+    reloadBtn.disabled = true;
+    if (reloadText) reloadText.textContent = 'Оновлюємо…';
+    const result = await subscription.refresh();
+    if (reloadText)
+      reloadText.textContent =
+        result === 'updated' ? 'Оновлено' : result === 'unchanged' ? 'Нових даних ще немає' : result === 'busy' ? 'Оновлюємо…' : 'Не вдалося оновити';
+    // Cooldown against request spam: GitHub's CDN refreshes the file at most every few minutes anyway.
+    window.setTimeout(() => {
+      reloadBtn.disabled = false;
+      if (reloadText) reloadText.textContent = 'Оновити дані';
+    }, MANUAL_REFRESH_COOLDOWN_MS);
   });
 
   // ---------- filters ----------
   const form = document.getElementById('filters') as HTMLFormElement;
   // Filters apply on change; Enter must not submit the form (no inline onsubmit: the CSP forbids inline handlers).
   form.addEventListener('submit', (e) => e.preventDefault());
+  // ---------- mobile bottom sheet (< md) and TOP-3 dropdown ----------
+  const sheetBtn = document.getElementById('filters-open') as HTMLButtonElement | null;
+  const backdrop = document.getElementById('sheet-backdrop');
+  const top3Btn = document.getElementById('top3-open') as HTMLButtonElement | null;
+  const top3Panel = document.getElementById('top3-mobile');
+  const mqDesktop = window.matchMedia('(min-width: 768px)');
+  const sheetOpen = () => form.dataset.sheet === 'open';
+  const top3Open = () => !!top3Panel && !top3Panel.hidden;
+  const focusables = () =>
+    [...form.querySelectorAll<HTMLElement>('button, input, [href], [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => !el.hasAttribute('disabled') && el.offsetParent !== null && !(el instanceof HTMLInputElement && el.type === 'radio' && !el.checked),
+    );
+
+  function openSheet() {
+    if (mqDesktop.matches || sheetOpen()) return;
+    setTop3Mobile(false, false);
+    form.dataset.sheet = 'open';
+    form.setAttribute('role', 'dialog');
+    form.setAttribute('aria-modal', 'true');
+    form.setAttribute('aria-labelledby', 'filters-title');
+    if (backdrop) backdrop.hidden = false;
+    sheetBtn?.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('filters-close')?.focus({ preventScroll: true });
+  }
+  /** Closes the mobile sheet; `refocus` returns focus to «Фільтри» (keyboard / close button), not after a map action. */
+  function closeSheet(refocus: boolean) {
+    if (!sheetOpen()) return;
+    form.dataset.sheet = 'closed';
+    form.removeAttribute('role');
+    form.removeAttribute('aria-modal');
+    form.removeAttribute('aria-labelledby');
+    if (backdrop) backdrop.hidden = true;
+    sheetBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (refocus) sheetBtn?.focus({ preventScroll: true });
+  }
+  function setTop3Mobile(open: boolean, refocus: boolean) {
+    if (!top3Panel || !top3Btn || top3Open() === open) return;
+    top3Panel.hidden = !open;
+    top3Btn.setAttribute('aria-expanded', String(open));
+    if (open) top3Panel.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    else if (refocus) top3Btn.focus({ preventScroll: true });
+  }
+  sheetBtn?.addEventListener('click', openSheet);
+  backdrop?.addEventListener('click', () => closeSheet(true));
+  document.getElementById('filters-close')?.addEventListener('click', () => closeSheet(true));
+  document.getElementById('filters-apply')?.addEventListener('click', () => {
+    closeSheet(true);
+    fitCountry(state.country);
+  });
+  top3Btn?.addEventListener('click', () => setTop3Mobile(!top3Open(), true));
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node;
+    if (top3Open() && !top3Panel!.contains(t) && !top3Btn!.contains(t)) setTop3Mobile(false, false);
+  });
+  // Focus stays inside the open sheet (aria-modal): Tab / Shift+Tab wrap around.
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !sheetOpen()) return;
+    const list = focusables();
+    if (!list.length) return;
+    const first = list[0];
+    const last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) (e.preventDefault(), last.focus());
+    else if (!e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus());
+  });
+  // Rotating / resizing to desktop: the sheet becomes the floating panel, so drop the modal state.
+  mqDesktop.addEventListener('change', () => {
+    if (mqDesktop.matches) {
+      closeSheet(false);
+      setTop3Mobile(false, false);
+    }
+  });
+
   const visible = () =>
     data.checkpoints.filter(
       (c) => (state.country === 'all' || c.country === state.country) && servesTransport(c.vehicles, state.transport),
@@ -118,8 +225,14 @@ export function initHome(): void {
   // (e.g. after the user panned away). `click` runs before `change`, so state.country is still the old value.
   form.addEventListener('click', (e) => {
     const t = e.target as HTMLInputElement;
-    if (t.name === 'country' && t.value === state.country) fitCountry(state.country);
+    if (t.name !== 'country') return;
+    if (t.value === state.country) fitCountry(state.country);
+    // Mobile: tapping a border closes the sheet; the map then flies to that border (change → refresh(true)).
+    // Keyboard arrows inside the radio group also fire `click`, so only a recent pointer press counts.
+    if (!isDesktop() && Date.now() - pointerAt < 800) closeSheet(false);
   });
+  let pointerAt = 0;
+  form.addEventListener('pointerdown', () => (pointerAt = Date.now()));
 
   form.addEventListener('change', (e) => {
     if ((e.target as HTMLElement).id === 'kpp-search') return;
@@ -156,13 +269,14 @@ export function initHome(): void {
     const shown = new Set(list.map((c) => c.slug));
     document.getElementById('shown-count')!.textContent = String(list.length);
     document.getElementById('color-basis')!.textContent = BASIS_TEXT[state.transport] + DIR_BASIS[state.direction];
-    const lt = document.getElementById('legend-title');
-    if (lt)
-      lt.textContent =
-        (state.transport === 'all' ? 'Найбільша черга на КПП' : `Черга: ${typeShort(state.transport)}`) +
-        (state.direction === 'all' ? '' : ` · ${DIRECTION[state.direction].arrow}`);
-    const lb = document.getElementById('list-basis');
-    if (lb) lb.textContent = `(${LIST_BASIS[state.transport]}${DIR_SHORT[state.direction]})`;
+    const legendTitle =
+      (state.transport === 'all' ? 'Найбільша черга на КПП' : `Черга: ${typeShort(state.transport)}`) +
+      (state.direction === 'all' ? '' : ` · ${DIRECTION[state.direction].arrow}`);
+    document.querySelectorAll('[data-legend-title]').forEach((el) => (el.textContent = legendTitle));
+    renderSummary();
+    renderHint(list);
+    const listBasis = `(${LIST_BASIS[state.transport]}${DIR_SHORT[state.direction]})`;
+    document.querySelectorAll('[data-list-basis]').forEach((el) => (el.textContent = listBasis));
     renderLegendCounts(list);
     renderTop3(list);
 
@@ -189,7 +303,7 @@ export function initHome(): void {
     const value = usable ? ` <span class="num">${formatWaitFor(b.item!, b.kind)}</span>` : '';
     const tag = usable ? basisTag(b) : '';
     const type = tag ? ` <span class="num font-normal">· ${tag}</span>` : '';
-    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${statusLabel(b.status, b.kind)}${value}${type}</span>`;
+    return `<span class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 rounded-xl px-2 py-0.5 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${statusLabel(b.status, b.kind)}${value}${type}</span>`;
   }
 
   // ---------- legend counts under the filters ----------
@@ -207,22 +321,78 @@ export function initHome(): void {
       .join('');
   }
 
+  // ---------- mobile summary on the «Фільтри» button ----------
+  const COUNTRY_SHORT: Record<string, string> = { all: 'Усі' };
+  data.corridors.forEach((c) => (COUNTRY_SHORT[c.country] = c.country));
+  const TRANSPORT_SHORT = { all: '', car: 'Легкові', truck: 'Вантажні', bus: 'Автобуси' } as const;
+  function renderSummary() {
+    const el = document.getElementById('filters-summary');
+    if (!el) return;
+    el.textContent = [
+      COUNTRY_SHORT[state.country] ?? state.country,
+      TRANSPORT_SHORT[state.transport],
+      state.direction === 'all' ? 'усі напрямки' : DIRECTION[state.direction].arrow,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  // ---------- why markers are grey: a stale file, or no open source for this combination ----------
+  const COUNTRY_INS: Record<string, string> = { PL: 'Польщею', SK: 'Словаччиною', HU: 'Угорщиною', RO: 'Румунією', MD: 'Молдовою' };
+  const TYPE_GEN = { all: 'усіх типів транспорту', car: 'легкових', truck: 'вантажних', bus: 'автобусів' } as const;
+  function renderHint(list: KppLite[]) {
+    const el = document.getElementById('data-hint');
+    if (!el) return;
+    const parts: string[] = [];
+    if (live && list.length) {
+      const bases = list.map((c) => ({ c, b: basisFor(c) }));
+      const allGray = bases.every(({ b }) => b.status === 'gray');
+      const stale = staleNote(live);
+      if (allGray && stale) {
+        parts.push(`<p class="font-semibold">${esc(stale.text)}.</p><p class="mt-0.5">Збір даних з офіційних джерел тимчасово не оновлюється. Перевірте офіційні джерела або натисніть «Оновити дані».</p>`);
+      } else if (state.direction !== 'all') {
+        const countries = uncoveredCountries(
+          bases.filter(({ c }) => servesTransport(c.vehicles, state.transport)).map(({ c, b }) => ({ country: c.country, kind: b.kind })),
+        );
+        if (countries.length) {
+          const other = state.direction === 'exit' ? 'entry' : 'exit';
+          parts.push(
+            `<p>Для ${TYPE_GEN[state.transport]} у напрямку <b class="num">${DIRECTION[state.direction].arrow}</b> на кордонах з ${joinUa(countries.map((x) => COUNTRY_INS[x] ?? x))} офіційні джерела не публікують відкритих даних, тому ці КПП сірі. Це не означає, що черги немає.</p>
+            <p class="mt-1 flex flex-wrap gap-1.5">
+              <button type="button" data-set-direction="${other}" class="tap inline-flex items-center rounded-lg bg-white px-2.5 text-xs font-semibold text-accent ring-1 ring-amber-200 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-accent"><span class="num">Показати ${DIRECTION[other].arrow}</span></button>
+              <button type="button" data-set-direction="all" class="tap inline-flex items-center rounded-lg bg-white px-2.5 text-xs font-semibold text-accent ring-1 ring-amber-200 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-accent">Усі напрямки</button>
+            </p>`,
+          );
+        }
+      } else if (allGray) {
+        parts.push('<p>Для обраних фільтрів зараз немає свіжих або однозначних офіційних даних. Перевірте офіційні джерела на сторінці КПП.</p>');
+      }
+    }
+    el.innerHTML = parts.join('');
+    el.hidden = parts.length === 0;
+  }
+  document.getElementById('data-hint')?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-set-direction]');
+    if (!b) return;
+    const value = b.dataset.setDirection!;
+    const radio = form.querySelector<HTMLInputElement>(`input[name=direction][value="${value}"]`);
+    if (!radio) return;
+    radio.checked = true;
+    form.dispatchEvent(new Event('change', { bubbles: true }));
+    radio.focus({ preventScroll: true });
+  });
+
   // ---------- «Найменша черга зараз» ----------
   function renderTop3(list: KppLite[]) {
-    const el = document.getElementById('top3-list');
-    if (!el) return;
-    document.getElementById('top3-basis')!.textContent = TOP3_BASIS[state.transport] + DIR_SHORT[state.direction];
-    if (!live) {
-      el.innerHTML = `<li class="px-3 py-2.5 text-sm text-ink-muted">${liveFailed ? 'Немає даних про черги.' : 'Завантаження…'}</li>`;
-      return;
-    }
+    document.querySelectorAll('[data-top3-basis]').forEach((el) => (el.textContent = TOP3_BASIS[state.transport] + DIR_SHORT[state.direction]));
+    document.querySelectorAll<HTMLElement>('[data-top3-list]').forEach((el) => (el.innerHTML = top3Html(list)));
+  }
+  function top3Html(list: KppLite[]): string {
+    if (!live) return `<li class="px-3 py-2.5 text-sm text-ink-muted">${liveFailed ? 'Немає даних про черги.' : 'Завантаження…'}</li>`;
     // Only usable values: unknown, stale, no_data and error are never «the shortest queue».
     const ranked = rankLeast(list.map((c) => ({ c, basis: basisFor(c) })), 3).map(({ c, basis }) => ({ c, b: basis }));
-    if (!ranked.length) {
-      el.innerHTML = '<li class="px-3 py-2.5 text-sm text-ink-muted">Немає свіжих даних для обраних фільтрів.</li>';
-      return;
-    }
-    el.innerHTML = ranked
+    if (!ranked.length) return '<li class="px-3 py-2.5 text-sm text-ink-muted">Немає свіжих даних для обраних фільтрів.</li>';
+    return ranked
       .map(({ c, b }, i) => {
         const st = STATUS[b.status];
         const tag = basisTag(b);
@@ -237,10 +407,14 @@ export function initHome(): void {
       })
       .join('');
   }
-  document.getElementById('top3-list')?.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-top-kpp]');
-    if (b) focusKpp(b.dataset.topKpp!);
-  });
+  document.querySelectorAll<HTMLElement>('[data-top3-list]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-top-kpp]');
+      if (!b) return;
+      setTop3Mobile(false, false);
+      focusKpp(b.dataset.topKpp!);
+    }),
+  );
   // Open the TOP-3 by default where there is room for it.
   if (window.matchMedia('(min-width: 768px) and (min-height: 700px)').matches) {
     (document.getElementById('top3') as HTMLDetailsElement | null)?.setAttribute('open', '');
@@ -323,6 +497,7 @@ export function initHome(): void {
     searchList.hidden = true;
     searchInput.setAttribute('aria-expanded', 'false');
     searchInput.blur(); // hide the mobile keyboard so the card is visible
+    closeSheet(false);
     focusKpp(c.slug);
   }
 
@@ -333,7 +508,11 @@ export function initHome(): void {
       if (e.key === 'ArrowDown') (e.preventDefault(), setActive(active + 1));
       else if (e.key === 'ArrowUp') (e.preventDefault(), setActive(active - 1));
       else if (e.key === 'Enter') (e.preventDefault(), pickSearch(matches[Math.max(active, 0)]));
-      else if (e.key === 'Escape' && !searchList.hidden) (e.stopPropagation(), (searchList.hidden = true));
+      else if (e.key === 'Escape' && !searchList.hidden) {
+        e.stopPropagation();
+        searchList.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+      }
     });
     searchInput.addEventListener('blur', () => window.setTimeout(() => (searchList.hidden = true), 150));
     // mousedown keeps focus in the input, so blur does not hide the list before the click lands.
@@ -367,22 +546,28 @@ export function initHome(): void {
 
   // ---------- map ----------
   const mapEl = document.getElementById('map')!;
-  const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
+  const isDesktop = () => mqDesktop.matches;
   const drawerOpen = () => document.getElementById('drawer')?.dataset.state === 'open';
+  /**
+   * Mobile (< md): only the 48 px bar sits over the map (the filters are a closed bottom sheet), so compact padding
+   * keeps the whole western border (Poland → Moldova) centred on a 390×844 screen; the bottom 72 px keep markers
+   * clear of «Список КПП ↓» and the zoom buttons. Desktop: room for the floating panel on the left / drawer on the right.
+   */
+  const MOBILE_PADDING = { top: 72, bottom: 72, left: 20, right: 20 };
   const basePadding = () => {
+    if (!isDesktop()) return { ...MOBILE_PADDING, bottom: drawerOpen() ? Math.round(mapEl.clientHeight * 0.62) : MOBILE_PADDING.bottom };
     const panel = form.getBoundingClientRect();
-    return isDesktop()
-      ? { top: 40, bottom: 40, left: Math.min(panel.width + 40, 460), right: drawerOpen() ? 460 : 60 }
-      : { top: panel.height + 24, bottom: drawerOpen() ? Math.round(mapEl.clientHeight * 0.62) : 70, left: 28, right: 28 };
+    return { top: 40, bottom: 40, left: Math.min(panel.width + 40, 460), right: drawerOpen() ? 460 : 60 };
   };
 
   /**
-   * Padding for fitBounds on chip clicks: at least { top: 96, bottom: 48, left: 48, right: 48 } so markers never sit
-   * under the filter panel, and more where the panel / drawer actually cover the map (desktop side panel, mobile drawer).
+   * Padding for fitBounds on chip clicks. Desktop: at least { top: 96, bottom: 48, left: 48, right: 48 } so markers
+   * never sit under the filter panel, more where the panel / drawer cover the map. Mobile: basePadding as is.
    */
   const FIT_MIN_PADDING = { top: 96, bottom: 48, left: 48, right: 48 };
   const fitPadding = () => {
     const p = basePadding();
+    if (!isDesktop()) return p;
     return {
       top: Math.max(p.top, FIT_MIN_PADDING.top),
       bottom: Math.max(p.bottom, FIT_MIN_PADDING.bottom),
@@ -691,8 +876,12 @@ export function initHome(): void {
     const b = (e.target as Element).closest<HTMLElement>('[data-alt-kpp]');
     if (b) focusKpp(b.dataset.altKpp!);
   });
+  // Escape closes the top-most layer only: the mobile filter sheet, then the TOP-3 dropdown, then the card.
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (sheetOpen()) closeSheet(true);
+    else if (top3Open()) setTop3Mobile(false, true);
+    else closeDrawer();
   });
   drawer.addEventListener('transitionend', () => {
     if (drawer.dataset.state === 'closed') drawer.hidden = true;

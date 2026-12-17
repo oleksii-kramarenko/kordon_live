@@ -83,3 +83,45 @@ describe('subscribeLiveStatus', () => {
     sub.stop();
   });
 });
+
+describe('manual refresh («Оновити дані»)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('applies only a newer file and reports the outcome', async () => {
+    const responses = [data('2026-12-16T20:00:00Z'), data('2026-12-16T20:30:00Z', 90)];
+    const load = vi.fn(async (manual?: boolean) => {
+      expect(manual).toBe(true);
+      return responses.shift()!;
+    });
+    const seen: string[] = [];
+    const sub = subscribeLiveStatus((d) => seen.push(d.generated_at), undefined, { first: async () => data('2026-12-16T20:00:00Z'), load });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await sub.refresh()).toBe('unchanged');
+    expect(await sub.refresh()).toBe('updated');
+    expect(seen).toEqual(['2026-12-16T20:00:00Z', '2026-12-16T20:30:00Z']);
+    sub.stop();
+  });
+
+  it('reports errors and overlapping calls', async () => {
+    let release: (d: LiveData) => void = () => {};
+    const sub = subscribeLiveStatus(() => {}, undefined, {
+      first: async () => data('2026-12-16T20:00:00Z'),
+      load: () => new Promise<LiveData>((r) => (release = r)),
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    const first = sub.refresh();
+    expect(await sub.refresh()).toBe('busy');
+    release(data('2026-12-16T21:00:00Z'));
+    expect(await first).toBe('updated');
+    const failing = subscribeLiveStatus(() => {}, undefined, {
+      first: async () => data('2026-12-16T20:00:00Z'),
+      load: async () => {
+        throw new Error('offline');
+      },
+    });
+    expect(await failing.refresh()).toBe('error');
+    sub.stop();
+    failing.stop();
+  });
+});

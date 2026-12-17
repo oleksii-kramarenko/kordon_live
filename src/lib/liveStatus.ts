@@ -45,11 +45,19 @@ async function getJson(url: string, init: RequestInit = {}, timeoutMs = LIVE_STA
   }
 }
 
-/** GitHub Raw first, the copy of the last deploy as fallback; demo data rebased. Always a new request. */
-export async function loadLiveStatus(): Promise<LiveData> {
+/** Manual «Оновити дані»: at most one request per this window (the button is disabled meanwhile). */
+export const MANUAL_REFRESH_COOLDOWN_MS = 30_000;
+
+/**
+ * GitHub Raw first, the copy of the last deploy as fallback; demo data rebased. Always a new request.
+ * `manual`: the user pressed «Оновити дані» — a 30-second cache key and a revalidated browser cache, so a fresh
+ * commit shows up without waiting for the 5-minute bucket (the button's cooldown keeps this to ≤ 2 requests a minute).
+ */
+export async function loadLiveStatus(manual = false, now: number = Date.now()): Promise<LiveData> {
   let data: LiveData;
+  const key = manual ? `m${Math.floor(now / MANUAL_REFRESH_COOLDOWN_MS)}` : String(cacheBucket(now));
   try {
-    data = await getJson(`${LIVE_STATUS_RAW_URL}?v=${cacheBucket()}`);
+    data = await getJson(`${LIVE_STATUS_RAW_URL}?v=${key}`, manual ? { cache: 'no-cache' } : {});
   } catch {
     data = await getJson(LIVE_STATUS_LOCAL_URL, { cache: 'no-cache' });
   }
@@ -89,15 +97,20 @@ export function liveSignature(d: LiveData | null, now: number = Date.now()): str
   return d.generated_at + '|' + d.items.map((i) => classifyWait(i, { staleAfterMin: d.stale_after_min, now, sources: d.sources })[0]).join('');
 }
 
+/** Outcome of a manual refresh: a newer file was applied, the file is the same, a refresh is already running, or it failed. */
+export type RefreshResult = 'updated' | 'unchanged' | 'busy' | 'error';
+
 export interface LiveSubscription {
   /** Stops the timers and listeners (also done automatically on `pagehide`). */
   stop(): void;
+  /** Re-reads the file now (the «Оновити дані» button); an older or identical file still never replaces newer data. */
+  refresh(): Promise<RefreshResult>;
 }
 
 interface SubscribeOptions {
   intervalMs?: number;
-  /** Loader, replaceable in tests. */
-  load?: () => Promise<LiveData>;
+  /** Loader, replaceable in tests. `manual` is true for refresh(). */
+  load?: (manual?: boolean) => Promise<LiveData>;
   /** First load, default: the shared fetchLiveStatus() promise. */
   first?: () => Promise<LiveData>;
 }
@@ -121,10 +134,11 @@ export function subscribeLiveStatus(
   let stopped = false;
   let inFlight = false;
 
-  const accept = (d: LiveData) => {
-    if (stopped || !isNewer(d, latest)) return;
+  const accept = (d: LiveData): boolean => {
+    if (stopped || !isNewer(d, latest)) return false;
     latest = d;
     onData(d);
+    return true;
   };
   const tick = async () => {
     if (stopped || inFlight || (typeof document !== 'undefined' && document.hidden)) return;
@@ -165,6 +179,20 @@ export function subscribeLiveStatus(
     }
   };
 
+  const refresh = async (): Promise<RefreshResult> => {
+    if (stopped) return 'error';
+    if (inFlight) return 'busy';
+    inFlight = true;
+    lastAttempt = Date.now();
+    try {
+      return accept(await load(true)) ? 'updated' : 'unchanged';
+    } catch {
+      return 'error';
+    } finally {
+      inFlight = false;
+    }
+  };
+
   (opts.first ?? fetchLiveStatus)()
     .then(accept)
     .catch(() => {
@@ -176,7 +204,7 @@ export function subscribeLiveStatus(
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
   }
-  return { stop };
+  return { stop, refresh };
 }
 
 /** Text of a [data-ago] element: «14 хв тому» (data-ago-mode="short") or «Оновлено 16.12.2026 о 21:37 (Київ), 14 хв тому». */
