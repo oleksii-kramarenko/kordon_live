@@ -600,7 +600,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Косино",
+      "lat": 48.2479341,
+      "lon": 22.4471092,
+      "osm_id": "node/894771292",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Barabás",
+      "lat": 48.2453711,
+      "lon": 22.4450831,
+      "osm_id": "node/4018720929",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 322
   },
   {
     "id": "ua-hu-04",

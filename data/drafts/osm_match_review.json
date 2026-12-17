@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-17T15:33:39Z",
+  "source": "osm_odbl",
+  "radius_m": 3500,
+  "pairs_proposed": [
+    {
+      "slug": "kosyno-barabas",
+      "side_a": {
+        "name": "Косино",
+        "lat": 48.2479341,
+        "lon": 22.4471092,
+        "osm_id": "node/894771292",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Barabás",
+        "lat": 48.2453711,
+        "lon": 22.4450831,
+        "osm_id": "node/4018720929",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 322,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    }
+  ],
+  "review": [
+    {
+      "slug": "krakivets-korczowa",
+      "title": "Краківець — Корчова",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "chop-zahony",
+      "title": "Чоп (Тиса) — Захонь",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    }
+  ],
+  "missing": [
+    "krakivets-korczowa",
+    "chop-zahony"
+  ]
+}
