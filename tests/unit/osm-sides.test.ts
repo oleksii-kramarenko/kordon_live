@@ -10,7 +10,8 @@ import { BADGE_CODES, PILL_ABOVE, dutyFreeGeoJSON, sidesGeoJSON } from '../../sr
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const sample = read('../fixtures/osm_amenities_sample.json');
-const cp = (checkpoints as Checkpoint[]).find((c) => c.slug === 'kosyno-barabas')!;
+// Without its real OSM sides (they arrive from the discovery workflow), so «no sides» cases stay testable.
+const { side_a: _a, side_b: _b, side_pair_distance_m: _m, ...cp } = (checkpoints as Checkpoint[]).find((c) => c.slug === 'kosyno-barabas')!;
 const sideA = { name: 'Косино', local_name: 'Пункт пропуску Косини', lat: 48.248872, lon: 22.449967, osm_id: 'node/1', coord_precision: 'exact_osm', side_verified: false, source: 'osm_odbl' } as const;
 const sideB = { name: 'Barabás', lat: 48.246372, lon: 22.437967, osm_id: 'node/2', coord_precision: 'exact_osm', side_verified: false, source: 'osm_odbl' } as const;
 
@@ -94,6 +95,10 @@ describe('Map pins of both sides and Duty Free (sprint 17.12.2026, block 2)', ()
       ['HU', 'badge-b-HU', 'yellow'],
     ]);
     expect(pins[1].properties.label).toBe('Barabás');
+    // Косино lies east of Barabás: its label goes to the right of its pin, Barabás's to the left — they never cross.
+    expect(pins.map((f) => f.properties.label_anchor)).toEqual(['left', 'right']);
+    const north = sidesGeoJSON([{ ...k, sides: { a: { ...k.sides!.a, lat: 48.26, lon: 22.44 }, b: { ...k.sides!.b, lat: 48.25, lon: 22.44 } } }]);
+    expect(north.features.filter((f) => f.geometry.type === 'Point').map((f) => f.properties.label_anchor)).toEqual(['bottom', 'top']);
     const line = fc.features.find((f) => f.geometry.type === 'LineString')!;
     expect(line.geometry.coordinates).toEqual([[sideA.lon, sideA.lat], [sideB.lon, sideB.lat]]);
   });

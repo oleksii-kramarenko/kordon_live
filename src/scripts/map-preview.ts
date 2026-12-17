@@ -180,8 +180,8 @@ export function initMapPreview(root: HTMLElement): void {
           ['pts-pill', 0, 0, ZOOM.pills, ZOOM.crossing, ['get', 'pill_title'], false],
           ['pts-pill-current-dual', 1, 0, ZOOM.crossing, undefined, ['get', 'pill_both'], true],
           ['pts-pill-dual', 0, 0, ZOOM.crossing, undefined, ['get', 'pill_both'], true],
-          ['pts-pill-current-sided', 1, 1, undefined, ZOOM.crossing, ['get', 'pill_title'], false],
-          ['pts-pill-sided', 0, 1, ZOOM.pills, ZOOM.crossing, ['get', 'pill_title'], false],
+          ['pts-pill-current-sided', 1, 1, undefined, ZOOM.sides, ['step', ['zoom'], ['get', 'pill_title'], ZOOM.crossing, ['get', 'pill_both']], false],
+          ['pts-pill-sided', 0, 1, ZOOM.pills, ZOOM.sides, ['step', ['zoom'], ['get', 'pill_title'], ZOOM.crossing, ['get', 'pill_both']], false],
         ];
         addDualLayer(map, 'pts', 'pts-dual', [['!=', ['get', 'country'], '']]);
         for (const [id, cur, sided, minzoom, maxzoom, text, above] of pills) {

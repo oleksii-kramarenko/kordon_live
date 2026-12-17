@@ -12,7 +12,9 @@ import type { KppLite, SideLite } from '../lib/home-data.ts';
 import { STATUS, type StatusKey } from '../lib/status.ts';
 
 /** Zoom levels of the three render levels. */
-export const ZOOM = { pills: 8.5, crossing: 11, dfIcon: 9.5, dfOutline: 11.5 } as const;
+// sides: the two exact posts are typically 200–1500 m apart; below zoom 13.5 their pins would sit on top of each other,
+// so until then the crossing keeps its pill.
+export const ZOOM = { pills: 8.5, crossing: 11, sides: 13.5, dfIcon: 9.5, dfOutline: 11.5 } as const;
 /** Indigo / violet palette for Duty Free: distinct from the green / amber / red / grey queue statuses. */
 export const DF_COLOR = { fill: '#7C3AED', line: '#5B21B6', icon: '#4338CA' } as const;
 
@@ -255,6 +257,11 @@ export function sidesGeoJSON(
     const s = k.sides;
     if (!s) continue;
     const status = statusOf(k.slug);
+    // Each label goes to the far side of its pin (away from the other post), so the two never cross.
+    const dy = s.a.lat - s.b.lat;
+    const dx = (s.a.lon - s.b.lon) * Math.cos((s.a.lat * Math.PI) / 180);
+    const away = (sign: 1 | -1) =>
+      Math.abs(dy) >= Math.abs(dx) ? (dy * sign > 0 ? 'bottom' : 'top') : dx * sign > 0 ? 'left' : 'right';
     const pin = (side: SideLite, which: 'a' | 'b', code: string): Feature => ({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [side.lon, side.lat] },
@@ -264,6 +271,7 @@ export function sidesGeoJSON(
         code,
         icon: `badge-${which}-${(BADGE_CODES as readonly string[]).includes(code) ? code : which === 'a' ? 'UA' : 'PL'}`,
         status,
+        label_anchor: away(which === 'a' ? 1 : -1),
         label: side.name,
         name: side.name,
         local: side.local ?? '',
@@ -297,7 +305,7 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
       id: 'side-line-casing',
       type: 'line',
       source: 'sides',
-      minzoom: ZOOM.crossing,
+      minzoom: ZOOM.sides,
       filter: line as never,
       layout: { 'line-cap': 'round' },
       paint: { 'line-color': '#FFFFFF', 'line-width': 5, 'line-opacity': 0.9 },
@@ -309,7 +317,7 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
       id: 'side-line',
       type: 'line',
       source: 'sides',
-      minzoom: ZOOM.crossing,
+      minzoom: ZOOM.sides,
       filter: line as never,
       paint: { 'line-color': '#0F2942', 'line-width': 2.5, 'line-dasharray': [1.5, 1.5] },
     },
@@ -321,10 +329,10 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
       id: 'side-pin',
       type: 'circle',
       source: 'sides',
-      minzoom: ZOOM.crossing,
+      minzoom: ZOOM.sides,
       filter: point as never,
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], ZOOM.crossing, 15, 15, 18],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], ZOOM.sides, 15, 16, 18],
         'circle-color': '#FFFFFF',
         'circle-stroke-width': 3.5,
         'circle-stroke-color': statusColorExpr,
@@ -336,28 +344,29 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
     id: 'side-badge',
     type: 'symbol',
     source: 'sides',
-    minzoom: ZOOM.crossing,
+    minzoom: ZOOM.sides,
     filter: point as never,
+    // Always drawn (allow-overlap), but registered for collisions, so no label is placed over a badge.
     layout: {
       'icon-image': ['get', 'icon'],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], ZOOM.crossing, 0.95, 15, 1.15],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], ZOOM.sides, 0.95, 16, 1.15],
       'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
+      'icon-ignore-placement': false,
     },
   });
   map.addLayer({
     id: 'side-label',
     type: 'symbol',
     source: 'sides',
-    minzoom: ZOOM.crossing,
+    minzoom: ZOOM.sides,
     filter: point as never,
     layout: {
       'text-field': ['format', ['get', 'code'], { 'text-color': '#0369A1' }, ' · ', {}, ['get', 'label'], {}],
       'text-font': ['Noto Sans Bold'],
-      'text-size': ['interpolate', ['linear'], ['zoom'], ZOOM.crossing, 12, 15, 14],
-      // Below / above / beside the badge — whichever side is free; the label is dropped before it overlaps another.
-      'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-      'text-radial-offset': 1.5,
+      'text-size': ['interpolate', ['linear'], ['zoom'], ZOOM.sides, 12, 16, 14],
+      // On the far side of the pin (away from the other post); dropped rather than drawn over another symbol.
+      'text-anchor': ['get', 'label_anchor'],
+      'text-radial-offset': 1.6,
       'text-optional': true,
       'text-max-width': 14,
     },
@@ -388,7 +397,7 @@ export function dutyFreeGeoJSON(list: AmenityLite[]): FC {
   return { type: 'FeatureCollection', features };
 }
 
-export const DF_LAYERS = ['df-fill', 'df-outline', 'df-icon'] as const;
+export const DF_LAYERS = ['df-fill', 'df-outline', 'df-icon', 'df-label'] as const;
 /** «Duty Free» text next to the icon from this zoom (closer than the crossing zoom, where pills already sit). */
 export const DF_LABEL_ZOOM = 12.5;
 
@@ -426,11 +435,13 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
     type: 'symbol',
     source: 'df',
     minzoom: ZOOM.dfIcon,
+    maxzoom: DF_LABEL_ZOOM,
     filter: ['==', ['get', 'kind'], 'point'],
     // Never hides a checkpoint pill or label (ignored by the collision placement) and never covers one either.
     layout: { visibility, 'icon-image': 'df-icon', 'icon-allow-overlap': false, 'icon-ignore-placement': true, 'icon-size': 1 },
   }, beforeId);
-  // Name of the zone at street zoom: optional, below the pills (beforeId), so it never pushes a checkpoint name out.
+  // Street zoom: the icon always (at its real position, even right next to a post badge) + the zone name, which is
+  // optional and placed below the pills (beforeId), so it never pushes a checkpoint name out.
   map.addLayer({
     id: 'df-label',
     type: 'symbol',
@@ -439,6 +450,9 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
     filter: ['==', ['get', 'kind'], 'point'],
     layout: {
       visibility,
+      'icon-image': 'df-icon',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
       'text-field': ['get', 'name'],
       'text-font': ['Noto Sans Regular'],
       'text-size': 11,
@@ -452,7 +466,7 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
 }
 
 export function setDutyFreeVisible(map: MLMap, visible: boolean): void {
-  for (const id of [...DF_LAYERS, 'df-label']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+  for (const id of DF_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
 }
 
 // ---------- popups (DOM + textContent only) ----------

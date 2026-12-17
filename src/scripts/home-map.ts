@@ -834,15 +834,16 @@ export function initHome(): void {
         layout: { ...pillLayout(pillText('pill_both')), ...PILL_ABOVE } as never,
         paint: { 'text-color': '#0F172A' },
       });
-      // With exact posts of both sides the pill gives way to two pins at the crossing zoom.
+      // With exact posts of both sides the pill stays until the posts are far enough apart on screen (zoom 13.5),
+      // then gives way to the two pins; from the crossing zoom it names both sides.
       m.addLayer({
         id: 'kpp-pill-sided',
         type: 'symbol',
         source: SRC,
         minzoom: ZOOM.pills,
-        maxzoom: ZOOM.crossing,
+        maxzoom: ZOOM.sides,
         filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'sided'], 1]],
-        layout: pillLayout(pillText('pill_title')) as never,
+        layout: pillLayout(['step', ['zoom'], pillText('pill_title'), ZOOM.crossing, pillText('pill_both')]) as never,
         paint: { 'text-color': '#0F172A' },
       });
       addSidesLayers(m, sidesGeoJSON(visible(), sideStatus) as never);
