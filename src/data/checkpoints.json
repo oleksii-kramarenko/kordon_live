@@ -654,7 +654,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Дзвінкове",
+      "lat": 48.3126659,
+      "lon": 22.3316834,
+      "osm_id": "node/7171873101",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Lónya",
+      "lat": 48.3188066,
+      "lon": 22.3179277,
+      "osm_id": "node/414722759",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 1225
   },
   {
     "id": "ua-hu-03",
@@ -822,7 +841,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Вилок",
+      "lat": 48.09355,
+      "lon": 22.8352077,
+      "osm_id": "node/1426447343",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Tiszabecs",
+      "lat": 48.0923646,
+      "lon": 22.8294152,
+      "osm_id": "node/2984267736",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Tiszabecs Határátkelőhely"
+    },
+    "side_pair_distance_m": 450
   },
   {
     "id": "ua-hu-06",
@@ -1158,7 +1197,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Дяківці",
+      "lat": 48.0994328,
+      "lon": 26.2806112,
+      "osm_id": "node/2407564991",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Racovăț",
+      "lat": 48.0990159,
+      "lon": 26.2816799,
+      "osm_id": "way/1041153654",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Vama Racovăț"
+    },
+    "side_pair_distance_m": 92
   },
   {
     "id": "ua-md-01",
@@ -2091,7 +2150,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Виноградівка",
+      "lat": 45.7018277,
+      "lon": 28.5386654,
+      "osm_id": "node/1871534642",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Vulcănești",
+      "lat": 45.697871,
+      "lon": 28.4985652,
+      "osm_id": "node/273194393",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 3145
   },
   {
     "id": "ua-md-20",
@@ -2177,6 +2255,25 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Рені",
+      "lat": 45.4816789,
+      "lon": 28.2267687,
+      "osm_id": "node/2402856799",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Giurgiulești",
+      "lat": 45.480475,
+      "lon": 28.2227304,
+      "osm_id": "node/8222829547",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 342
   }
 ]

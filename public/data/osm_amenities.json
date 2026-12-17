@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T15:36:41Z",
+  "generated_at": "2026-12-17T16:14:35Z",
   "source": "osm_odbl",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
   "note": "Згенеровано scripts/discover_osm_data.py з реальної геометрії OpenStreetMap; verified: false — уточнюйте на місці.",
@@ -146,6 +146,34 @@
       "verified": false,
       "name": "Duty Free",
       "hours": "24/7"
+    },
+    {
+      "id": "df-node-8150430342",
+      "checkpoint_slug": "reni-giurgiulesti",
+      "kind": "duty_free",
+      "side": "neighbor",
+      "side_evidence": "osm_area",
+      "distance_m": 2111,
+      "lat": 45.4732802,
+      "lon": 28.1976696,
+      "osm_id": "node/8150430342",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "DFM Duty Free"
+    },
+    {
+      "id": "df-node-8150430343",
+      "checkpoint_slug": "reni-giurgiulesti",
+      "kind": "duty_free",
+      "side": "neighbor",
+      "side_evidence": "osm_area",
+      "distance_m": 2116,
+      "lat": 45.4730774,
+      "lon": 28.1977205,
+      "osm_id": "node/8150430343",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Le Bridge Duty Free"
     },
     {
       "id": "df-way-231309998",
