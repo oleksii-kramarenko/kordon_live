@@ -187,7 +187,10 @@ test.describe('home map and filters', () => {
     await page.keyboard.press('Enter');
     await expect(drawer).toHaveAttribute('data-state', 'open');
     await expect(page.locator('#drawer-title')).toContainText('Ягодин');
-    await expect(drawer.locator('a[href*="google.com/maps"]')).toHaveAttribute('rel', /noopener noreferrer/);
+    // Main route + (with OSM data) routes to each side's post and to Duty Free zones: every one opens safely.
+    const routes = drawer.locator('a[href*="google.com/maps"]');
+    expect(await routes.count()).toBeGreaterThanOrEqual(1);
+    for (const a of await routes.all()) await expect(a).toHaveAttribute('rel', /noopener noreferrer/);
   });
 });
 
