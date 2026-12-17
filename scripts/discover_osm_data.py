@@ -1041,8 +1041,14 @@ def main(argv: list[str] | None = None) -> int:
         "items": items,
     }
     write_atomic(args.amenities_out, json.dumps(amen_doc, ensure_ascii=False, indent=2) + "\n")
+    # Partial runs (--only) keep the other checkpoints' entries of the previous review file.
+    prev_rev = json.loads(args.review_out.read_text(encoding="utf-8")) if args.review_out.exists() else {}
+    sel = {c["slug"] for c in selected}
+    keep = lambda lst: [x for x in (lst or []) if isinstance(x, dict) and x.get("slug") not in sel]  # noqa: E731
     review_doc = {"generated_at": now, "source": "osm_odbl", "radius_m": POST_RADIUS_M,
-                  "pairs_proposed": res["pairs"], "review": res["reviews"], "missing": res["missing"]}
+                  "pairs_proposed": sorted(keep(prev_rev.get("pairs_proposed")) + res["pairs"], key=lambda x: x["slug"]),
+                  "review": sorted(keep(prev_rev.get("review")) + res["reviews"], key=lambda x: x["slug"]),
+                  "missing": sorted(set(x for x in prev_rev.get("missing", []) if x not in sel) | set(res["missing"]))}
     write_atomic(args.review_out, json.dumps(review_doc, ensure_ascii=False, indent=2) + "\n")
 
     applied: list[str] = []

@@ -382,6 +382,19 @@ class ApplyTest(unittest.TestCase):
             self.assertEqual(len(rev["pairs_proposed"]), 2)
             self.assertEqual(len(json.loads(cp_path.read_text())), 43)
 
+    def test_partial_run_keeps_other_review_entries(self):
+        with tempfile.TemporaryDirectory() as d, quiet(), contextlib.redirect_stdout(io.StringIO()):
+            cp_path = Path(d) / "checkpoints.json"
+            cp_path.write_text(osm.CHECKPOINTS.read_text(encoding="utf-8"), encoding="utf-8")
+            args = ["--offline", str(FIX / "overpass_ua_sample.json"), "--checkpoints", str(cp_path),
+                    "--amenities-out", str(Path(d) / "am.json"), "--review-out", str(Path(d) / "rev.json")]
+            osm.main(args)
+            full = json.loads((Path(d) / "rev.json").read_text())
+            osm.main(args + ["--only", "kosyno-barabas"])
+            part = json.loads((Path(d) / "rev.json").read_text())
+            self.assertEqual(len(part["review"]) + len(part["pairs_proposed"]), 43)
+            self.assertEqual({x["slug"] for x in part["review"]}, {x["slug"] for x in full["review"]})
+
     def test_committed_production_files_have_no_invented_data(self):
         am = json.loads(osm.AMENITIES.read_text(encoding="utf-8"))
         for a in am["items"]:
