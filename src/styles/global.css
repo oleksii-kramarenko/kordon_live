@@ -11,7 +11,7 @@
   --color-ink: #0f172a;
   --color-ink-muted: #475569;
   --color-brand: #0f2942;
-  --color-accent: #0284c7;
+  --color-accent: #0369a1; /* sky-700: ≥ 4.5:1 on white and sky-50 (WCAG AA) */
 
   --color-status-green: #16a34a;
   --color-status-yellow: #d97706;

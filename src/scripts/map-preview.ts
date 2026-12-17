@@ -104,7 +104,7 @@ export function initMapPreview(root: HTMLElement): void {
           type: 'circle',
           source: 'pts',
           paint: {
-            'circle-color': ['case', ['==', ['get', 'current'], 1], '#0284C7', '#0F2942'],
+            'circle-color': ['case', ['==', ['get', 'current'], 1], '#0369A1', '#0F2942'],
             'circle-radius': ['case', ['==', ['get', 'current'], 1], 11, 8],
             'circle-stroke-width': 3,
             'circle-stroke-color': '#FFFFFF',

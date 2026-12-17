@@ -685,7 +685,7 @@ export function initHome(): void {
         type: 'circle',
         source: SRC,
         filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'slug'], '']],
-        paint: { 'circle-radius': 19, 'circle-color': 'rgba(2,132,199,0.18)', 'circle-stroke-width': 2, 'circle-stroke-color': '#0284C7' },
+        paint: { 'circle-radius': 19, 'circle-color': 'rgba(3,105,161,0.18)', 'circle-stroke-width': 2, 'circle-stroke-color': '#0369A1' },
       });
       m.addLayer({
         id: 'kpp',

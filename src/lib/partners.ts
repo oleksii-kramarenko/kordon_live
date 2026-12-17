@@ -151,7 +151,7 @@ export function adCardHtml(ad: CheckpointAd, opts: { preview?: boolean; kpp?: st
       </div>
     </div>
     <div class="mt-3 grid grid-cols-2 gap-2">
-      ${action(c.href, `<span aria-hidden="true">${c.icon}</span> ${c.label}`, 'bg-accent text-white hover:bg-sky-700', c.label === 'Telegram')}
+      ${action(c.href, `<span aria-hidden="true">${c.icon}</span> ${c.label}`, 'bg-accent text-white hover:bg-sky-800', c.label === 'Telegram')}
       ${action(ad.map_url, '<span aria-hidden="true">🧭</span> Маршрут', 'border border-line bg-white text-ink hover:border-accent hover:bg-sky-50', true)}
     </div>
   </article>`;

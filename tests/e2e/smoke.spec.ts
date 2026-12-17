@@ -57,15 +57,19 @@ test.describe('every page', () => {
     });
   }
 
-  test('axe: no critical accessibility violations on the home page and a checkpoint page', async ({ page }) => {
+  test('axe: no critical violations and no serious colour-contrast issues on key pages', async ({ page }) => {
     await watch(page);
-    for (const path of ['/', '/ua-pl/shehyni-medyka']) {
+    for (const path of ['/', '/ua-pl', '/ua-pl/shehyni-medyka', '/advertise']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       // The map canvas is a third-party widget; colour contrast of the tiles is out of our hands.
       const r = await new AxeBuilder({ page: page as unknown as AxePage }).exclude('#map').analyze();
-      // Serious findings are reported in the test output (e.g. colour contrast of the accent token) but do not fail.
+      // Other serious findings are reported in the test output but do not fail; colour contrast must be clean.
       const serious = r.violations.filter((v) => v.impact === 'serious').map((v) => `${v.id}: ${v.nodes.length}`);
       if (serious.length) test.info().annotations.push({ type: 'axe-serious', description: `${path}: ${serious.join(', ')}` });
+      const contrast = r.violations
+        .filter((v) => v.id === 'color-contrast' && (v.impact === 'serious' || v.impact === 'critical'))
+        .flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')} — ${n.failureSummary?.split('\n').pop()?.trim()}`));
+      expect(contrast, `${path}: color-contrast`).toEqual([]);
       const critical = r.violations.filter((v) => v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`);
       expect(critical, path).toEqual([]);
     }

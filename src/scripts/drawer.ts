@@ -128,7 +128,7 @@ function passport(k: KppLite, corridor: CorridorLite): string {
     ${k.notes ? `<p class="mt-2 text-xs text-ink-muted">Примітка: ${esc(k.notes)}</p>` : ''}
     ${k.unverified ? `<p class="mt-2 inline-block rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900 ring-1 ring-amber-200 ring-inset" title="${UNVERIFIED_TITLE}">${UNVERIFIED_NOTE}</p>` : ''}
     <div class="mt-4 grid grid-cols-2 gap-2">
-      <a href="${gmaps}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${btn} col-span-2 bg-accent text-white hover:bg-sky-700">
+      <a href="${gmaps}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${btn} col-span-2 bg-accent text-white hover:bg-sky-800">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4ZM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5Z"/></svg>
         Маршрут у Google Maps
       </a>
