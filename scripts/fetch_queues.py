@@ -6,14 +6,25 @@ Usage:
     python3 scripts/fetch_queues.py --dry-run       # fetch, print a summary, write nothing
     python3 scripts/fetch_queues.py --only granica  # run only some collectors (comma-separated)
     python3 scripts/fetch_queues.py --offline DIR   # read saved responses from DIR instead of the network
-                                                    #   (granica_ukraina.html, echerha_workload_{1,2,3}.json,
-                                                    #    ro_traficonline_vt{1,2}_dt{1,2}.html, police_hu_ukraine.html)
+                                                    #   (granica_ukraina.html, echerha_workload_{1,2,3}.json or
+                                                    #    echerha_v5_sample.json, ro_traficonline_vt{1,2}_dt{1,2}.html,
+                                                    #    police_hu_ukraine.html); sends no alert
+    python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run   # full offline check, no network, no writes
+
+The last line of every run is one machine-readable summary for the GitHub Actions log, e.g.
+    SUMMARY: result=written ok=4 degraded=0 error=0 disabled=1 items=93 fresh=92 duration_ms=13121
+(stdout; with --dry-run it goes to stderr, so stdout stays pure JSON).
 
 Architecture (see README → «Збір даних про черги»):
   * Each source is an independent collector. A collector that fails (network, HTTP error, changed markup,
     missing configuration) is logged and skipped; the others still run.
-  * Observations are merged per (checkpoint, vehicle type, direction) by source priority: єЧерга > ДПСУ >
-    granica.gov.pl > RO > HU. Directions are never mixed: "exit" = UA → EU (єЧерга, entry into RO/HU),
+  * Active sources (17.12.2026): єЧерга (back.echerha.gov.ua v5, needs ECHERHA_X_USER_AGENT; UA → EU, mostly
+    trucks and buses), Straż Graniczna RP (granica.gov.pl; EU → UA, all types), Poliția de Frontieră Română and
+    Rendőrség — Határinfó (both directions). ДПСУ is disabled: dpsu.gov.ua is behind a Cloudflare challenge and has
+    no open API, and this project never bypasses bot protection.
+  * Observations are merged per (checkpoint, vehicle type, direction): the first collector in COLLECTORS order
+    wins (єЧерга, then granica.gov.pl, RO, HU). In practice only UA → EU can overlap (єЧерга vs. entry into RO/HU);
+    nothing is ever borrowed from another type or direction. "exit" = UA → EU (єЧерга, entry into RO/HU),
     "entry" = EU → UA (exit from PL/RO/HU). Every item says what its value means ("wait_kind": a 0 is never shown
     as «0 min» unless the source confirms it) and when it turns grey ("stale_after_min": 210 min for
     granica.gov.pl, which updates ~every 3 h, 120 min for the others).
@@ -426,6 +437,23 @@ def _echerha_rows(payload: Any) -> list[dict]:
     return rows
 
 
+ECHERHA_SAMPLE = "echerha_v5_sample.json"
+
+
+def _offline_sample(ctx: Context, type_id: int) -> Any:
+    """Offline mode only: when echerha_workload_{type_id}.json is not saved, the payload for this type from the
+    combined, anonymised scripts/fixtures/echerha_v5_sample.json ({"workload": {"1": …, "2": …, "3": …}})."""
+    if ctx.offline_dir is None or (ctx.offline_dir / f"echerha_workload_{type_id}.json").exists():
+        return None
+    p = ctx.offline_dir / ECHERHA_SAMPLE
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))["workload"][str(type_id)]
+    except (KeyError, TypeError, json.JSONDecodeError) as e:
+        raise SourceUnavailable(f"offline mode: {p.name} has no payload for type {type_id}") from e
+
+
 def collect_echerha(ctx: Context) -> list[Observation]:
     xua = os.environ.get("ECHERHA_X_USER_AGENT", "").strip()
     if not xua and ctx.offline_dir is None:
@@ -437,12 +465,16 @@ def collect_echerha(ctx: Context) -> list[Observation]:
     errors: list[str] = []
     for type_id, vtype in ECHERHA_TYPES.items():
         try:
-            raw = ctx.http_get(
-                ECHERHA_API.format(type_id=type_id),
-                headers={"X-User-Agent": xua, "X-Client-Locale": "uk", "Accept": "application/json"},
-                offline_name=f"echerha_workload_{type_id}.json",
-            )
-            payload = json.loads(raw)
+            sample = _offline_sample(ctx, type_id)
+            if sample is not None:
+                payload = sample
+            else:
+                raw = ctx.http_get(
+                    ECHERHA_API.format(type_id=type_id),
+                    headers={"X-User-Agent": xua, "X-Client-Locale": "uk", "Accept": "application/json"},
+                    offline_name=f"echerha_workload_{type_id}.json",
+                )
+                payload = json.loads(raw)
         except (SourceUnavailable, json.JSONDecodeError) as e:
             errors.append(f"{vtype}: {e}")
             continue
@@ -1421,6 +1453,15 @@ def build_alert_text(problems: list[str], *, generated_at: str, fresh_items: int
     return "\n".join(lines)
 
 
+def summary_line(sources: list[dict], live: dict, fresh_items: int, duration_ms: int, result: str) -> str:
+    """One grep-able line for the Actions log: `SUMMARY: result=written ok=4 degraded=0 error=0 disabled=1 …`."""
+    counts = {st: sum(1 for s in sources if s.get("status") == st) for st in SOURCE_STATUSES}
+    problems = ",".join(f"{s.get('id')}:{s.get('status')}" for s in sources if s.get("status") in ("error", "degraded"))
+    return (f"SUMMARY: result={result} ok={counts['ok']} degraded={counts['degraded']} error={counts['error']} "
+            f"disabled={counts['disabled']} items={len(live.get('items', []))} fresh={fresh_items} "
+            f"duration_ms={duration_ms}" + (f" problems={problems}" if problems else ""))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="do not write any file and send no alert")
@@ -1491,14 +1532,17 @@ def main(argv: list[str] | None = None) -> int:
     errs = validate_live(live, checkpoints)
     if errs:
         log("live_status.json does not validate, nothing written (the previous file stays live):\n  " + "\n  ".join(errs[:30]))
+        print(summary_line(sources, live, n_fresh, duration_ms, "invalid"), flush=True)
         return 1
 
     if args.dry_run:
         print(json.dumps(live, ensure_ascii=False, indent=2))
+        log(summary_line(sources, live, n_fresh, duration_ms, "dry-run"))
         return 0
     write_atomic(LIVE, json.dumps(live, ensure_ascii=False, indent=2) + "\n")
     write_atomic(HISTORY, json.dumps(history, ensure_ascii=False, separators=(",", ":")) + "\n")
     log(f"Wrote {LIVE.relative_to(ROOT)} and {HISTORY.relative_to(ROOT)}")
+    print(summary_line(sources, live, n_fresh, duration_ms, "written"), flush=True)
     return 0
 
 

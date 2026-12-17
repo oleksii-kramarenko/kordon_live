@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import os
 import io
 import json
 import sys
@@ -641,3 +642,210 @@ class TelegramTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------------------------------
+# Sprint 17.12.2026: єЧерга v5 sample, ambiguous values, partial failures, SUMMARY line, Python ↔ TS contract
+# --------------------------------------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTRACT = ROOT / "tests" / "fixtures" / "live_status_contract.json"
+CASES = ROOT / "tests" / "fixtures" / "live_status_cases.json"
+
+
+class EcherhaV5SampleTest(unittest.TestCase):
+    """scripts/fixtures/echerha_v5_sample.json: anonymised v5 payloads for type 1 (trucks), 2 (buses), 3 (cars)."""
+
+    def collect(self):
+        ctx = fq.Context(CPS, NOW, FIXTURES, M)
+        obs = fq.collect_echerha(ctx)
+        return {(o.slug, o.vehicle_type): o for o in obs}, ctx
+
+    def test_sample_parses(self):
+        by, ctx = self.collect()
+        self.assertEqual(ctx.warnings, [])
+        self.assertEqual(set(by), {
+            ("yahodyn-dorohusk", "truck"), ("krakivets-korczowa", "truck"), ("sokyriany-ocnita", "truck"),
+            ("maiaky-udobne-palanca", "bus"), ("reni-giurgiulesti", "car"),
+        })
+        y = by[("yahodyn-dorohusk", "truck")]
+        # Main lane only (the empty-trucks lane is a special queue), «1 дн 2 год 15 хв» = 1575 min.
+        self.assertEqual((y.vehicles_cnt, y.wait_min, len(y.lanes)), (640, 1575, 2))
+        k = by[("krakivets-korczowa", "truck")]
+        self.assertEqual((k.vehicles_cnt, k.wait_min), (312, 845))  # the УКТЗЕД goods lane is not the main one
+        self.assertTrue(all(o.direction == "exit" and o.source_name == "єЧерга" for o in by.values()))
+
+    def test_ambiguous_values(self):
+        by, _ = self.collect()
+        s = by[("sokyriany-ocnita", "truck")]
+        # 12 vehicles but «0 хв»: contradictory → unknown, never a green «0 хв».
+        self.assertEqual(fq.classify_wait(s.source_name, s.vehicles_cnt, s.wait_min), "unknown")
+        b = by[("maiaky-udobne-palanca", "bus")]
+        # єЧерга 0 / 0 means «nothing registered in the e-queue», not «the border is empty».
+        self.assertEqual(fq.classify_wait(b.source_name, b.vehicles_cnt, b.wait_min), "unknown")
+        # «—» (paused lane) and a scheduled bus lane without a waiting block publish no figure at all.
+        self.assertNotIn(("rossoshany-briceni", "truck"), by)
+        self.assertNotIn(("uzhhorod-vysne-nemecke", "bus"), by)
+        r = by[("reni-giurgiulesti", "car")]
+        self.assertEqual(fq.classify_wait(r.source_name, r.vehicles_cnt, r.wait_min), "measured")
+
+    def test_saved_workload_file_wins_over_sample(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "echerha_v5_sample.json").write_text((FIXTURES / "echerha_v5_sample.json").read_text(encoding="utf-8"))
+            (Path(d) / "echerha_workload_3.json").write_text(json.dumps({"data": [
+                {"title": "Рені – Джурджулешти. Легкові авто",
+                 "timing": {"header": {"label": "Час очікування", "text": "2 год"}}, "vehicle_in_active_queues_counts": 30}]},
+                ensure_ascii=False))
+            obs = fq.collect_echerha(fq.Context(CPS, NOW, Path(d), M))
+        car = next(o for o in obs if o.vehicle_type == "car")
+        self.assertEqual(car.wait_min, 120)
+
+
+class AmbiguousValuesTest(unittest.TestCase):
+    """«0», «-», «brak danych», empty cells and huge numbers in every adapter."""
+
+    def test_duration_strings(self):
+        for v in ("-", "—", "", "brak danych", None, True):
+            self.assertIsNone(fq.parse_duration_min(v, "min"), v)
+        self.assertEqual(fq.parse_duration_min("0 хв", "min"), 0)
+
+    def test_neighbor_strings(self):
+        for v in ("-", "", "trafic suspendat temporar", "nincs adat"):
+            self.assertIsNone(fq.parse_neighbor_wait(v), v)
+        self.assertEqual(fq.parse_neighbor_wait("0 min"), 0)
+
+    def test_granica_brak_danych_and_empty_cells(self):
+        html = """<html><body>Stan na: 2026-12-16<table class="border-table">
+        <tr><td>IAS</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td><b>Dorohusk</b></td><td><b>Hrebenne</b></td><td><b>Korczowa</b></td><td><b>Medyka</b></td><td><b>Zosin</b></td></tr>
+        <tr><td>OSOBOWE</td><td>brak danych</td><td>-</td><td></td><td>0:00</td><td bgcolor="#CCCCCC">5:00</td></tr>
+        <tr><td>CIĘŻAROWE</td><td>99:00</td><td>2:30</td><td>1:00</td><td>3:00</td><td>4:00</td></tr>
+        <tr><td>Godzina aktualizacji</td><td>20:00</td><td>20:00</td><td>20:00</td><td>20:00</td><td>20:00</td></tr>
+        </table></body></html>""".encode()
+        obs = fq.parse_granica(html, M, NOW)
+        cars = {o.slug: o.wait_min for o in obs if o.vehicle_type == "car"}
+        # «brak danych», «-», empty and grey cells give no observation; «0:00» is «< 1 год», not «0 хв».
+        self.assertEqual(cars, {"shehyni-medyka": 0})
+        self.assertEqual(fq.classify_wait(fq.GRANICA_SOURCE, None, 0), "under_one_hour")
+        trucks = {o.slug: o.wait_min for o in obs if o.vehicle_type == "truck"}
+        self.assertEqual(trucks["yahodyn-dorohusk"], 99 * 60)
+
+    def test_huge_values_are_rejected_not_clamped(self):
+        slugs = {c["slug"] for c in CPS}
+        too_long = fq.Observation("chop-zahony", "truck", 10, fq.MAX_WAIT_MIN + 1, NOW, "єЧерга")
+        too_many = fq.Observation("chop-zahony", "truck", fq.MAX_VEHICLES + 1, 60, NOW, "єЧерга")
+        edge = fq.Observation("chop-zahony", "truck", fq.MAX_VEHICLES, fq.MAX_WAIT_MIN, NOW, "єЧерга")
+        self.assertIsNotNone(fq.valid_observation(too_long, slugs, NOW))
+        self.assertIsNotNone(fq.valid_observation(too_many, slugs, NOW))
+        self.assertIsNone(fq.valid_observation(edge, slugs, NOW))
+
+    def test_wait_kind_is_always_explicit(self):
+        cases = {
+            ("єЧерга", 5, 0): "unknown", ("єЧерга", 0, 0): "unknown", ("єЧерга", None, 30): "measured",
+            ("єЧерга", 5, None): "unknown", ("єЧерга", None, None): "no_data",
+            (fq.GRANICA_SOURCE, None, 0): "under_one_hour", (fq.GRANICA_SOURCE, None, 120): "measured",
+            (fq.RO_SOURCE, None, 0): "confirmed_zero", (fq.HU_SOURCE_IN, 3, 0): "unknown",
+        }
+        for (src, cnt, wait), kind in cases.items():
+            self.assertEqual(fq.classify_wait(src, cnt, wait), kind, (src, cnt, wait))
+            self.assertIn(kind, fq.WAIT_KINDS)
+
+
+class PartialFailureTest(unittest.TestCase):
+    """One source down must not affect the others: they keep their data and a current last_success_at."""
+
+    def test_only_granica_available(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "granica_ukraina.html").write_bytes((FIXTURES / "granica_ukraina.html").read_bytes())
+            ctx = fq.Context(CPS, NOW, Path(d), M)
+            slugs = {c["slug"] for c in CPS}
+            prev = {"echerha": {"id": "echerha", "status": "ok", "items_count": 31, "last_success_at": "2026-12-16T19:00:00Z"}}
+            results = {name: fq.run_collector(name, label, fn, ctx, slugs, prev.get(name)) for name, label, fn in fq.COLLECTORS}
+        g_obs, g = results["granica"]
+        self.assertEqual(g["status"], "ok")
+        self.assertEqual(g["last_success_at"], fq.iso(NOW))
+        self.assertGreater(len(g_obs), 0)
+        e = results["echerha"][1]
+        self.assertEqual(e["status"], "error")
+        self.assertEqual(e["last_success_at"], "2026-12-16T19:00:00Z")  # kept from the previous run
+        self.assertEqual(results["dpsu"][1]["status"], "disabled")
+        self.assertEqual({results["ro"][1]["status"], results["hu"][1]["status"]}, {"error"})
+        sources = [results[n][1] for n, _, _ in fq.COLLECTORS]
+        fresh = {(o.slug, o.vehicle_type, o.direction): o for o in g_obs}
+        live = fq.build_live(CPS, fresh, {"series": {}}, sources, NOW)
+        self.assertEqual(fq.validate_live(live, CPS), [])
+
+
+class SummaryLineTest(unittest.TestCase):
+    def test_format(self):
+        sources = [_src("echerha", "ok", 31), _src("dpsu", "disabled"), _src("granica", "degraded", 2),
+                   _src("ro", "error"), _src("hu", "ok", 20)]
+        line = fq.summary_line(sources, {"items": [1, 2, 3]}, 2, 1234, "written")
+        self.assertEqual(line, "SUMMARY: result=written ok=2 degraded=1 error=1 disabled=1 items=3 fresh=2 "
+                               "duration_ms=1234 problems=granica:degraded,ro:error")
+
+    def test_offline_dry_run_prints_summary_and_writes_nothing(self):
+        before = (fq.LIVE.read_bytes(), fq.HISTORY.read_bytes())
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = fq.main(["--offline", str(FIXTURES), "--dry-run", "--now", "2026-12-16T20:40:00Z"])
+        self.assertEqual(rc, 0)
+        live = json.loads(out.getvalue())  # stdout stays pure JSON in dry-run
+        self.assertEqual(fq.validate_live(live, CPS), [])
+        self.assertRegex(err.getvalue(), r"SUMMARY: result=dry-run ok=\d+ degraded=\d+ error=0 disabled=1 items=\d+ fresh=\d+ duration_ms=\d+")
+        self.assertEqual((fq.LIVE.read_bytes(), fq.HISTORY.read_bytes()), before)
+
+
+def contract_snapshot() -> dict:
+    """What fetch_queues.py writes for the offline fixtures at NOW, with deterministic durations, plus one item kept
+    from the past (no_data after 6 h) and one with a 3-hour trend, so every optional field appears."""
+    ctx = fq.Context(CPS, NOW, FIXTURES, M)
+    slugs = {c["slug"] for c in CPS}
+    fresh: dict = {}
+    sources = []
+    for name, label, fn in fq.COLLECTORS:
+        obs, st = fq.run_collector(name, label, fn, ctx, slugs, None)
+        st["duration_ms"] = 0
+        sources.append(st)
+        for o in obs:
+            fresh.setdefault((o.slug, o.vehicle_type, o.direction), o)
+    t3 = fq.iso(NOW - fq.timedelta(hours=3))
+    history = {"series": {"yahodyn-dorohusk/truck/exit": [{"t": t3, "cnt": 500, "wait": 1200, "src": "єЧерга"}]}}
+    history = fq.update_history(history, list(fresh.values()), NOW)
+    old = {"t": fq.iso(NOW - fq.timedelta(hours=7)), "cnt": 40, "wait": 90, "src": "єЧерга"}
+    live = fq.build_live(CPS, fresh, history, sources, NOW, {"shehyni-medyka/truck/exit": old})
+    live["etl"] = {"duration_ms": 0, "fresh_items": fq.count_fresh(live, NOW), "min_fresh_items": fq.MIN_FRESH_ITEMS,
+                   "status": "ok", "problems": [], "alert_signature": None, "last_alert_at": None}
+    return live
+
+
+class ContractTest(unittest.TestCase):
+    """tests/fixtures/live_status_contract.json is exactly what the collector writes for the offline fixtures.
+    tests/unit/contract.test.ts checks the same file against Zod (src/lib/schemas.ts) and sanitizeLiveData.
+    Regenerate after an intended format change: UPDATE_CONTRACT=1 python3 -m unittest scripts/test_fetch_queues.py"""
+
+    def test_contract_file_matches_collector_output(self):
+        live = contract_snapshot()
+        self.assertEqual(fq.validate_live(live, CPS), [])
+        kinds = {i["wait_kind"] for i in live["items"]}
+        self.assertTrue({"measured", "under_one_hour", "unknown", "no_data"} <= kinds, kinds)
+        self.assertTrue(any("trend_delta_3h" in i for i in live["items"]))
+        self.assertTrue(any("lanes" in i for i in live["items"]))
+        text = json.dumps(live, ensure_ascii=False, indent=2) + "\n"
+        if os.environ.get("UPDATE_CONTRACT") == "1":
+            CONTRACT.write_text(text, encoding="utf-8")
+        self.assertEqual(json.loads(CONTRACT.read_text(encoding="utf-8")), live,
+                         "the collector's format changed: run UPDATE_CONTRACT=1 and update the TS validators too")
+
+    def test_shared_cases(self):
+        """Every case in live_status_cases.json: Python validate_live agrees with the expected verdict."""
+        cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
+        for case in cases:
+            doc = {"demo": False, "generated_at": "2026-12-16T20:40:00Z", "stale_after_min": 120, "items": [case["item"]]}
+            errs = fq.validate_live(doc, CPS)
+            self.assertEqual(errs == [], case.get("python", case["valid"]), f"{case['name']}: {errs}")
+
+    def test_committed_live_status_validates(self):
+        live = json.loads(fq.LIVE.read_text(encoding="utf-8"))
+        if live.get("demo") is False:
+            self.assertEqual(fq.validate_live(live, CPS), [])

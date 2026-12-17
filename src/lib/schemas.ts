@@ -105,7 +105,8 @@ export const liveStatusSchema = z.object({
   etl: liveEtlSchema.optional(),
   items: z.array(
     z.object({
-      checkpoint_id: z.string(),
+      /** Same pattern as the browser (live.ts → sanitizeLiveData) and the collector's registry check. */
+      checkpoint_id: z.string().regex(/^[a-z]{2}-[a-z]{2}-\d{2}$/),
       slug,
       vehicle_type: z.enum(['car', 'truck', 'bus']),
       /** exit = UA → EU, entry = EU → UA. Optional: older files derive it from source_name (status.ts → directionOf). */

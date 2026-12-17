@@ -1,0 +1,346 @@
+{
+  "_comment": "Спільні кейси для трьох валідаторів live_status.json: Python validate_live (scripts/test_fetch_queues.py → ContractTest), Zod liveStatusSchema і браузерний sanitizeLiveData (tests/unit/contract.test.ts). `valid` — вердикт для всіх; `zod` / `sanitize` — свідомі винятки (браузер поблажливіший, але ніколи не показує недійсне значення).",
+  "cases": [
+    {
+      "name": "granica «0 год» = менше години",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "єЧерга, виміряно, з трендом у хвилинах",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-01",
+        "slug": "yahodyn-dorohusk",
+        "vehicle_type": "truck",
+        "direction": "exit",
+        "official_vehicles_cnt": 640,
+        "official_wait_min": 1575,
+        "wait_kind": "measured",
+        "source_name": "єЧерга",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 120,
+        "trend": "up",
+        "trend_delta_3h": 375,
+        "trend_delta_unit": "min"
+      }
+    },
+    {
+      "name": "неоднозначне: авто є, 0 хв",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-md-08",
+        "slug": "sokyriany-ocnita",
+        "vehicle_type": "truck",
+        "direction": "exit",
+        "official_vehicles_cnt": 12,
+        "official_wait_min": 0,
+        "wait_kind": "unknown",
+        "source_name": "єЧерга",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 120,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "no_data після 6 год тиші",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": null,
+        "wait_kind": "no_data",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable",
+        "status": "no_data"
+      }
+    },
+    {
+      "name": "старий файл: без direction / wait_kind / stale_after_min",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "граничні значення 50000 авто / 43200 хв",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": 50000,
+        "official_wait_min": 43200,
+        "wait_kind": "measured",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "смуги (lanes)",
+      "valid": true,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable",
+        "lanes": [
+          {
+            "label": "Medyka · osobowe",
+            "vehicles_cnt": null,
+            "wait_min": 0
+          },
+          {
+            "label": "Medyka · bus",
+            "vehicles_cnt": null,
+            "wait_min": 60
+          }
+        ]
+      }
+    },
+    {
+      "name": "час очікування понад 30 діб",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 43201,
+        "wait_kind": "measured",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "відʼємна кількість авто",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": -1,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "дробове число хвилин",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 12.5,
+        "wait_kind": "measured",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "невідомий тип транспорту",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "tram",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "невідомий напрямок",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "north",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "slug з HTML",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "<b>x</b>",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "checkpoint_id не з реєстру",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-xx-1",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "updated_at не ISO",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16 20:00",
+        "stale_after_min": 210,
+        "trend": "stable"
+      }
+    },
+    {
+      "name": "невідомий trend: Python і Zod відкидають, браузер показує як «стабільна»",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "sideways"
+      },
+      "sanitize": true
+    },
+    {
+      "name": "невідомий wait_kind: Python і Zod відкидають, браузер лишає запис без wait_kind",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "zero",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      },
+      "sanitize": true
+    },
+    {
+      "name": "без значень і без status: Python відкидає, браузер показує як «немає даних»",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "shehyni-medyka",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": null,
+        "wait_kind": "no_data",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      },
+      "zod": true,
+      "sanitize": true
+    },
+    {
+      "name": "slug не з реєстру: лише Python знає реєстр КПП",
+      "valid": false,
+      "item": {
+        "checkpoint_id": "ua-pl-07",
+        "slug": "nowhere-else",
+        "vehicle_type": "car",
+        "direction": "entry",
+        "official_vehicles_cnt": null,
+        "official_wait_min": 0,
+        "wait_kind": "under_one_hour",
+        "source_name": "Straż Graniczna RP (виїзд з Польщі)",
+        "updated_at": "2026-12-16T20:00:00Z",
+        "stale_after_min": 210,
+        "trend": "stable"
+      },
+      "zod": true,
+      "sanitize": true
+    }
+  ]
+}

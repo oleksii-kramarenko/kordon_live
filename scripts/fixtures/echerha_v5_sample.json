@@ -1,0 +1,50 @@
+{
+  "_comment": "Знеособлений приклад відповіді back.echerha.gov.ua/api/v5/workload/{type_id}, складений за структурою, що спостерігалася 16.12.2026 (title, is_paused, for_vehicle_type, timing.header/additional/notice, vehicle_in_active_queues_counts). Числа вигадані, ідентифікатори замінені. Ключі 1/2/3 = type_id (1 вантажні, 2 автобуси, 3 легкові). Використовується тестами та `fetch_queues.py --offline scripts/fixtures`, якщо немає окремих echerha_workload_{1,2,3}.json.",
+  "workload": {
+    "1": {
+      "data": [
+        {"id": 101, "title": "Ягодин – Дорогуськ (для вантажівок ≥ 7,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "1 дн 2 год 15 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 640},
+        {"id": 102, "title": "Ягодин – Дорогуськ (для порожніх вантажівок ≥ 7,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "2 дн 4 год"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 910},
+        {"id": 103, "title": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "9 год 40 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 75},
+        {"id": 104, "title": "Краківець – Корчова (для вантажівок ≥ 7,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "14 год 5 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 312},
+        {"id": 105, "title": "Сокиряни - Окниця (для вантажівок ≥ 3,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "0 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 12},
+        {"id": 106, "title": "Росошани – Бричень (для вантажівок ≥ 3,5 тонн)", "is_paused": true, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "—"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 0},
+        {"id": 107, "title": "Орлівка – Ісакча (для вантажівок ≥ 3,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "3 год 20 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 48},
+        {"id": 108, "title": "Тестовий – Невідомий (для вантажівок ≥ 3,5 тонн)", "is_paused": false, "for_vehicle_type": 1,
+         "timing": {"header": {"label": "Час очікування", "text": "1 год"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 3}
+      ]
+    },
+    "2": {
+      "data": [
+        {"id": 201, "title": "Ужгород - Вишнє Нємецьке. Автобуси (за розкладом)", "is_paused": false, "for_vehicle_type": 2,
+         "timing": {"header": null, "additional": null, "notice": {"text": "Проїзд за розкладом"}},
+         "vehicle_in_active_queues_counts": 4},
+        {"id": 202, "title": "Маяки-Удобне – Паланка. Автобуси", "is_paused": false, "for_vehicle_type": 2,
+         "timing": {"header": {"label": "Час очікування", "text": "0 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 0}
+      ]
+    },
+    "3": {
+      "data": [
+        {"id": 301, "title": "Рені – Джурджулешти. Легкові авто", "is_paused": false, "for_vehicle_type": 3,
+         "timing": {"header": {"label": "Час очікування", "text": "45 хв"}, "additional": null, "notice": null},
+         "vehicle_in_active_queues_counts": 9}
+      ]
+    }
+  }
+}

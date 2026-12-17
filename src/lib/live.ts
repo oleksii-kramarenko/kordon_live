@@ -23,7 +23,10 @@ const TRENDS = ['up', 'stable', 'down'] as const;
 const MAX_WAIT_MIN = 43200;
 const MAX_VEHICLES = 50000;
 
-const isIso = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && Number.isFinite(Date.parse(v));
+/** RFC 3339 / ISO 8601 date-time only: other formats Date.parse() accepts are implementation-dependent. */
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const isIso = (v: unknown): v is string =>
+  typeof v === 'string' && v.length <= 40 && ISO_RE.test(v) && Number.isFinite(Date.parse(v));
 const intOrNull = (v: unknown, max: number): number | null | undefined =>
   v === null ? null : typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : undefined;
 const shortText = (v: unknown, max: number): string | undefined =>
