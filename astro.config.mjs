@@ -1,11 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import { SITE_URL } from './src/lib/site.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  // Production domain; update when the domain is connected in Vercel.
-  site: 'https://kordon.live',
+  // Production origin: src/lib/site.ts (PUBLIC_SITE_URL overrides it per environment).
+  site: SITE_URL,
   output: 'static',
   // Must match vercel.json: "trailingSlash": false, "cleanUrls": true
   trailingSlash: 'never',

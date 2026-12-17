@@ -4,22 +4,9 @@ import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { indexLive, type LiveIndex, type LiveRow } from '../lib/live.ts';
 import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor, itemsFor } from '../lib/queue.ts';
-import {
-  DEFAULT_STALE_MIN,
-  DIRECTION,
-  STATUS,
-  VEHICLE_LABEL,
-  classifyWait,
-  formatWaitFor,
-  isUsableKind,
-  statusLabel,
-  statusOfKind,
-  type ClassifyOptions,
-  type LiveData,
-  type LiveItem,
-  type VehicleType,
-} from '../lib/status.ts';
-import { officialQueueBody, servedTypes, trendBody } from './drawer.ts';
+import { DEFAULT_STALE_MIN, isUsableKind, type ClassifyOptions, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
+import { officialQueueBody, trendBody } from './drawer.ts';
+import { servedTypes, statusBadge as badge, typeDirPrefix as prefixFor } from './queue-render.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 
 interface KppPageData {
@@ -28,26 +15,12 @@ interface KppPageData {
   nearest: string[];
 }
 
-/** Status pill: colour + text + value (colour is never the only carrier). `prefix` is plain HTML-safe text. */
-export function badge(item: LiveItem | undefined, opts: ClassifyOptions | number, prefix = ''): string {
-  const o = typeof opts === 'number' ? { staleAfterMin: opts } : opts;
-  const kind = classifyWait(item, o);
-  const s = statusOfKind(item, kind);
-  const st = STATUS[s];
-  const value = item && isUsableKind(kind) ? ` · <span class="num">${formatWaitFor(item, kind)}</span>` : '';
-  return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${st.badge}"><span class="size-2 rounded-full" style="background:${st.color}"></span>${prefix}${statusLabel(s, kind)}${value}</span>`;
-}
-
 /** Cars when the crossing has a car queue, otherwise the first type with data; the direction with a usable value (UA → EU first). */
 export function primaryItem(row: LiveRow, opts: ClassifyOptions = {}): [VehicleType, LiveItem | undefined] {
   const t = (['car', 'truck', 'bus'] as const).find((x) => itemsFor(row, x, 'all').length) ?? 'car';
   const b = basisFor(row, [t], 'all', opts);
   return [t, b.item && isUsableKind(b.kind) ? b.item : itemsFor(row, t, 'all')[0]];
 }
-
-/** «Легкові · UA → EU: » */
-const prefixFor = (t: VehicleType, item: LiveItem | undefined) =>
-  `${VEHICLE_LABEL[t]}${item ? ` · ${DIRECTION[item.direction].arrow}` : ''}: `;
 
 export function initKppPage(): void {
   const el = document.getElementById('kpp-data');

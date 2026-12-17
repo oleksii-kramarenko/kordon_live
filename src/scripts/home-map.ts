@@ -3,7 +3,8 @@
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
-import { renderDrawer, servedTypes, type AlternativesInput } from './drawer.ts';
+import { renderDrawer, type AlternativesInput } from './drawer.ts';
+import { servedTypes } from './queue-render.ts';
 import { distanceKm } from '../lib/geo.ts';
 import { esc } from '../lib/html.ts';
 import { initCopyCoords } from './copy-coords.ts';

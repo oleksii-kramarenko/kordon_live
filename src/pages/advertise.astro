@@ -152,7 +152,15 @@ const perks = [
       <h2 id="form-title" class="text-xl font-bold text-brand">Заявка на розміщення</h2>
       <p class="mt-1 text-sm text-ink-muted">Ми звʼяжемося з вами протягом робочого дня й узгодимо деталі.</p>
 
-      <form id="ad-form" action="https://api.web3forms.com/submit" method="POST" class="mt-5 space-y-4" novalidate>
+      {
+        !formKey && (
+          <p id="form-disabled-note" class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200 ring-inset">
+            Онлайн-надсилання заявок ще налаштовується: форма поки не відправляє дані. Ви можете заповнити її, щоб перевірити вільні
+            категорії на КПП, але заявка не буде надіслана.
+          </p>
+        )
+      }
+      <form id="ad-form" action="https://api.web3forms.com/submit" method="POST" class="mt-5 space-y-4" novalidate data-enabled={formKey ? 'true' : 'false'}>
         <input type="hidden" name="access_key" value={formKey} />
         <input type="hidden" name="subject" value="Kordon Live: заявка «Партнер-засновник КПП»" />
         <input type="hidden" name="from_name" value="Kordon Live" />
@@ -283,8 +291,9 @@ const perks = [
       return;
     }
     const data = new FormData(form);
+    // No PUBLIC_WEB3FORMS_KEY at build time: say so honestly, never a fake «Заявку надіслано!».
     if (!data.get('access_key')) {
-      show('Приймання заявок ще налаштовується. Спробуйте, будь ласка, трохи пізніше.', false);
+      show('Заявку не надіслано: онлайн-приймання заявок ще налаштовується. Спробуйте, будь ласка, пізніше.', false);
       return;
     }
     const kppTitle = select.selectedOptions[0]?.textContent ?? '';

@@ -134,6 +134,9 @@ export type LiveRow = Partial<Record<VehicleType, Partial<Record<Direction, Live
 export type LiveIndex = Map<string, LiveRow>;
 
 /**
+ * Used by every page load (lib/liveStatus.ts → loadLiveStatus), but it changes only demo files: a fork without the
+ * collector, local development with scripts/build_demo_data.py, tests. Real data passes through untouched.
+ *
  * Demo data (`demo: true`) is "rolling": every timestamp is shifted by the time elapsed since
  * `generated_at`, so the demo keeps its green / yellow / red mix (and its deliberately stale greys)
  * however long ago the file was generated. Real data (`demo: false`) is never shifted, so the

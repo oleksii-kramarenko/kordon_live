@@ -1,7 +1,23 @@
 // schema.org JSON-LD builders (emitted in <head> by BaseLayout).
 import type { Checkpoint, Corridor } from './schemas.ts';
+import { BRAND, DEFAULT_OG_IMAGE, SITE_DESCRIPTION, absUrl } from './site.ts';
 
-const abs = (site: URL | undefined, path: string) => new URL(path, site ?? 'https://kordon.live').href;
+const abs = (site: URL | undefined, path: string) => absUrl(path, site);
+
+/** schema.org WebSite for the home page. No SearchAction: the checkpoint search works in the browser, without a URL. */
+export function websiteLd(site: URL | undefined) {
+  const url = abs(site, '/');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${url}#website`,
+    name: BRAND,
+    url,
+    description: SITE_DESCRIPTION,
+    inLanguage: 'uk',
+    publisher: { '@type': 'Organization', name: BRAND, url, logo: { '@type': 'ImageObject', url: abs(site, '/favicon.svg') } },
+  };
+}
 
 export function breadcrumbLd(site: URL | undefined, items: { name: string; href: string }[]) {
   return {
@@ -76,7 +92,7 @@ export function articleLd(
   a: { path: string; headline: string; description: string; published: string; updated: string; image?: string; sections?: string[] },
 ) {
   const url = abs(site, a.path);
-  const org = { '@type': 'Organization', name: 'Kordon Live', url: abs(site, '/') };
+  const org = { '@type': 'Organization', name: BRAND, url: abs(site, '/') };
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -88,7 +104,7 @@ export function articleLd(
     inLanguage: 'uk',
     datePublished: `${a.published}T09:00:00+02:00`,
     dateModified: `${a.updated}T09:00:00+02:00`,
-    image: [abs(site, a.image ?? '/og-default.png')],
+    image: [abs(site, a.image ?? DEFAULT_OG_IMAGE)],
     author: org,
     publisher: { ...org, logo: { '@type': 'ImageObject', url: abs(site, '/favicon.svg') } },
     ...(a.sections?.length ? { articleSection: a.sections } : {}),

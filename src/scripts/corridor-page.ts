@@ -3,23 +3,10 @@ import type { Checkpoint } from '../lib/schemas.ts';
 import { indexLive, type LiveIndex } from '../lib/live.ts';
 import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor } from '../lib/queue.ts';
-import {
-  DEFAULT_STALE_MIN,
-  DIRECTION,
-  formatAgo,
-  formatKyivDateTime,
-  isUsableKind,
-  sortWait,
-  type DirectionFilter,
-  type LiveData,
-  type VehicleType,
-} from '../lib/status.ts';
-import { badge } from './kpp-page.ts';
+import { DEFAULT_STALE_MIN, DIRECTION, formatAgo, formatKyivDateTime, isUsableKind, sortWait, type DirectionFilter, type LiveData, type VehicleType } from '../lib/status.ts';
+import { dirPrefix, servedTypes, statusBadge, trendLabel, unusableText } from './queue-render.ts';
 
-const serves = (v: Checkpoint['vehicles'], t: VehicleType) =>
-  t === 'car' ? v.car : t === 'bus' ? v.bus : v.truck_under_7_5t || v.truck_over_7_5t;
-
-const TREND = { up: '▲ зростає', stable: '▬ стабільна', down: '▼ зменшується' } as const;
+const serves = (vehicles: Checkpoint['vehicles'], t: VehicleType) => servedTypes({ vehicles }).includes(t);
 
 export function initCorridorPage(): void {
   const form = document.getElementById('corridor-filters') as HTMLFormElement | null;
@@ -62,14 +49,12 @@ export function initCorridorPage(): void {
         key.set(li, 1e6);
         continue;
       }
-      status.innerHTML = badge(item, opts, item ? `${DIRECTION[item.direction].arrow}: ` : '');
+      status.innerHTML = statusBadge(item, opts, dirPrefix(item?.direction));
       const fresh = isUsableKind(b.kind);
       meta.textContent = item
         ? fresh
-          ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${TREND[item.trend]} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (`
-          : b.kind === 'unknown'
-            ? `Неоднозначне значення джерела (${item.official_vehicles_cnt ?? '—'} авто, 0 хв) · ${item.source_name}`
-            : `Дані не оновлювалися з ${formatKyivDateTime(item.updated_at)}. Перевірте офіційне джерело`
+          ? `${item.official_vehicles_cnt === null ? '' : `${item.official_vehicles_cnt} авто · `}${trendLabel(item.trend)} · ${item.source_name}, ${formatKyivDateTime(item.updated_at)} (`
+          : `${unusableText(item, b.kind)} · ${item.source_name}`
         : dir === 'all'
           ? 'Джерело не публікує дані'
           : `Немає даних для напрямку ${DIRECTION[dir].arrow}`;

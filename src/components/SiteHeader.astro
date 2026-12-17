@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
 import { GUIDES_NAME, GUIDES_PATH } from '../lib/guides.ts';
+import { BRAND } from '../lib/site.ts';
 
 const corridors = (await getCollection('corridors')).sort(
   (a, b) => CORRIDOR_SLUGS.indexOf(a.data.slug) - CORRIDOR_SLUGS.indexOf(b.data.slug),
@@ -13,11 +14,11 @@ const guidesActive = path === GUIDES_PATH || path.startsWith(`${GUIDES_PATH}/`);
 
 <header class="sticky top-0 z-40 h-14 bg-brand text-white">
   <div class="mx-auto flex h-full max-w-screen-2xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
-    <a href="/" class="tap flex shrink-0 items-center gap-2 font-bold tracking-tight" aria-label="Kordon Live — головна">
+    <a href="/" class="tap flex shrink-0 items-center gap-2 font-bold tracking-tight" aria-label={`${BRAND} — головна`}>
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="text-sky-300">
         <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"></path>
       </svg>
-      <span class="hidden text-[17px] min-[340px]:inline">Kordon Live</span>
+      <span class="hidden text-[17px] min-[340px]:inline">{BRAND}</span>
     </a>
 
     <!-- Desktop / tablet (md+): quick corridor links. On narrow screens they live in the «Меню» dropdown below. -->

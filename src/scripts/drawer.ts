@@ -7,6 +7,7 @@ import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
 import type { LiveRow } from '../lib/live.ts';
 import { itemsFor, type AltResult } from '../lib/queue.ts';
+import { TREND, agoHtml, servedTypes } from './queue-render.ts';
 import {
   DIRECTION,
   STATUS,
@@ -16,7 +17,6 @@ import {
   formatKyivDateTime,
   formatWaitCompact,
   formatWaitFor,
-  formatUpdated,
   isUsableKind,
   sortWait,
   sourceUrl,
@@ -55,8 +55,7 @@ export interface AlternativesInput {
   list: Alternative[];
 }
 
-/** «Оновлено …, 14 хв тому» with the «тому» part refreshed every minute ([data-ago], see lib/liveStatus.ts). */
-export const agoHtml = (iso: string) => `<span data-ago="${esc(iso)}">${esc(formatUpdated(iso))}</span>`;
+export { agoHtml, servedTypes };
 
 /** One row of blocks 2–3: a vehicle type in one direction (item undefined → that combination has no data). */
 interface QueueRow {
@@ -92,13 +91,6 @@ export function echerhaButtonHtml(slug: string, cls: string): string {
   return `<a href="${ECHERHA}" target="_blank" rel="noopener noreferrer" data-event="click_echerha" class="${cls}">
       <span aria-hidden="true">🎫</span> Перевірити / Записатися в єЧергу <span aria-hidden="true">↗</span></a>
     <p class="mt-1 text-xs text-ink-muted">Електронна черга на цьому КПП діє для ${types}.</p>`;
-}
-
-export function servedTypes(k: KppLite): VehicleType[] {
-  const v = k.vehicles;
-  return (['car', 'truck', 'bus'] as const).filter((t) =>
-    t === 'car' ? v.car : t === 'bus' ? v.bus : v.truck_under_7_5t || v.truck_over_7_5t,
-  );
 }
 
 // ---------- Block 1 ----------
@@ -252,11 +244,6 @@ function alternatives(input: DrawerInput): string {
 // ---------- Block 3 ----------
 export function trendBody(input: DrawerInput): string {
   const { live, staleAfterMin } = input;
-  const T = {
-    up: { icon: '▲', text: 'Зростає', cls: 'text-red-700' },
-    stable: { icon: '▬', text: 'Стабільна', cls: 'text-slate-600' },
-    down: { icon: '▼', text: 'Зменшується', cls: 'text-emerald-700' },
-  } as const;
 
   const rows = live
     ? queueRows(input)
@@ -266,7 +253,7 @@ export function trendBody(input: DrawerInput): string {
           if (!item || !isUsableKind(kind)) {
             return `<li class="flex items-center justify-between py-2"><span class="text-sm text-ink">${rowTitle(r)}</span><span class="text-sm text-ink-muted">${kind === 'unknown' ? 'Неоднозначні дані' : 'Немає свіжих даних'}</span></li>`;
           }
-          const tr = T[item.trend];
+          const tr = TREND[item.trend];
           const d = item.trend_delta_3h;
           const unit = item.trend_delta_unit === 'min' ? 'хв очікування' : 'авто';
           const delta = d ? ` <span class="num text-xs text-ink-muted">${d > 0 ? '+' : '−'}${Math.abs(d)} ${unit} за 3 год</span>` : '';

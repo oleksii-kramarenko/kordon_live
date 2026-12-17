@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
 import { SHARE_BTN_CLS, shareButtonInnerCompact } from '../scripts/share.ts';
 import { hoursLabel, toCorridorLite, toKppLite, type HomeData } from '../lib/home-data.ts';
+import { websiteLd } from '../lib/ld.ts';
 
 const checkpoints = (await getCollection('checkpoints')).map((e) => e.data).sort((a, b) => a.id.localeCompare(b.id));
 const corridors = (await getCollection('corridors'))
@@ -46,6 +47,7 @@ const chip =
   title="Kordon Live — черги на кордоні України онлайн, карта КПП"
   description="Карта черг на 43 автомобільних пунктах пропуску України: Польща, Словаччина, Угорщина, Румунія, Молдова. Статус черги, графік роботи і маршрут до КПП."
   fullBleed
+  jsonLd={[websiteLd(Astro.site)]}
 >
   <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
 
@@ -334,6 +336,9 @@ const chip =
                     <button
                       type="button"
                       data-open-kpp={c.slug}
+                      aria-controls="drawer"
+                      aria-haspopup="dialog"
+                      aria-label={`Показати ${c.title_ua} на карті`}
                       class="tap rounded-lg px-3 text-sm font-medium whitespace-nowrap text-accent hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       На карті

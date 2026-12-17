@@ -1,11 +1,14 @@
 """Build src/data/corridors.json and the demo public/data/live_status.json.
 
 Usage:
-    python3 scripts/build_demo_data.py [--now 2026-12-16T19:00:00Z]
+    python3 scripts/build_demo_data.py [--now 2026-12-16T19:00:00Z]   # corridors.json + DEMO live_status.json
+    python3 scripts/build_demo_data.py --corridors-only               # only corridors.json (keeps real live data)
 
-corridors.json is derived from src/data/checkpoints.json (counts, map centre, bounds).
-live_status.json holds DEMO queue values for testing the UI only (demo: true);
-from Stage 2 it is replaced by real data from the official-source adapters.
+corridors.json is derived from src/data/checkpoints.json (counts, map centre, bounds): production data, regenerate it
+after changing checkpoints.json.
+live_status.json holds DEMO queue values for testing the UI only (demo: true). Development / tests only: in production
+scripts/fetch_queues.py writes real data (demo: false) every 30 min, and a demo file committed by mistake is replaced on
+its next run. The browser shifts demo timestamps (src/lib/live.ts → rebaseDemo) so a demo never turns grey with age.
 """
 
 from __future__ import annotations
@@ -168,11 +171,15 @@ def live_status(checkpoints: list[dict], now: datetime) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--now", help="UTC timestamp for generated_at, e.g. 2026-12-16T19:00:00Z")
+    ap.add_argument("--corridors-only", action="store_true", help="write only corridors.json, keep live_status.json")
     args = ap.parse_args()
     now = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
            else datetime.now(timezone.utc).replace(second=0, microsecond=0))
     checkpoints = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))
     CORRIDORS.write_text(json.dumps(corridors(checkpoints), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.corridors_only:
+        print(f"Wrote {CORRIDORS.relative_to(ROOT)} (live_status.json untouched)")
+        return
     LIVE.parent.mkdir(parents=True, exist_ok=True)
     LIVE.write_text(json.dumps(live_status(checkpoints, now), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {CORRIDORS.relative_to(ROOT)} and {LIVE.relative_to(ROOT)}")

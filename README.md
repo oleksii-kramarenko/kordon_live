@@ -51,7 +51,7 @@ npm run build      # validate + astro build → dist/
 | `/{corridor}/{slug}` (43) | `src/pages/[corridor]/[slug].astro` + `src/scripts/kpp-page.ts` | сторінка КПП: паспорт, офіційна черга, тренд, сервіси, FAQ, сусідні КПП |
 | `/advertise` | `src/pages/advertise.astro` | тариф «Партнер-засновник КПП», прев'ю картки, заявка рекламодавця (Web3Forms); `?checkpoint=<slug>` підставляє КПП |
 | `/privacy`, `/terms` | `src/pages/*.astro` | політика конфіденційності, умови |
-| `/sitemap.xml` | `src/pages/sitemap.xml.ts` | пререндериться у файл; на нього посилається `public/robots.txt` |
+| `/sitemap.xml` | `src/pages/sitemap.xml.ts` | пререндериться у файл; на нього посилається `/robots.txt` (`src/pages/robots.txt.ts`) |
 
 ### Основні модулі
 

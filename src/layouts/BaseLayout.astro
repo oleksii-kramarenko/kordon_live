@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Analytics from '@vercel/analytics/astro';
 import { jsonForScript } from '../lib/seo.ts';
+import { BRAND, DEFAULT_OG_ALT, DEFAULT_OG_IMAGE, LOCALE, SITE_URL } from '../lib/site.ts';
 
 interface Props {
   title: string;
@@ -19,21 +20,21 @@ interface Props {
   ogImageAlt?: string;
 }
 
-const SITE_NAME = 'Kordon Live';
 const {
   title,
   description,
   fullBleed = false,
   jsonLd = [],
   ogType = 'website',
-  ogImage = '/og-default.png',
-  ogImageAlt = 'Kordon Live — моніторинг черг на кордоні України',
+  ogImage = DEFAULT_OG_IMAGE,
+  ogImageAlt = DEFAULT_OG_ALT,
 } = Astro.props;
 // With build.format 'file' the build-time pathname ends in .html (/ua-sk.html, /index.html); Vercel serves clean URLs
 // (cleanUrls: true), so canonical / og:url use the clean form, as sitemap.xml does: /ua-sk, /.
 const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
-const canonical = new URL(cleanPath, Astro.site);
-const ogImageUrl = new URL(ogImage, Astro.site);
+const site = Astro.site ?? new URL(SITE_URL);
+const canonical = new URL(cleanPath, site);
+const ogImageUrl = new URL(ogImage, site);
 ---
 
 <!doctype html>
@@ -49,8 +50,8 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta name="description" content={description} />
     <!-- Social previews (Telegram, Viber, Facebook, X): each page passes its own title / description. -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content={BRAND} />
+    <meta property="og:locale" content={LOCALE} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

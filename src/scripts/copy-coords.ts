@@ -12,21 +12,18 @@ export function copyButtonHtml(lat: number, lon: number, cls: string): string {
   return `<button type="button" data-copy-coords="${text}" data-event="copy_coords" class="${cls}" aria-label="Копіювати GPS-координати ${text}">${ICON}<span data-copy-label class="whitespace-nowrap">Копіювати GPS</span></button>`;
 }
 
+/**
+ * Async Clipboard API only (the deprecated document.execCommand('copy') fallback is gone). It needs a secure context,
+ * which the site always is (HTTPS); where it is missing or denied, the button says so and the coordinates stay
+ * visible in the card for a manual copy.
+ */
 export async function writeClipboard(text: string): Promise<boolean> {
   try {
+    if (!navigator.clipboard?.writeText) return false;
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Older WebViews / non-secure contexts.
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-    document.body.append(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return ok;
+    return false;
   }
 }
 
@@ -40,7 +37,7 @@ export function initCopyCoords(): void {
     const label = btn.querySelector<HTMLElement>('[data-copy-label]');
     if (!label) return;
     const ok = await writeClipboard(btn.dataset.copyCoords!);
-    label.textContent = ok ? 'Скопійовано ✓' : 'Не вдалося';
+    label.textContent = ok ? 'Скопійовано ✓' : 'Скопіюйте вручну';
     btn.classList.toggle('text-emerald-700', ok);
     window.clearTimeout(Number(btn.dataset.copyTimer));
     btn.dataset.copyTimer = String(

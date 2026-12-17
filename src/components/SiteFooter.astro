@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
 import { GUIDES, GUIDES_NAME, GUIDES_PATH, guidePath } from '../lib/guides.ts';
+import { BRAND } from '../lib/site.ts';
 
 const corridors = (await getCollection('corridors'))
   .map((e) => e.data)
@@ -13,7 +14,7 @@ const link = 'tap inline-flex items-center text-sm text-white/80 hover:text-whit
 <footer class="mt-10 bg-brand text-white">
   <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3">
     <div>
-      <p class="font-bold">Kordon Live</p>
+      <p class="font-bold">{BRAND}</p>
       <p class="mt-2 text-sm text-white/75">
         Довідник автомобільних пунктів пропуску України. Дані про черги беремо з офіційних джерел (єЧерга та прикордонні служби Польщі,
         Румунії й Угорщини) і завжди показуємо джерело, напрямок та час оновлення. Сайт не є офіційним ресурсом державних органів.
@@ -36,5 +37,5 @@ const link = 'tap inline-flex items-center text-sm text-white/80 hover:text-whit
       </ul>
     </nav>
   </div>
-  <p class="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">© <span class="num">{year}</span> Kordon Live</p>
+  <p class="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">© <span class="num">{year}</span> {BRAND}</p>
 </footer>
