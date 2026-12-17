@@ -1,0 +1,144 @@
+{
+  "schema": "kordon-global-draft/1",
+  "pair": "US-MX",
+  "region": "na",
+  "country_a": "US",
+  "country_b": "MX",
+  "status": "draft",
+  "updated": "2026-12-17",
+  "note": "Чернетка каталогу міжнародних переходів. Назви й тип переходу — з відкритих довідників, не перевірені вручну (verification.status = unverified). Координат тут немає навмисно: їх додає лише scripts/build_global_catalog.py з реальних джерел (стрічка джерела черг або OSM-чернетка data/global/osm_crossings_draft.json). Черг немає.",
+  "crossings": [
+    {
+      "slug": "san-ysidro-tijuana",
+      "name_a": "San Ysidro",
+      "name_b": "Tijuana",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "San Ysidro"
+      }
+    },
+    {
+      "slug": "otay-mesa-tijuana",
+      "name_a": "Otay Mesa",
+      "name_b": "Tijuana (Mesa de Otay)",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Otay Mesa"
+      }
+    },
+    {
+      "slug": "calexico-west-mexicali",
+      "name_a": "Calexico West",
+      "name_b": "Mexicali",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Calexico West"
+      }
+    },
+    {
+      "slug": "calexico-east-mexicali",
+      "name_a": "Calexico East",
+      "name_b": "Mexicali",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Calexico East"
+      }
+    },
+    {
+      "slug": "nogales-nogales",
+      "name_a": "Nogales",
+      "name_b": "Nogales",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Nogales"
+      }
+    },
+    {
+      "slug": "douglas-agua-prieta",
+      "name_a": "Douglas",
+      "name_b": "Agua Prieta",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Douglas"
+      }
+    },
+    {
+      "slug": "el-paso-ciudad-juarez",
+      "name_a": "El Paso",
+      "name_b": "Ciudad Juárez",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "El Paso"
+      }
+    },
+    {
+      "slug": "laredo-nuevo-laredo",
+      "name_a": "Laredo",
+      "name_b": "Nuevo Laredo",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Laredo"
+      }
+    },
+    {
+      "slug": "hidalgo-reynosa",
+      "name_a": "Hidalgo",
+      "name_b": "Reynosa",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Hidalgo"
+      }
+    },
+    {
+      "slug": "pharr-reynosa",
+      "name_a": "Pharr",
+      "name_b": "Reynosa",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Pharr"
+      }
+    },
+    {
+      "slug": "brownsville-matamoros",
+      "name_a": "Brownsville",
+      "name_b": "Matamoros",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Brownsville"
+      }
+    }
+  ]
+}

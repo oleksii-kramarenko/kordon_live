@@ -91,6 +91,11 @@ jobs:
           npm ci
           npm run validate
 
+      # Global mode: the catalog takes OSM sides only where the post names match the drafts (build_global_catalog.py).
+      - name: Rebuild the global catalog
+        if: inputs.mode == 'global'
+        run: python3 scripts/build_global_catalog.py
+
       - name: Commit and push if changed
         env:
           MODE: ${{ inputs.mode }}
@@ -100,13 +105,16 @@ jobs:
           if [ "$MODE" = "ua" ]; then
             git add src/data/checkpoints.json public/data/osm_amenities.json data/drafts/osm_match_review.json
           else
-            git add data/global/osm_crossings_draft.json
+            git add data/global/osm_crossings_draft.json data/global/crossings_catalog.json
           fi
           if git diff --cached --quiet; then
             echo 'No changes.'
             exit 0
           fi
-          git commit -m "chore: OSM border posts and Duty Free (${MODE}) [skip ci]"
+          # ua: side_a / side_b are compiled into the pages, so this commit must deploy (no «[skip ci]», which Vercel's
+          # ignoreCommand skips). global: draft data only, nothing on the site changes.
+          if [ "$MODE" = "ua" ]; then skip=''; else skip=' [skip ci]'; fi
+          git commit -m "chore: OSM border posts and Duty Free (${MODE})${skip}"
           for i in 1 2 3 4; do
             git push origin HEAD:main && exit 0
             echo "Push rejected, rebasing (attempt $i)…"

@@ -30,8 +30,13 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Collector tests (Python, stdlib only)
-        run: python3 -m unittest scripts/test_fetch_queues.py
+      # All Python suites (collector, OSM discovery, global adapters, global catalog), buffered: output of a test is
+      # shown only when it fails.
+      - name: Python tests (stdlib only)
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -b
+
+      - name: Global catalog is up to date
+        run: python3 scripts/build_global_catalog.py --check
 
       - name: Collector offline dry run (fixtures, no network, no writes)
         run: python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run > /dev/null

@@ -34,6 +34,8 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 | `src/data/ads.json` | Слоти Google AdSense (`enabled: false` — нічого не рендериться). Разом із `public/ads.txt`, див. README → «Google AdSense» |
 | `public/data/live_status.json` | Статуси черг, що підвантажуються в браузері (`src/lib/liveStatus.ts`: GitHub Raw → fallback на локальний файл). Реальні дані (`"demo": false`) кожні 30 хв пише `scripts/fetch_queues.py` у GitHub Actions; `sources[]` (status / items_count / duration_ms / last_success_at) і `etl` — ETL-метрики, за проблем — Telegram-алерт (`scripts/telegram_alert.py`, README → «Моніторинг і сповіщення») |
 | `data/queue_history.json` | Історія замірів за 24 год для тренду за 3 год |
+| `data/global/drafts/*.json`, `data/global/crossings_catalog.json` | Чернетки міжнародних переходів (без координат і черг) і зведений каталог v2 (`python3 scripts/build_global_catalog.py`, `--check` у CI). Не змішувати з 43 UA-КПП і ТОП-3 |
+| `src/data/regions.json` | Регіони: `ua` (живий) і `eu_external`, `na` з `enabled: false` — не рендеряться, доки не перевірені |
 
 - Схеми даних — `src/lib/schemas.ts` (Zod). Їх використовують і content collections (`src/content.config.ts`), і `scripts/validate-data.ts`.
 - `npm run build` спершу запускає `npm run validate`: рівно 43 КПП (PL 9, SK 2, HU 6, RO 5, MD 21), без дублів `id`/`slug`/координат, коридори та live-статуси узгоджені з КПП. Збірка падає, якщо перевірка не пройшла.

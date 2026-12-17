@@ -2,22 +2,112 @@
   "active": "ua",
   "regions": {
     "ua": {
+      "enabled": true,
+      "status": "live",
+      "label_ua": "Україна та сусіди ЄС / Молдова",
       "country": "UA",
       "name_ua": "Україна",
       "name_genitive_ua": "України",
       "lang": "uk",
       "address_country": "UA",
       "contained_in_ua": "Україна",
-      "destinations": ["PL", "SK", "HU", "RO", "MD"],
+      "destinations": [
+        "PL",
+        "SK",
+        "HU",
+        "RO",
+        "MD"
+      ],
       "direction": {
-        "exit": { "arrow": "UA → EU", "text": "виїзд з України", "chip": "UA → EU (виїзд)" },
-        "entry": { "arrow": "EU → UA", "text": "вʼїзд в Україну", "chip": "EU → UA (вʼїзд)" }
+        "exit": {
+          "arrow": "UA → EU",
+          "text": "виїзд з України",
+          "chip": "UA → EU (виїзд)"
+        },
+        "entry": {
+          "arrow": "EU → UA",
+          "text": "вʼїзд в Україну",
+          "chip": "EU → UA (вʼїзд)"
+        }
       },
       "map": {
-        "overview": [[22.1, 45.4], [30.2, 51.6]],
-        "max_bounds": [[12, 40], [42, 57]]
+        "overview": [
+          [
+            22.1,
+            45.4
+          ],
+          [
+            30.2,
+            51.6
+          ]
+        ],
+        "max_bounds": [
+          [
+            12,
+            40
+          ],
+          [
+            42,
+            57
+          ]
+        ]
       },
-      "native_corridor_ads": false
+      "native_corridor_ads": false,
+      "pairs": [
+        "UA-PL",
+        "UA-SK",
+        "UA-HU",
+        "UA-RO",
+        "UA-MD"
+      ]
+    },
+    "eu_external": {
+      "enabled": false,
+      "status": "planned",
+      "label_ua": "Зовнішні й транзитні кордони ЄС",
+      "countries": [
+        "RO",
+        "MD",
+        "BG",
+        "HU",
+        "RS",
+        "HR",
+        "BA",
+        "TR"
+      ],
+      "pairs": [
+        "RO-MD",
+        "RO-BG",
+        "HU-RS",
+        "HR-BA",
+        "HR-RS",
+        "BG-TR"
+      ],
+      "catalog": "data/global/crossings_catalog.json",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "launch_criteria_ua": "Перевірені координати обох сторін (OSM або вручну) і хоча б одне відкрите джерело черг з дозволом на використання для кожного коридору."
+    },
+    "na": {
+      "enabled": false,
+      "status": "planned",
+      "label_ua": "Північна Америка (США — Мексика, США — Канада)",
+      "countries": [
+        "US",
+        "MX",
+        "CA"
+      ],
+      "pairs": [
+        "US-MX",
+        "US-CA"
+      ],
+      "catalog": "data/global/crossings_catalog.json",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "launch_criteria_ua": "Координати портів з OSM / перевірені, адаптери CBP і CBSA за розкладом, юридична перевірка використання даних."
     }
   }
 }

@@ -1,5 +1,5 @@
 // Validates src/data/*.json (checkpoints, corridors, partners, ads), public/data/live_status.json and public/ads.txt. Runs before every build.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { directionOf } from '../src/lib/status.ts';
 import {
@@ -151,12 +151,24 @@ if (partners) {
 
 // Regions (src/data/regions.json): schema, active region; the Ukrainian region must list exactly the 5 corridors.
 const regions = parse(regionsSchema, read('src/data/regions.json'), 'regions.json');
-const activeRegion = regions?.regions[regions.active];
+const activeEntry = regions?.regions[regions.active];
+const activeRegion = activeEntry?.enabled === true ? activeEntry : undefined;
 if (activeRegion?.country === 'UA') {
   const want = [...new Set(checkpoints.map((c) => c.country_to))].sort().join(',');
   if ([...activeRegion.destinations].sort().join(',') !== want) fail(`regions.json: ua destinations must be ${want}`);
 }
 if (activeRegion?.native_corridor_ads) console.warn('regions.json: native_corridor_ads is ON for the active region');
+// Planned regions (enabled: false) must point at pairs that exist in the global catalog, and stay out of production.
+if (regions) {
+  const catalogPath = new URL('../data/global/crossings_catalog.json', import.meta.url);
+  const catalog = existsSync(catalogPath) ? (JSON.parse(readFileSync(catalogPath, 'utf8')) as { pairs?: Record<string, unknown> }) : null;
+  for (const [id, r] of Object.entries(regions.regions)) {
+    if (r.enabled) continue;
+    if (!catalog) fail(`regions.json: ${id} is planned but data/global/crossings_catalog.json is missing (python3 scripts/build_global_catalog.py)`);
+    else for (const p of r.pairs) if (!catalog.pairs?.[p]) fail(`regions.json: ${id} pair ${p} is not in data/global/crossings_catalog.json`);
+    for (const c of r.countries) if (c === 'UA') fail(`regions.json: planned region ${id} must not include UA (production)`);
+  }
+}
 
 // «Довідник водія»: every page in src/pages/guides has a registry entry (sitemap, index) and fits the SEO limits.
 const guidePages = readdirSync(new URL('../src/pages/guides/', import.meta.url))

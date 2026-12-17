@@ -6,7 +6,14 @@
     {
       "id": "ua_registry",
       "name": "Kordon Live registry of 43 Ukrainian road checkpoints",
-      "countries": ["UA", "PL", "SK", "HU", "RO", "MD"],
+      "countries": [
+        "UA",
+        "PL",
+        "SK",
+        "HU",
+        "RO",
+        "MD"
+      ],
       "url": "https://github.com/oleksii-kramarenko/kordon_live/blob/main/src/data/checkpoints.json",
       "format": "json",
       "metrics": [],
@@ -20,16 +27,65 @@
       "adapter": "scripts/build_checkpoints.py"
     },
     {
+      "id": "global_catalog_draft",
+      "name": "Kordon Live draft catalog of international crossings (names and types, no coordinates)",
+      "countries": [
+        "RO",
+        "MD",
+        "BG",
+        "HU",
+        "RS",
+        "HR",
+        "BA",
+        "TR",
+        "US",
+        "MX",
+        "CA"
+      ],
+      "url": "https://github.com/oleksii-kramarenko/kordon_live/tree/main/data/global/drafts",
+      "format": "json",
+      "metrics": [],
+      "supports_sublanes": false,
+      "sublane_categories": [],
+      "supports_lanes_open": false,
+      "directions": [],
+      "freshness_ttl_min": 1440,
+      "license_status": "public_page",
+      "adapter_status": "offline_tested",
+      "adapter": "scripts/build_global_catalog.py"
+    },
+    {
       "id": "ua_echerha",
       "name": "єЧерга (back.echerha.gov.ua, API v5 workload)",
-      "countries": ["UA", "PL", "SK", "HU", "RO", "MD"],
+      "countries": [
+        "UA",
+        "PL",
+        "SK",
+        "HU",
+        "RO",
+        "MD"
+      ],
       "url": "https://back.echerha.gov.ua/api/v5/workload/1",
       "format": "json",
-      "metrics": ["queue_vehicles", "wait_minutes"],
+      "metrics": [
+        "queue_vehicles",
+        "wait_minutes"
+      ],
       "supports_sublanes": true,
-      "sublane_categories": ["loaded_truck", "empty_truck", "tanker", "priority_cargo", "bus_regular", "bus_irregular", "passenger", "other"],
+      "sublane_categories": [
+        "loaded_truck",
+        "empty_truck",
+        "tanker",
+        "priority_cargo",
+        "bus_regular",
+        "bus_irregular",
+        "passenger",
+        "other"
+      ],
       "supports_lanes_open": false,
-      "directions": ["UA->neighbour"],
+      "directions": [
+        "UA->neighbour"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "review_required",
       "adapter_status": "production",
@@ -38,14 +94,25 @@
     {
       "id": "pl_granica",
       "name": "Straż Graniczna RP (granica.gov.pl)",
-      "countries": ["PL", "UA"],
+      "countries": [
+        "PL",
+        "UA"
+      ],
       "url": "https://granica.gov.pl/",
       "format": "html",
-      "metrics": ["wait_hours", "wait_upper_bound"],
+      "metrics": [
+        "wait_hours",
+        "wait_upper_bound"
+      ],
       "supports_sublanes": true,
-      "sublane_categories": ["light_cargo", "loaded_truck"],
+      "sublane_categories": [
+        "light_cargo",
+        "loaded_truck"
+      ],
       "supports_lanes_open": false,
-      "directions": ["PL->UA"],
+      "directions": [
+        "PL->UA"
+      ],
       "freshness_ttl_min": 210,
       "license_status": "public_page",
       "adapter_status": "production",
@@ -54,14 +121,23 @@
     {
       "id": "ro_traficonline",
       "name": "Poliția de Frontieră Română — Trafic online (Romania–Ukraine)",
-      "countries": ["RO", "UA"],
+      "countries": [
+        "RO",
+        "UA"
+      ],
       "url": "https://www.politiadefrontiera.ro/ro/traficonline/",
       "format": "html",
-      "metrics": ["wait_minutes", "status_only"],
+      "metrics": [
+        "wait_minutes",
+        "status_only"
+      ],
       "supports_sublanes": false,
       "sublane_categories": [],
       "supports_lanes_open": false,
-      "directions": ["RO->UA", "UA->RO"],
+      "directions": [
+        "RO->UA",
+        "UA->RO"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "public_page",
       "adapter_status": "production",
@@ -70,14 +146,26 @@
     {
       "id": "ro_traficonline_ext",
       "name": "Poliția de Frontieră Română — Trafic online (Moldova, Bulgaria, Serbia, Hungary)",
-      "countries": ["RO", "MD", "BG", "RS", "HU"],
+      "countries": [
+        "RO",
+        "MD",
+        "BG",
+        "RS",
+        "HU"
+      ],
       "url": "https://www.politiadefrontiera.ro/ro/traficonline/",
       "format": "html",
-      "metrics": ["wait_minutes", "status_only"],
+      "metrics": [
+        "wait_minutes",
+        "status_only"
+      ],
       "supports_sublanes": false,
       "sublane_categories": [],
       "supports_lanes_open": false,
-      "directions": ["RO->neighbour", "neighbour->RO"],
+      "directions": [
+        "RO->neighbour",
+        "neighbour->RO"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "public_page",
       "adapter_status": "offline_tested",
@@ -86,14 +174,23 @@
     {
       "id": "hu_hatarinfo",
       "name": "Rendőrség — Határinfó (police.hu)",
-      "countries": ["HU", "UA"],
+      "countries": [
+        "HU",
+        "UA"
+      ],
       "url": "https://www.police.hu/hu/hirek-es-informaciok/hatarinfo",
       "format": "html",
-      "metrics": ["wait_minutes", "wait_upper_bound"],
+      "metrics": [
+        "wait_minutes",
+        "wait_upper_bound"
+      ],
       "supports_sublanes": false,
       "sublane_categories": [],
       "supports_lanes_open": false,
-      "directions": ["HU->UA", "UA->HU"],
+      "directions": [
+        "HU->UA",
+        "UA->HU"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "public_page",
       "adapter_status": "production",
@@ -102,15 +199,34 @@
     {
       "id": "us_cbp_bwt",
       "name": "U.S. Customs and Border Protection — Border Wait Times",
-      "countries": ["US", "CA", "MX"],
+      "countries": [
+        "US",
+        "CA",
+        "MX"
+      ],
       "url": "https://bwt.cbp.gov/xml/bwt.xml",
-      "alt_urls": ["https://bwt.cbp.gov/api/bwtnew"],
+      "alt_urls": [
+        "https://bwt.cbp.gov/api/bwtnew"
+      ],
       "format": "xml",
-      "metrics": ["wait_minutes", "status_only"],
+      "metrics": [
+        "wait_minutes",
+        "status_only"
+      ],
       "supports_sublanes": true,
-      "sublane_categories": ["loaded_truck", "fast_commercial", "passenger", "trusted_traveller", "ready_lane", "pedestrian"],
+      "sublane_categories": [
+        "loaded_truck",
+        "fast_commercial",
+        "passenger",
+        "trusted_traveller",
+        "ready_lane",
+        "pedestrian"
+      ],
       "supports_lanes_open": true,
-      "directions": ["CA->US", "MX->US"],
+      "directions": [
+        "CA->US",
+        "MX->US"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "public_domain",
       "adapter_status": "offline_tested",
@@ -119,14 +235,25 @@
     {
       "id": "ca_cbsa_bwt",
       "name": "Canada Border Services Agency — Border Wait Times (open.canada.ca)",
-      "countries": ["CA", "US"],
+      "countries": [
+        "CA",
+        "US"
+      ],
       "url": "https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv",
       "format": "csv",
-      "metrics": ["wait_minutes", "status_only"],
+      "metrics": [
+        "wait_minutes",
+        "status_only"
+      ],
       "supports_sublanes": false,
-      "sublane_categories": ["passenger", "loaded_truck"],
+      "sublane_categories": [
+        "passenger",
+        "loaded_truck"
+      ],
       "supports_lanes_open": false,
-      "directions": ["US->CA"],
+      "directions": [
+        "US->CA"
+      ],
       "freshness_ttl_min": 120,
       "license_status": "open_licence",
       "licence": "Open Government Licence – Canada",
@@ -136,7 +263,9 @@
     {
       "id": "md_border_gov",
       "name": "Poliția de Frontieră a Republicii Moldova (border.gov.md)",
-      "countries": ["MD"],
+      "countries": [
+        "MD"
+      ],
       "url": "https://www.border.gov.md/",
       "format": "html",
       "metrics": [],
@@ -153,7 +282,9 @@
     {
       "id": "ua_dpsu",
       "name": "ДПСУ (dpsu.gov.ua)",
-      "countries": ["UA"],
+      "countries": [
+        "UA"
+      ],
       "url": "https://dpsu.gov.ua/",
       "format": "html",
       "metrics": [],
@@ -170,7 +301,20 @@
     {
       "id": "eu_nap_datex2",
       "name": "EU National Access Points, DATEX II (Delegated Regulation (EU) 2022/670: waiting time at border crossings)",
-      "countries": ["LV", "LT", "EE", "PL", "SK", "HU", "RO", "BG", "HR", "AT", "DE", "FI"],
+      "countries": [
+        "LV",
+        "LT",
+        "EE",
+        "PL",
+        "SK",
+        "HU",
+        "RO",
+        "BG",
+        "HR",
+        "AT",
+        "DE",
+        "FI"
+      ],
       "url": "https://eur-lex.europa.eu/eli/reg_del/2022/670/oj/eng",
       "format": "datex2_xml",
       "metrics": [],

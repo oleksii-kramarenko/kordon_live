@@ -1,0 +1,96 @@
+{
+  "schema": "kordon-global-draft/1",
+  "pair": "RO-BG",
+  "region": "eu_external",
+  "country_a": "RO",
+  "country_b": "BG",
+  "status": "draft",
+  "updated": "2026-12-17",
+  "note": "Чернетка каталогу міжнародних переходів. Назви й тип переходу — з відкритих довідників, не перевірені вручну (verification.status = unverified). Координат тут немає навмисно: їх додає лише scripts/build_global_catalog.py з реальних джерел (стрічка джерела черг або OSM-чернетка data/global/osm_crossings_draft.json). Черг немає.",
+  "crossings": [
+    {
+      "slug": "giurgiu-ruse",
+      "name_a": "Giurgiu",
+      "name_b": "Ruse",
+      "type": "bridge",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Giurgiu"
+      }
+    },
+    {
+      "slug": "calafat-vidin",
+      "name_a": "Calafat",
+      "name_b": "Vidin",
+      "type": "bridge",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Calafat"
+      }
+    },
+    {
+      "slug": "vama-veche-durankulak",
+      "name_a": "Vama Veche",
+      "name_b": "Durankulak",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Vama Veche"
+      }
+    },
+    {
+      "slug": "negru-voda-kardam",
+      "name_a": "Negru Vodă",
+      "name_b": "Kardam",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Negru Vodă"
+      }
+    },
+    {
+      "slug": "ostrov-silistra",
+      "name_a": "Ostrov",
+      "name_b": "Silistra",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Ostrov"
+      }
+    },
+    {
+      "slug": "bechet-oryahovo",
+      "name_a": "Bechet",
+      "name_b": "Oryahovo",
+      "type": "ferry",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Bechet"
+      }
+    },
+    {
+      "slug": "turnu-magurele-nikopol",
+      "name_a": "Turnu Măgurele",
+      "name_b": "Nikopol",
+      "type": "ferry",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Turnu Măgurele"
+      }
+    }
+  ]
+}

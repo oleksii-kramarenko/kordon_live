@@ -315,7 +315,19 @@ const regionIso2 = z.string().regex(/^[A-Z]{2}$/);
 const lngLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
 const dirLabel = z.object({ arrow: z.string().min(3).max(20), text: z.string().min(3).max(40), chip: z.string().min(3).max(40) });
 
+const pairCode = z.string().regex(/^[A-Z]{2}-[A-Z]{2}$/);
+const regionMeta = {
+  /** Shown in a region switcher / «скоро» notes. */
+  label_ua: z.string().min(2).max(80),
+  /** Border pairs of the region, «UA-PL» … (data/global/crossings_catalog.json uses the same codes). */
+  pairs: z.array(pairCode).min(1),
+};
+
+/** A region the site serves now: everything the pages need (labels, map, destinations). */
 export const regionSchema = z.object({
+  enabled: z.literal(true),
+  status: z.literal('live'),
+  ...regionMeta,
   country: regionIso2,
   name_ua: z.string().min(2),
   name_genitive_ua: z.string().min(2),
@@ -329,6 +341,25 @@ export const regionSchema = z.object({
   native_corridor_ads: z.boolean(),
 });
 
+/**
+ * A region prepared but not live (enabled: false): only its scope. Nothing of it renders, nothing of it enters
+ * checkpoints.json / live_status.json / ТОП-3; its crossings live in data/global/ until it is switched on (and then
+ * it needs the full regionSchema fields).
+ */
+export const plannedRegionSchema = z.object({
+  enabled: z.literal(false),
+  status: z.enum(['planned', 'beta']),
+  ...regionMeta,
+  countries: z.array(regionIso2).min(2),
+  catalog: z.literal('data/global/crossings_catalog.json'),
+  queue_source_ids: z.array(z.string().regex(/^[a-z0-9_]{2,40}$/)),
+  launch_criteria_ua: z.string().min(10).max(400),
+});
+
 export const regionsSchema = z
-  .object({ active: z.string().regex(/^[a-z]{2,8}$/), regions: z.record(z.string(), regionSchema) })
-  .refine((r) => r.active in r.regions, 'active region must exist');
+  .object({
+    active: z.string().regex(/^[a-z][a-z_]{1,15}$/),
+    regions: z.record(z.string().regex(/^[a-z][a-z_]{1,15}$/), z.union([regionSchema, plannedRegionSchema])),
+  })
+  .refine((r) => r.active in r.regions, 'active region must exist')
+  .refine((r) => r.regions[r.active]?.enabled === true, 'the active region must be enabled (live)');

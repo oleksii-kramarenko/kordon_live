@@ -81,7 +81,7 @@ def validate_crossing(c) -> list[str]:
     e = []
     if not (isinstance(cid, str) and CROSSING_ID.match(cid)):
         e.append(f"{w}: id")
-    if not (isinstance(c.get("region"), str) and re.fullmatch(r"[a-z]{2,12}", c["region"])):
+    if not (isinstance(c.get("region"), str) and re.fullmatch(r"[a-z][a-z_]{1,15}", c["region"])):
         e.append(f"{w}: region")
     a, b = c.get("country_a"), c.get("country_b")
     if not (isinstance(a, str) and ISO2.match(a) and isinstance(b, str) and ISO2.match(b)) or a == b:

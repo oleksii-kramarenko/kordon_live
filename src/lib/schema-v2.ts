@@ -61,7 +61,7 @@ export const amenityV2Schema = z.object({
 export const crossingSchema = z
   .object({
     id: z.string().regex(/^[a-z]{2}-[a-z]{2}-[a-z0-9-]{2,80}$/),
-    region: z.string().regex(/^[a-z]{2,12}$/),
+    region: z.string().regex(/^[a-z][a-z_]{1,15}$/),
     country_a: iso2,
     country_b: iso2,
     name: z.string().min(2).max(160),

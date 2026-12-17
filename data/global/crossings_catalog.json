@@ -1,0 +1,2438 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-17T00:00:00Z",
+  "status": "draft — not used by the site; regions stay enabled: false until verified",
+  "note": "Built by scripts/build_global_catalog.py from data/global/drafts/*.json. Coordinates only from OpenStreetMap (osm_crossings_draft.json) or a live source feed; none are invented. No queue values.",
+  "attribution": "Sides: © OpenStreetMap contributors, ODbL 1.0 (where present)",
+  "regions": {
+    "eu_external": {
+      "enabled": false,
+      "status": "planned",
+      "pairs": [
+        "RO-MD",
+        "RO-BG",
+        "HU-RS",
+        "HR-BA",
+        "HR-RS",
+        "BG-TR"
+      ]
+    },
+    "na": {
+      "enabled": false,
+      "status": "planned",
+      "pairs": [
+        "US-MX",
+        "US-CA"
+      ]
+    }
+  },
+  "pairs": {
+    "BG-TR": {
+      "region": "eu_external",
+      "crossings": 3,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 0,
+      "types": {
+        "road": 3
+      }
+    },
+    "HR-BA": {
+      "region": "eu_external",
+      "crossings": 7,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 0,
+      "types": {
+        "bridge": 4,
+        "road": 3
+      }
+    },
+    "HR-RS": {
+      "region": "eu_external",
+      "crossings": 5,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 0,
+      "types": {
+        "road": 2,
+        "bridge": 3
+      }
+    },
+    "HU-RS": {
+      "region": "eu_external",
+      "crossings": 5,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 0,
+      "types": {
+        "road": 5
+      }
+    },
+    "RO-BG": {
+      "region": "eu_external",
+      "crossings": 7,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 7,
+      "types": {
+        "bridge": 2,
+        "road": 3,
+        "ferry": 2
+      }
+    },
+    "RO-MD": {
+      "region": "eu_external",
+      "crossings": 6,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 6,
+      "types": {
+        "road": 3,
+        "bridge": 3
+      }
+    },
+    "US-CA": {
+      "region": "na",
+      "crossings": 13,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 13,
+      "types": {
+        "road": 6,
+        "bridge": 6,
+        "tunnel": 1
+      }
+    },
+    "US-MX": {
+      "region": "na",
+      "crossings": 11,
+      "with_coordinates": 0,
+      "with_both_sides": 0,
+      "with_open_queue_source": 11,
+      "types": {
+        "road": 6,
+        "bridge": 5
+      }
+    }
+  },
+  "stats": {
+    "crossings": 57,
+    "pairs": 8,
+    "by_region": {
+      "eu_external": 33,
+      "na": 24
+    },
+    "by_country": {
+      "BA": 7,
+      "BG": 10,
+      "CA": 13,
+      "HR": 12,
+      "HU": 5,
+      "MD": 6,
+      "MX": 11,
+      "RO": 13,
+      "RS": 10,
+      "TR": 3,
+      "US": 24
+    },
+    "by_pair": {
+      "BG-TR": 3,
+      "HR-BA": 7,
+      "HR-RS": 5,
+      "HU-RS": 5,
+      "RO-BG": 7,
+      "RO-MD": 6,
+      "US-CA": 13,
+      "US-MX": 11
+    },
+    "by_type": {
+      "bridge": 23,
+      "ferry": 2,
+      "road": 31,
+      "tunnel": 1
+    },
+    "by_verification": {
+      "unverified": 57
+    },
+    "with_coordinates": 0,
+    "with_both_sides": 0,
+    "with_open_queue_source": 37,
+    "queue_sources": {
+      "ca_cbsa_bwt": 13,
+      "ro_traficonline_ext": 13,
+      "us_cbp_bwt": 24
+    }
+  },
+  "crossings": [
+    {
+      "id": "bg-tr-kapitan-andreevo-kapikule",
+      "region": "eu_external",
+      "country_a": "BG",
+      "country_b": "TR",
+      "name": "Kapitan Andreevo – Kapıkule",
+      "local_names": {
+        "BG": "Kapitan Andreevo",
+        "TR": "Kapıkule"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "BG-TR",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "bg-tr-lesovo-hamzabeyli",
+      "region": "eu_external",
+      "country_a": "BG",
+      "country_b": "TR",
+      "name": "Lesovo – Hamzabeyli",
+      "local_names": {
+        "BG": "Lesovo",
+        "TR": "Hamzabeyli"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "BG-TR",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "bg-tr-malko-tarnovo-derekoy",
+      "region": "eu_external",
+      "country_a": "BG",
+      "country_b": "TR",
+      "name": "Malko Tarnovo – Dereköy",
+      "local_names": {
+        "BG": "Malko Tarnovo",
+        "TR": "Dereköy"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "BG-TR",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-stara-gradiska-gradiska",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Stara Gradiška – Gradiška",
+      "local_names": {
+        "HR": "Stara Gradiška",
+        "BA": "Gradiška"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-slavonski-brod-brod",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Slavonski Brod – Brod",
+      "local_names": {
+        "HR": "Slavonski Brod",
+        "BA": "Brod"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-svilaj-odzak",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Svilaj – Odžak",
+      "local_names": {
+        "HR": "Svilaj",
+        "BA": "Odžak"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-zupanja-orasje",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Županja – Orašje",
+      "local_names": {
+        "HR": "Županja",
+        "BA": "Orašje"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-nova-sela-bijaca",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Nova Sela – Bijača",
+      "local_names": {
+        "HR": "Nova Sela",
+        "BA": "Bijača"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-maljevac-velika-kladusa",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Maljevac – Velika Kladuša",
+      "local_names": {
+        "HR": "Maljevac",
+        "BA": "Velika Kladuša"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-ba-izacic-izacic",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "BA",
+      "name": "Ličko Petrovo Selo – Izačić",
+      "local_names": {
+        "HR": "Ličko Petrovo Selo",
+        "BA": "Izačić"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-BA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-rs-bajakovo-batrovci",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "RS",
+      "name": "Bajakovo – Batrovci",
+      "local_names": {
+        "HR": "Bajakovo",
+        "RS": "Batrovci"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-rs-tovarnik-sid",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "RS",
+      "name": "Tovarnik – Šid",
+      "local_names": {
+        "HR": "Tovarnik",
+        "RS": "Šid"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-rs-ilok-backa-palanka",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "RS",
+      "name": "Ilok – Bačka Palanka",
+      "local_names": {
+        "HR": "Ilok",
+        "RS": "Bačka Palanka"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-RS",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-rs-erdut-bogojevo",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "RS",
+      "name": "Erdut – Bogojevo",
+      "local_names": {
+        "HR": "Erdut",
+        "RS": "Bogojevo"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-RS",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hr-rs-batina-bezdan",
+      "region": "eu_external",
+      "country_a": "HR",
+      "country_b": "RS",
+      "name": "Batina – Bezdan",
+      "local_names": {
+        "HR": "Batina",
+        "RS": "Bezdan"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HR-RS",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hu-rs-roszke-horgos",
+      "region": "eu_external",
+      "country_a": "HU",
+      "country_b": "RS",
+      "name": "Röszke – Horgoš",
+      "local_names": {
+        "HU": "Röszke",
+        "RS": "Horgoš"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HU-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hu-rs-tompa-kelebija",
+      "region": "eu_external",
+      "country_a": "HU",
+      "country_b": "RS",
+      "name": "Tompa – Kelebija",
+      "local_names": {
+        "HU": "Tompa",
+        "RS": "Kelebija"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HU-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hu-rs-hercegszanto-backi-breg",
+      "region": "eu_external",
+      "country_a": "HU",
+      "country_b": "RS",
+      "name": "Hercegszántó – Bački Breg",
+      "local_names": {
+        "HU": "Hercegszántó",
+        "RS": "Bački Breg"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HU-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hu-rs-asotthalom-backi-vinogradi",
+      "region": "eu_external",
+      "country_a": "HU",
+      "country_b": "RS",
+      "name": "Ásotthalom – Bački Vinogradi",
+      "local_names": {
+        "HU": "Ásotthalom",
+        "RS": "Bački Vinogradi"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HU-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "hu-rs-tiszasziget-djala",
+      "region": "eu_external",
+      "country_a": "HU",
+      "country_b": "RS",
+      "name": "Tiszasziget – Đala",
+      "local_names": {
+        "HU": "Tiszasziget",
+        "RS": "Đala"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "HU-RS",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-giurgiu-ruse",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Giurgiu – Ruse",
+      "local_names": {
+        "RO": "Giurgiu",
+        "BG": "Ruse"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Giurgiu"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-calafat-vidin",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Calafat – Vidin",
+      "local_names": {
+        "RO": "Calafat",
+        "BG": "Vidin"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Calafat"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-vama-veche-durankulak",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Vama Veche – Durankulak",
+      "local_names": {
+        "RO": "Vama Veche",
+        "BG": "Durankulak"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Vama Veche"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-negru-voda-kardam",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Negru Vodă – Kardam",
+      "local_names": {
+        "RO": "Negru Vodă",
+        "BG": "Kardam"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Negru Vodă"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-ostrov-silistra",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Ostrov – Silistra",
+      "local_names": {
+        "RO": "Ostrov",
+        "BG": "Silistra"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Ostrov"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-bechet-oryahovo",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Bechet – Oryahovo",
+      "local_names": {
+        "RO": "Bechet",
+        "BG": "Oryahovo"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "ferry",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Bechet"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-bg-turnu-magurele-nikopol",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Turnu Măgurele – Nikopol",
+      "local_names": {
+        "RO": "Turnu Măgurele",
+        "BG": "Nikopol"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-BG",
+        "type": "ferry",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Turnu Măgurele"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-albita-leuseni",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Albița – Leușeni",
+      "local_names": {
+        "RO": "Albița",
+        "MD": "Leușeni"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Albița"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-sculeni-sculeni",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Sculeni – Sculeni",
+      "local_names": {
+        "RO": "Sculeni",
+        "MD": "Sculeni"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Sculeni"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-galati-giurgiulesti",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Galați – Giurgiulești",
+      "local_names": {
+        "RO": "Galați",
+        "MD": "Giurgiulești"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Galați"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-oancea-cahul",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Oancea – Cahul",
+      "local_names": {
+        "RO": "Oancea",
+        "MD": "Cahul"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Oancea"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-stanca-costesti",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Stânca – Costești",
+      "local_names": {
+        "RO": "Stânca",
+        "MD": "Costești"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Stânca"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "ro-md-radauti-prut-lipcani",
+      "region": "eu_external",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Rădăuți-Prut – Lipcani",
+      "local_names": {
+        "RO": "Rădăuți-Prut",
+        "MD": "Lipcani"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "RO-MD",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "ro_traficonline_ext",
+            "adapter_status": "offline_tested",
+            "license_status": "public_page",
+            "open": true,
+            "match_name": "Rădăuți-Prut"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-blaine-peace-arch-surrey",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Blaine (Peace Arch) – Surrey (Douglas)",
+      "local_names": {
+        "US": "Blaine (Peace Arch)",
+        "CA": "Surrey (Douglas)"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Blaine"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Douglas"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-blaine-pacific-highway-surrey",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Blaine (Pacific Highway) – Surrey (Pacific Highway)",
+      "local_names": {
+        "US": "Blaine (Pacific Highway)",
+        "CA": "Surrey (Pacific Highway)"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Blaine"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Pacific Highway"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-sweetgrass-coutts",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Sweetgrass – Coutts",
+      "local_names": {
+        "US": "Sweetgrass",
+        "CA": "Coutts"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Sweetgrass"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Coutts"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-pembina-emerson",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Pembina – Emerson",
+      "local_names": {
+        "US": "Pembina",
+        "CA": "Emerson"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Pembina"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Emerson"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-detroit-ambassador-bridge-windsor",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Detroit (Ambassador Bridge) – Windsor",
+      "local_names": {
+        "US": "Detroit (Ambassador Bridge)",
+        "CA": "Windsor"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Ambassador Bridge"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Ambassador Bridge"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-detroit-windsor-tunnel",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Detroit (Windsor Tunnel) – Windsor",
+      "local_names": {
+        "US": "Detroit (Windsor Tunnel)",
+        "CA": "Windsor"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "tunnel",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Windsor Tunnel"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Windsor Tunnel"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-port-huron-sarnia",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Port Huron – Sarnia",
+      "local_names": {
+        "US": "Port Huron",
+        "CA": "Sarnia"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Port Huron"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Blue Water Bridge"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-buffalo-peace-bridge-fort-erie",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Buffalo (Peace Bridge) – Fort Erie",
+      "local_names": {
+        "US": "Buffalo (Peace Bridge)",
+        "CA": "Fort Erie"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Peace Bridge"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Peace Bridge"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-lewiston-queenston",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Lewiston – Queenston",
+      "local_names": {
+        "US": "Lewiston",
+        "CA": "Queenston"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Lewiston"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Queenston"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-alexandria-bay-lansdowne",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Alexandria Bay (Thousand Islands Bridge) – Lansdowne",
+      "local_names": {
+        "US": "Alexandria Bay (Thousand Islands Bridge)",
+        "CA": "Lansdowne"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Thousand Islands Bridge"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Thousand Islands Bridge"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-champlain-lacolle",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Champlain – Lacolle",
+      "local_names": {
+        "US": "Champlain",
+        "CA": "Lacolle"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Champlain"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Lacolle"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-derby-line-stanstead",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Derby Line – Stanstead",
+      "local_names": {
+        "US": "Derby Line",
+        "CA": "Stanstead"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Derby Line"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "Stanstead"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-ca-calais-st-stephen",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Calais – St. Stephen",
+      "local_names": {
+        "US": "Calais",
+        "CA": "St. Stephen"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-CA",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Calais"
+          },
+          {
+            "id": "ca_cbsa_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "open_licence",
+            "open": true,
+            "match_name": "St. Stephen"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-san-ysidro-tijuana",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "San Ysidro – Tijuana",
+      "local_names": {
+        "US": "San Ysidro",
+        "MX": "Tijuana"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "San Ysidro"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-otay-mesa-tijuana",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Otay Mesa – Tijuana (Mesa de Otay)",
+      "local_names": {
+        "US": "Otay Mesa",
+        "MX": "Tijuana (Mesa de Otay)"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Otay Mesa"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-calexico-west-mexicali",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Calexico West – Mexicali",
+      "local_names": {
+        "US": "Calexico West",
+        "MX": "Mexicali"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Calexico West"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-calexico-east-mexicali",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Calexico East – Mexicali",
+      "local_names": {
+        "US": "Calexico East",
+        "MX": "Mexicali"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Calexico East"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-nogales-nogales",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Nogales – Nogales",
+      "local_names": {
+        "US": "Nogales",
+        "MX": "Nogales"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Nogales"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-douglas-agua-prieta",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Douglas – Agua Prieta",
+      "local_names": {
+        "US": "Douglas",
+        "MX": "Agua Prieta"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "road",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Douglas"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-el-paso-ciudad-juarez",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "El Paso – Ciudad Juárez",
+      "local_names": {
+        "US": "El Paso",
+        "MX": "Ciudad Juárez"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "El Paso"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-laredo-nuevo-laredo",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Laredo – Nuevo Laredo",
+      "local_names": {
+        "US": "Laredo",
+        "MX": "Nuevo Laredo"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Laredo"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-hidalgo-reynosa",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Hidalgo – Reynosa",
+      "local_names": {
+        "US": "Hidalgo",
+        "MX": "Reynosa"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Hidalgo"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-pharr-reynosa",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Pharr – Reynosa",
+      "local_names": {
+        "US": "Pharr",
+        "MX": "Reynosa"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Pharr"
+          }
+        ],
+        "live_queue": false
+      }
+    },
+    {
+      "id": "us-mx-brownsville-matamoros",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "Brownsville – Matamoros",
+      "local_names": {
+        "US": "Brownsville",
+        "MX": "Matamoros"
+      },
+      "anchor": null,
+      "vehicle_classes": [],
+      "source_ids": [
+        "global_catalog_draft"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "catalog": {
+        "pair": "US-MX",
+        "type": "bridge",
+        "type_verified": false,
+        "verification": {
+          "status": "unverified",
+          "coordinates": "none",
+          "evidence": [
+            "names: draft (reference lists, not checked on site)"
+          ]
+        },
+        "queue_sources": [
+          {
+            "id": "us_cbp_bwt",
+            "adapter_status": "offline_tested",
+            "license_status": "public_domain",
+            "open": true,
+            "match_name": "Brownsville"
+          }
+        ],
+        "live_queue": false
+      }
+    }
+  ],
+  "observations": []
+}

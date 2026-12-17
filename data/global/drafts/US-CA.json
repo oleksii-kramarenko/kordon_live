@@ -1,0 +1,194 @@
+{
+  "schema": "kordon-global-draft/1",
+  "pair": "US-CA",
+  "region": "na",
+  "country_a": "US",
+  "country_b": "CA",
+  "status": "draft",
+  "updated": "2026-12-17",
+  "note": "Чернетка каталогу міжнародних переходів. Назви й тип переходу — з відкритих довідників, не перевірені вручну (verification.status = unverified). Координат тут немає навмисно: їх додає лише scripts/build_global_catalog.py з реальних джерел (стрічка джерела черг або OSM-чернетка data/global/osm_crossings_draft.json). Черг немає.",
+  "crossings": [
+    {
+      "slug": "blaine-peace-arch-surrey",
+      "name_a": "Blaine (Peace Arch)",
+      "name_b": "Surrey (Douglas)",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Blaine",
+        "ca_cbsa_bwt": "Douglas"
+      }
+    },
+    {
+      "slug": "blaine-pacific-highway-surrey",
+      "name_a": "Blaine (Pacific Highway)",
+      "name_b": "Surrey (Pacific Highway)",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Blaine",
+        "ca_cbsa_bwt": "Pacific Highway"
+      }
+    },
+    {
+      "slug": "sweetgrass-coutts",
+      "name_a": "Sweetgrass",
+      "name_b": "Coutts",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Sweetgrass",
+        "ca_cbsa_bwt": "Coutts"
+      }
+    },
+    {
+      "slug": "pembina-emerson",
+      "name_a": "Pembina",
+      "name_b": "Emerson",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Pembina",
+        "ca_cbsa_bwt": "Emerson"
+      }
+    },
+    {
+      "slug": "detroit-ambassador-bridge-windsor",
+      "name_a": "Detroit (Ambassador Bridge)",
+      "name_b": "Windsor",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Ambassador Bridge",
+        "ca_cbsa_bwt": "Ambassador Bridge"
+      }
+    },
+    {
+      "slug": "detroit-windsor-tunnel",
+      "name_a": "Detroit (Windsor Tunnel)",
+      "name_b": "Windsor",
+      "type": "tunnel",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Windsor Tunnel",
+        "ca_cbsa_bwt": "Windsor Tunnel"
+      }
+    },
+    {
+      "slug": "port-huron-sarnia",
+      "name_a": "Port Huron",
+      "name_b": "Sarnia",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Port Huron",
+        "ca_cbsa_bwt": "Blue Water Bridge"
+      }
+    },
+    {
+      "slug": "buffalo-peace-bridge-fort-erie",
+      "name_a": "Buffalo (Peace Bridge)",
+      "name_b": "Fort Erie",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Peace Bridge",
+        "ca_cbsa_bwt": "Peace Bridge"
+      }
+    },
+    {
+      "slug": "lewiston-queenston",
+      "name_a": "Lewiston",
+      "name_b": "Queenston",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Lewiston",
+        "ca_cbsa_bwt": "Queenston"
+      }
+    },
+    {
+      "slug": "alexandria-bay-lansdowne",
+      "name_a": "Alexandria Bay (Thousand Islands Bridge)",
+      "name_b": "Lansdowne",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Thousand Islands Bridge",
+        "ca_cbsa_bwt": "Thousand Islands Bridge"
+      }
+    },
+    {
+      "slug": "champlain-lacolle",
+      "name_a": "Champlain",
+      "name_b": "Lacolle",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Champlain",
+        "ca_cbsa_bwt": "Lacolle"
+      }
+    },
+    {
+      "slug": "derby-line-stanstead",
+      "name_a": "Derby Line",
+      "name_b": "Stanstead",
+      "type": "road",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Derby Line",
+        "ca_cbsa_bwt": "Stanstead"
+      }
+    },
+    {
+      "slug": "calais-st-stephen",
+      "name_a": "Calais",
+      "name_b": "St. Stephen",
+      "type": "bridge",
+      "queue_source_ids": [
+        "us_cbp_bwt",
+        "ca_cbsa_bwt"
+      ],
+      "source_match": {
+        "us_cbp_bwt": "Calais",
+        "ca_cbsa_bwt": "St. Stephen"
+      }
+    }
+  ]
+}

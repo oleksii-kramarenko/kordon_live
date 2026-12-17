@@ -1,0 +1,84 @@
+{
+  "schema": "kordon-global-draft/1",
+  "pair": "RO-MD",
+  "region": "eu_external",
+  "country_a": "RO",
+  "country_b": "MD",
+  "status": "draft",
+  "updated": "2026-12-17",
+  "note": "Чернетка каталогу міжнародних переходів. Назви й тип переходу — з відкритих довідників, не перевірені вручну (verification.status = unverified). Координат тут немає навмисно: їх додає лише scripts/build_global_catalog.py з реальних джерел (стрічка джерела черг або OSM-чернетка data/global/osm_crossings_draft.json). Черг немає.",
+  "crossings": [
+    {
+      "slug": "albita-leuseni",
+      "name_a": "Albița",
+      "name_b": "Leușeni",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Albița"
+      }
+    },
+    {
+      "slug": "sculeni-sculeni",
+      "name_a": "Sculeni",
+      "name_b": "Sculeni",
+      "type": "bridge",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Sculeni"
+      }
+    },
+    {
+      "slug": "galati-giurgiulesti",
+      "name_a": "Galați",
+      "name_b": "Giurgiulești",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Galați"
+      }
+    },
+    {
+      "slug": "oancea-cahul",
+      "name_a": "Oancea",
+      "name_b": "Cahul",
+      "type": "bridge",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Oancea"
+      }
+    },
+    {
+      "slug": "stanca-costesti",
+      "name_a": "Stânca",
+      "name_b": "Costești",
+      "type": "road",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Stânca"
+      }
+    },
+    {
+      "slug": "radauti-prut-lipcani",
+      "name_a": "Rădăuți-Prut",
+      "name_b": "Lipcani",
+      "type": "bridge",
+      "queue_source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "source_match": {
+        "ro_traficonline_ext": "Rădăuți-Prut"
+      }
+    }
+  ]
+}

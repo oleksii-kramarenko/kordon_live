@@ -22,8 +22,21 @@ const TZ_COUNTRY: Record<string, string> = {
   'Europe/Budapest': 'HU',
   'Europe/Bucharest': 'RO',
   'Europe/Chisinau': 'MD',
+  // Planned regions (regions.json → eu_external, na): only a guess for a «скоро» note, never a redirect.
+  'Europe/Sofia': 'BG',
+  'Europe/Belgrade': 'RS',
+  'Europe/Zagreb': 'HR',
+  'Europe/Sarajevo': 'BA',
+  'Europe/Istanbul': 'TR',
+  'America/Tijuana': 'MX',
+  'America/Mexico_City': 'MX',
+  'America/Monterrey': 'MX',
+  'America/Toronto': 'CA',
+  'America/Vancouver': 'CA',
+  'America/Winnipeg': 'CA',
+  'America/Halifax': 'CA',
 };
-const LANG_COUNTRY: Record<string, string> = { uk: 'UA', pl: 'PL', sk: 'SK', hu: 'HU', ro: 'RO' };
+const LANG_COUNTRY: Record<string, string> = { uk: 'UA', pl: 'PL', sk: 'SK', hu: 'HU', ro: 'RO', bg: 'BG', sr: 'RS', hr: 'HR', bs: 'BA', tr: 'TR' };
 const ISO2 = /^[A-Z]{2}$/;
 
 export function readStored(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): string | null {
@@ -99,4 +112,17 @@ export async function detectCountry(
   }
   const b = guessFromBrowser(opts.languages ?? (globalThis.navigator?.languages || []), tz);
   return b ?? { country: opts.fallback ?? 'UA', source: 'default' };
+}
+
+/**
+ * The visitor's guess mapped to the site's regions (regions.json): `live` — the region is served now; `planned` — it
+ * is prepared in data/global/ but switched off (enabled: false), so the page may say «скоро», nothing else changes.
+ */
+export async function detectRegion(
+  regionOf: (country: string) => { id: string; enabled: boolean } | null,
+  opts: Parameters<typeof detectCountry>[0] = {},
+): Promise<GeoGuess & { region: string | null; live: boolean }> {
+  const g = await detectCountry(opts);
+  const r = regionOf(g.country);
+  return { ...g, region: r?.id ?? null, live: r?.enabled ?? false };
 }
