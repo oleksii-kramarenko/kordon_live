@@ -64,10 +64,12 @@ GLOBAL_OUT = ROOT / "data" / "global" / "osm_crossings_draft.json"
 # Public Overpass instances, tried in turn (attempt n of a batch goes to mirror (batch + n) % len). Incident 17.12.2026:
 # overpass-api.de answered 502 / read timeouts for 23 minutes in a row and the job was cancelled by hand, so a single
 # endpoint is not enough. OVERPASS_URL (comma-separated) replaces the list.
+# Order from the 17.12.2026 runs on GitHub Actions: maps.mail.ru answered, overpass-api.de gave only 502 to the runners.
 DEFAULT_OVERPASS_URLS = (
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
 )
 OVERPASS_URLS = [u.strip() for u in os.environ.get("OVERPASS_URL", ",".join(DEFAULT_OVERPASS_URLS)).split(",") if u.strip()]
 # ASCII only: a Cyrillic character in a header raises UnicodeEncodeError in http.client.
@@ -75,7 +77,7 @@ USER_AGENT = "KordonLiveOSMDiscovery/1.0 (+https://github.com/oleksii-kramarenko
 HTTP_TIMEOUT_S = 75       # a little over the server-side [timeout:]: a hung mirror is dropped, not waited on
 QUERY_TIMEOUT_S = 60
 MAX_BATCH = 3
-DEFAULT_BATCH = 2
+DEFAULT_BATCH = 1         # one checkpoint per request: a 2-checkpoint batch around Chop / Krakivets timed out
 PAUSE_S = (4.0, 7.0)
 MAX_ATTEMPTS = 4
 BACKOFF_BASE_S = 5.0
