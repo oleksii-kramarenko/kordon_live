@@ -2,7 +2,18 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { directionOf } from '../src/lib/status.ts';
-import { adsConfigSchema, checkpointSchema, corridorSchema, liveStatusSchema, partnersSchema } from '../src/lib/schemas.ts';
+import {
+  SIDE_PAIR_MAX_M,
+  SIDE_PAIR_MIN_M,
+  adsConfigSchema,
+  checkpointSchema,
+  corridorSchema,
+  liveStatusSchema,
+  osmAmenitiesSchema,
+  partnersSchema,
+  publicHistorySchema,
+} from '../src/lib/schemas.ts';
+import { distanceKm } from '../src/lib/geo.ts';
 import { GUIDES } from '../src/lib/guides.ts';
 import { founderConflicts } from '../src/lib/founders.ts';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
@@ -86,6 +97,38 @@ if (live) {
     if (live.etl.status === 'alert' && live.etl.problems.length === 0) fail('live_status.json: etl.status is "alert" without problems');
     if (live.etl.status === 'alert') warnings.push(`live_status.json: last collection run reported problems:\n  ${live.etl.problems.join('\n  ')}`);
   }
+}
+
+// Exact posts of both sides (optional): from OSM or verified by hand, never one point twice or a far-away match.
+for (const c of checkpoints) {
+  if (!c.side_a && !c.side_b) continue;
+  if (c.side_a && c.side_b) {
+    const m = Math.round(distanceKm(c.side_a, c.side_b) * 1000);
+    if (m < SIDE_PAIR_MIN_M || m > SIDE_PAIR_MAX_M) fail(`checkpoints.json: ${c.slug}: side_a / side_b are ${m} m apart (allowed ${SIDE_PAIR_MIN_M}–${SIDE_PAIR_MAX_M} m)`);
+    if (c.side_pair_distance_m !== undefined && Math.abs(c.side_pair_distance_m - m) > 5) fail(`checkpoints.json: ${c.slug}: side_pair_distance_m ${c.side_pair_distance_m} != ${m}`);
+  } else if (c.side_pair_distance_m !== undefined) fail(`checkpoints.json: ${c.slug}: side_pair_distance_m without both sides`);
+  for (const side of [c.side_a, c.side_b]) {
+    if (side && distanceKm(side, c) > 10) fail(`checkpoints.json: ${c.slug}: a side post is ${distanceKm(side, c).toFixed(1)} km from the checkpoint`);
+  }
+}
+
+// Duty Free zones from OSM (public/data/osm_amenities.json): known checkpoints, unique OSM ids.
+const amenities = parse(osmAmenitiesSchema, read('public/data/osm_amenities.json'), 'osm_amenities.json');
+if (amenities) {
+  const ad = dupes(amenities.items.map((a) => a.osm_id));
+  if (ad.length) fail(`osm_amenities.json: duplicate osm_id: ${ad.join(', ')}`);
+  for (const a of amenities.items) {
+    const cp = checkpoints.find((c) => c.slug === a.checkpoint_slug);
+    if (!cp) fail(`osm_amenities.json: ${a.id}: unknown checkpoint_slug "${a.checkpoint_slug}"`);
+    else if (distanceKm(a, cp) > 6) fail(`osm_amenities.json: ${a.id} is ${distanceKm(a, cp).toFixed(1)} km from ${cp.slug}`);
+  }
+}
+
+// 24-hour history slice for the charts.
+const history = parse(publicHistorySchema, read('public/data/queue_history.json'), 'public/data/queue_history.json');
+if (history) {
+  const unknownSeries = Object.keys(history.series).filter((k) => !checkpoints.some((c) => c.slug === k.split('/')[0]));
+  if (unknownSeries.length) fail(`public/data/queue_history.json: unknown checkpoints: ${unknownSeries.join(', ')}`);
 }
 
 if (partners) {

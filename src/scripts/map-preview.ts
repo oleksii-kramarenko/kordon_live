@@ -2,9 +2,28 @@
 // MapLibre (~200 KB+) is imported only when the preview scrolls into view or «Показати на карті» is pressed
 // (CLAUDE.md → «Продуктивність»). Until then the box is plain static HTML.
 
+import type { SideLite } from '../lib/home-data.ts';
+import { amenitiesFor, loadAmenities } from '../lib/amenities.ts';
+import {
+  DF_LAYERS,
+  ZOOM,
+  addDutyFreeLayers,
+  addRuntimeImages,
+  addSidesLayers,
+  dutyFreeGeoJSON,
+  dutyFreePopup,
+  sidePopup,
+  sidesGeoJSON,
+} from './map-layers.ts';
+
 export interface PreviewPoint {
   slug: string;
   name: string;
+  /** Neighbour-side name and country code: the pill shows «Косино — Barabás» from the corridor zoom on. */
+  name_neighbor?: string;
+  country?: string;
+  /** Exact posts of both sides (OSM / verified); without them one pin with both names, never a shifted point. */
+  sides?: { a: SideLite; b: SideLite; m?: number };
   lat: number;
   lon: number;
   href: string;
@@ -95,14 +114,27 @@ export function initMapPreview(root: HTMLElement): void {
             features: points.map((p) => ({
               type: 'Feature',
               geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-              properties: { slug: p.slug, name: p.name, href: p.href, current: p.current ? 1 : 0 },
+              properties: {
+                slug: p.slug,
+                name: p.name,
+                href: p.href,
+                current: p.current ? 1 : 0,
+                status: p.current ? 'brand' : 'gray',
+                pill_title: p.name_neighbor ? `${p.name} — ${p.name_neighbor}` : p.name,
+                pill_both: p.name_neighbor ? `UA: ${p.name} ↔ ${p.country ?? ''}: ${p.name_neighbor}` : p.name,
+                sided: p.sides ? 1 : 0,
+              },
             })),
           },
         });
+        addRuntimeImages(map);
         map.addLayer({
           id: 'pts',
           type: 'circle',
           source: 'pts',
+          // The current checkpoint is a pill at every zoom; the others are markers below the corridor zoom.
+          filter: ['==', ['get', 'current'], 0],
+          maxzoom: ZOOM.pills,
           paint: {
             'circle-color': ['case', ['==', ['get', 'current'], 1], '#0369A1', '#0F2942'],
             'circle-radius': ['case', ['==', ['get', 'current'], 1], 11, 8],
@@ -114,6 +146,8 @@ export function initMapPreview(root: HTMLElement): void {
           id: 'pts-label',
           type: 'symbol',
           source: 'pts',
+          maxzoom: ZOOM.pills,
+          filter: ['==', ['get', 'current'], 0],
           layout: {
             'text-field': ['get', 'name'],
             'text-font': ['Noto Sans Bold'],
@@ -124,18 +158,67 @@ export function initMapPreview(root: HTMLElement): void {
           },
           paint: { 'text-color': '#0F172A', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.6 },
         });
+        // Corridor zoom and up: pill cards with both names; at the crossing zoom «UA: … ↔ PL: …», or two exact pins.
+        const pillLayout = (text: unknown) => ({
+          'icon-image': ['concat', 'pill-', ['get', 'status']],
+          'icon-text-fit': 'both',
+          'text-field': text,
+          'text-font': ['Noto Sans Bold'],
+          'text-size': 12,
+          'text-max-width': 16,
+          'symbol-sort-key': ['-', 1, ['get', 'current']],
+        });
+        // current: from every zoom; others: from the corridor zoom; sided: only until the crossing zoom (then two pins).
+        const both = ['step', ['zoom'], ['get', 'pill_title'], ZOOM.crossing, ['get', 'pill_both']];
+        const pills: [string, number, number, number | undefined, unknown][] = [
+          ['pts-pill-current', 1, 0, undefined, both],
+          ['pts-pill', 0, 0, ZOOM.pills, both],
+          ['pts-pill-current-sided', 1, 1, undefined, ['get', 'pill_title']],
+          ['pts-pill-sided', 0, 1, ZOOM.pills, ['get', 'pill_title']],
+        ];
+        for (const [id, cur, sided, minzoom, text] of pills) {
+          map.addLayer({
+            id,
+            type: 'symbol',
+            source: 'pts',
+            ...(minzoom !== undefined ? { minzoom } : {}),
+            ...(sided ? { maxzoom: ZOOM.crossing } : {}),
+            filter: ['all', ['==', ['get', 'current'], cur], ['==', ['get', 'sided'], sided]],
+            layout: pillLayout(text) as never,
+            paint: { 'text-color': '#0F172A' },
+          });
+        }
+        addSidesLayers(
+          map,
+          sidesGeoJSON(points.filter((p) => p.sides).map((p) => ({ slug: p.slug, country: (p.country ?? '') as never, sides: p.sides }))) as never,
+        );
+        const current = points.find((p) => p.current);
+        if (current) {
+          void loadAmenities().then((list) => {
+            const mine = amenitiesFor(list, current.slug);
+            if (mine.length) addDutyFreeLayers(map, dutyFreeGeoJSON(mine) as never, true, 'pts-pill-current');
+          });
+        }
+        const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });
+        const clickable = () => ['pts', ...pills.map((x) => x[0]), 'side-pin', ...DF_LAYERS].filter((id) => map.getLayer(id));
         map.on('click', (e) => {
           const f = map.queryRenderedFeatures(
             [
               [e.point.x - 22, e.point.y - 22],
               [e.point.x + 22, e.point.y + 22],
             ],
-            { layers: ['pts'] },
+            { layers: clickable() },
           )[0];
-          if (f && !f.properties.current) location.href = String(f.properties.href);
+          if (!f) return;
+          if (f.layer.id === 'side-pin' || (DF_LAYERS as readonly string[]).includes(f.layer.id)) {
+            const at = f.geometry.type === 'Point' ? ((f.geometry as { coordinates: [number, number] }).coordinates) : e.lngLat;
+            popup.setLngLat(at).setDOMContent(f.layer.id === 'side-pin' ? sidePopup(f.properties) : dutyFreePopup(f.properties)).addTo(map);
+            return;
+          }
+          if (!f.properties.current) location.href = String(f.properties.href);
         });
         map.on('mousemove', (e) => {
-          const hit = map.queryRenderedFeatures(e.point, { layers: ['pts'] });
+          const hit = map.queryRenderedFeatures(e.point, { layers: clickable() });
           map.getCanvas().style.cursor = hit.length && !hit[0].properties.current ? 'pointer' : '';
         });
       });

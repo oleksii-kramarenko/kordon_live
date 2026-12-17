@@ -211,6 +211,10 @@ GitHub Actions (кожні 30 хв)                      Браузер відв
 
 `data/queue_history.json` зберігає заміри за останні 24 години (`"slug/тип/напрямок": [{t, cnt, wait, src}]`; старі ключі `"slug/тип"` під час запуску переносяться автоматично, напрямок береться з назви джерела). Тренд: поточний замір порівнюється із заміром того самого джерела, найближчим до моменту «3 год тому» (вікно 1,5–3,5 год). Метрика — кількість авто (єЧерга) або хвилини очікування (granica.gov.pl), поле `trend_delta_unit`. «Стабільна», якщо зміна менша за 10 % (не менше 5 авто / 15 хв).
 
+**Публічна історія для графіка.** Після запису `data/queue_history.json` колектор також пише стиснуту копію `public/data/queue_history.json` (`{generated_at, window_hours: 24, fields: ["t","cnt","wait"], series: {"slug/тип/напрямок": [[unix_s, авто, хв], …]}}`, ≤ 400 КБ, проріджується за потреби; вручну — `--export-history`). Браузер (`src/scripts/history-chart.ts`) бере її з GitHub Raw, інакше з локального файлу, і малює чистий SVG (`role="img"`, `aria-label`, колір `#0369A1`): графік за 24 год на сторінці КПП і спарклайни в Drawer. Менше двох точок — напис «Історія накопичується». Графік — історія, не прогноз.
+
+**Черги по категоріях / смугах.** Кожна смуга в `items[].lanes` має `lane_category`: `loaded_truck`, `empty_truck`, `light_cargo`, `tanker`, `priority_cargo`, `bus_regular`, `bus_irregular`, `passenger`, `other` (класифікатор `classify_lane` у `fetch_queues.py`; «сирі» назви лишаються в `label`). Категорія береться лише з того, що реально публікує джерело: єЧерга — окремі смуги (порожні, цистерни, пріоритетні, автобуси); granica.gov.pl — лише вантажні ≤ 7,5 т / > 7,5 т; RO — легкові й вантажні; HU — легкові / автобуси / вантажні або одне значення на весь перехід. Чого джерело не розділяє, того не вигадуємо.
+
 ### Ручний запуск
 
 ```bash
@@ -304,6 +308,32 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
    ```
 
 Подвійні запуски безпечні: `concurrency: update-queues` не дає двом запускам працювати одночасно (зайвий чекає в черзі), а коміт робиться лише за змін у даних. Для приватного репозиторію кожен додатковий запуск витрачає хвилини Actions (див. вище), тому резерв раз на годину — розумний компроміс.
+
+## Точні пости обох сторін і Duty Free (OpenStreetMap)
+
+У `checkpoints.json` у КПП можуть бути необовʼязкові `side_a` (UA) і `side_b` (сусідня країна): `{name, local_name?, lat, lon, osm_id?, coord_precision: exact_osm | terminal_center | unverified, side_verified, source: osm_odbl | verified}` і `side_pair_distance_m`. `npm run validate` відкидає пари ближче 15 м чи далі 8 км одна від одної, а також сторону далі 10 км від КПП. Координати другого боку **не вигадуються й не зміщуються штучно**: поки реальної точки з OSM немає, на карті один фактичний пін із двосторонньою назвою.
+
+`public/data/osm_amenities.json` — зони Duty Free (точки, `Polygon` / `MultiPolygon`) з OSM, `source: "osm_odbl"`, `verified: false`. Порожній список означає «даних ще немає»; блок «Зони Duty Free поруч» тоді не показується.
+
+### Як заповнити (одна дія)
+
+Пісочниця розробки не має доступу до Overpass, тож дані збирає GitHub Actions: **Actions → Discover OSM border posts → Run workflow** (`.github/workflows/discover-osm.yml`, лише ручний запуск, без cron).
+
+- `mode: ua` — пости й Duty Free для 43 КПП: `python3 scripts/discover_osm_data.py --fetch-ua --apply-ua`, далі `npm run validate`, коміт `src/data/checkpoints.json`, `public/data/osm_amenities.json`, `data/drafts/osm_match_review.json`.
+- `mode: global` — чернетка міжнародних переходів у `data/global/osm_crossings_draft.json` (не змішується з продакшн-даними й українським ТОП-3).
+- `only` — кома-список slug для повторної перевірки; `refresh` — ігнорувати кеш відповідей.
+
+Скрипт запитує Overpass пачками по 2–3 КПП з паузою 6–10 с, при 429/502/504 чи HTML замість JSON робить експоненційний backoff, кешує кожну пачку (`data/drafts/osm_cache/`, не комітиться). Пару сторін ставить лише однозначну (обидві країни відомі за `is_in`/тегами, 15 м – 6 км); усе сумнівне йде в `data/drafts/osm_match_review.json` на ручний розгляд. `--apply-ua` робить резервну копію й ніколи не перезаписує сторони з `source: "verified"`. Перевірена вручну пара: змініть `source` на `verified` і `side_verified` на `true`.
+
+Коміт робиться з `[skip ci]`, тож Vercel його не перезбирає: Duty Free зʼявляється одразу (браузер читає GitHub Raw), а точні пости (`side_a`/`side_b`, статичні сторінки) — з наступним звичайним деплоєм.
+
+Офлайн і тести: `python3 scripts/discover_osm_data.py --offline scripts/fixtures/osm/overpass_ua_sample.json` (фікстури синтетичні, позначені `_comment`), `python3 -m unittest scripts/test_osm_discovery.py`.
+
+**Запасний варіант без Overpass.** Завантажте витяг країни з Geofabrik (`https://download.geofabrik.de/europe/ukraine-latest.osm.pbf` і сусідні), відфільтруйте `osmium tags-filter ukraine-latest.osm.pbf nwr/barrier=border_control nwr/shop=duty_free -o border.osm.pbf`, конвертуйте `osmium export border.osm.pbf -f geojson`, а потім вручну перенесіть точки в Overpass-подібний JSON для `--offline`. Дані OSM — © учасники OpenStreetMap, ODbL 1.0; атрибуція показується в картці й на карті.
+
+### Карта в три рівні
+
+`src/scripts/map-layers.ts` (головна й превʼю на сторінках КПП/коридорів): до zoom 8,5 — кластери й кольорові маркери з білим контуром і тінню; 8,5–11 — «пігулки» зі статус-крапкою, двосторонньою назвою й коротким очікуванням (`· DF`, якщо поруч є Duty Free); від 11 — два точні піни `UA · Косино` / `HU · Barabás` із пунктирною лінією (якщо обидві сторони є) або пігулка `UA: … ↔ HU: …`. Перемикач «Duty Free на карті»: значок DF від zoom 9,5, полігони від 11,5, попап із назвою, боком, годинами й приміткою «Дані OpenStreetMap — уточнюйте на місці».
 
 ## Налаштування Vercel
 

@@ -190,6 +190,14 @@ const chip =
           }
         </div>
       </fieldset>
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-2">
+        <label class="tap inline-flex cursor-pointer items-center gap-2 rounded-lg pr-2 text-sm font-medium text-ink">
+          <input id="df-toggle" type="checkbox" checked class="size-5 shrink-0 cursor-pointer accent-[#4338CA]" aria-describedby="df-note" />
+          <span class="rounded bg-[#4338CA] px-1 text-[11px] leading-4 font-bold text-white" aria-hidden="true">DF</span>
+          <span>Duty Free на карті</span>
+        </label>
+        <span id="df-note" class="text-xs text-ink-muted">Зони з OpenStreetMap</span>
+      </div>
       <div class="mt-2 text-xs text-ink-muted" aria-live="polite">
         <p class="flex flex-wrap items-center gap-x-1.5">
           <span>Показано <b id="shown-count" class="num text-ink">{checkpoints.length}</b> з <span class="num">{checkpoints.length}</span> КПП ·</span>

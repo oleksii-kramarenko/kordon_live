@@ -8,6 +8,28 @@ export const CORRIDOR_COUNTRY: Record<(typeof CORRIDOR_SLUGS)[number], (typeof C
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be lowercase latin, digits and single hyphens');
 
+/**
+ * Exact position of one border post (side_a = Ukrainian post, side_b = the neighbour's post), WGS84. Only from real
+ * OpenStreetMap geometry (scripts/discover_osm_data.py --apply-ua, source "osm_odbl") or checked by hand ("verified").
+ * Never shifted artificially: where a side is unknown the field is absent and the site shows one pin with both names.
+ */
+export const COORD_PRECISION = ['exact_osm', 'terminal_center', 'unverified'] as const;
+export const borderSideSchema = z.object({
+  name: z.string().min(2).max(120),
+  local_name: z.string().min(2).max(120).optional(),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  osm_id: z.string().regex(/^(node|way|relation)\/\d{1,15}$/).optional(),
+  coord_precision: z.enum(COORD_PRECISION),
+  side_verified: z.boolean(),
+  source: z.enum(['osm_odbl', 'verified']),
+});
+export type BorderSide = z.infer<typeof borderSideSchema>;
+
+/** Quality bounds for a pair of posts: closer than this means one point twice, farther means a wrong match. */
+export const SIDE_PAIR_MIN_M = 15;
+export const SIDE_PAIR_MAX_M = 8000;
+
 export const checkpointSchema = z
   .object({
     id: z.string().regex(/^ua-(pl|sk|hu|ro|md)-\d{2}$/),
@@ -35,6 +57,10 @@ export const checkpointSchema = z
     // Optional note from the registry (scripts/sync_checkpoints_from_xlsx.py).
     notes_ua: z.string().min(2).optional(),
     faq: z.array(z.object({ q: z.string().min(10), a: z.string().min(20) })).min(3).max(4),
+    side_a: borderSideSchema.optional(),
+    side_b: borderSideSchema.optional(),
+    /** Straight-line distance between side_a and side_b, metres (quality control). */
+    side_pair_distance_m: z.number().int().min(0).max(100000).optional(),
     source: z.object({
       registry: z.string(),
       status_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -46,6 +72,48 @@ export const checkpointSchema = z
     message: 'country_to does not match corridor_slug',
   })
   .refine((c) => c.id.startsWith(c.corridor_slug), { message: 'id prefix does not match corridor_slug' });
+
+// ---------- Duty Free zones from OpenStreetMap (public/data/osm_amenities.json) ----------
+const lonLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
+const linearRing = z.array(lonLat).min(4).max(5000);
+export const polygonGeometrySchema = z.union([
+  z.object({ type: z.literal('Polygon'), coordinates: z.array(linearRing).min(1).max(50) }),
+  z.object({ type: z.literal('MultiPolygon'), coordinates: z.array(z.array(linearRing).min(1).max(50)).min(1).max(50) }),
+]);
+export const osmAmenitySchema = z.object({
+  id: z.string().regex(/^[a-z0-9_/-]{3,60}$/),
+  checkpoint_slug: slug,
+  kind: z.literal('duty_free').optional(),
+  name: z.string().min(1).max(120).optional(),
+  operator: z.string().min(1).max(120).optional(),
+  hours: z.string().min(1).max(120).optional(),
+  side: z.enum(['ua', 'neighbor', 'neutral_zone', 'unknown']),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  geometry: polygonGeometrySchema.optional(),
+  osm_id: z.string().regex(/^(node|way|relation)\/\d{1,15}$/),
+  source: z.literal('osm_odbl'),
+  verified: z.boolean(),
+});
+export const osmAmenitiesSchema = z.object({
+  generated_at: z.iso.datetime().nullable(),
+  source: z.literal('osm_odbl'),
+  attribution: z.string().min(10),
+  note: z.string().optional(),
+  items: z.array(osmAmenitySchema).max(2000),
+});
+export type OsmAmenity = z.infer<typeof osmAmenitySchema>;
+
+// ---------- 24-hour history for the charts (public/data/queue_history.json) ----------
+export const publicHistorySchema = z.object({
+  generated_at: z.iso.datetime(),
+  window_hours: z.number().int().positive().max(168),
+  fields: z.tuple([z.literal('t'), z.literal('cnt'), z.literal('wait')]),
+  series: z.record(
+    z.string().regex(/^[a-z0-9-]{3,80}\/(car|truck|bus)\/(exit|entry)$/),
+    z.array(z.tuple([z.number().int().positive(), z.number().int().min(0).max(50000).nullable(), z.number().int().min(0).max(43200).nullable()])),
+  ),
+});
 
 export const corridorSchema = z.object({
   id: z.enum(CORRIDOR_SLUGS),

@@ -1,0 +1,52 @@
+{
+ "version": 0.6,
+ "_comment": "SYNTHETIC global test fixture (not real OSM ids or post positions).",
+ "elements": [
+  {
+   "type": "node",
+   "id": 900000501,
+   "lat": 46.785,
+   "lon": 28.138,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Punct de trecere Albița"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600090689,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "RO"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000502,
+   "lat": 46.788,
+   "lon": 28.15,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Postul vamal Leușeni"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600058974,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "MD"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000503,
+   "lat": 47.9,
+   "lon": 27.2,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Unknown"
+   }
+  }
+ ]
+}

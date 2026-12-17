@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import MapPreview from '../../components/MapPreview.astro';
 import { CORRIDOR_SLUGS, type Checkpoint, type Corridor } from '../../lib/schemas.ts';
-import { hoursLabel } from '../../lib/home-data.ts';
+import { hoursLabel, toKppLite } from '../../lib/home-data.ts';
 import { breadcrumbLd, itemListLd } from '../../lib/ld.ts';
 import { pickDescription, pickTitle } from '../../lib/seo.ts';
 
@@ -70,7 +70,16 @@ const transportChips = [
 const chip =
   'tap flex items-center justify-center rounded-lg border border-line bg-white px-3 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-slate-300 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent';
 
-const mapPoints = checkpoints.map((c) => ({ slug: c.slug, name: c.name_ua, lat: c.lat, lon: c.lon, href: `/${c.corridor_slug}/${c.slug}` }));
+const mapPoints = checkpoints.map((c) => ({
+  slug: c.slug,
+  name: c.name_ua,
+  name_neighbor: c.name_neighbor,
+  country: c.country_to,
+  lat: c.lat,
+  lon: c.lon,
+  href: `/${c.corridor_slug}/${c.slug}`,
+  ...(toKppLite(c).sides ? { sides: toKppLite(c).sides } : {}),
+}));
 ---
 
 <BaseLayout title={title} description={description} jsonLd={[breadcrumbLd(Astro.site, crumbs), itemListLd(Astro.site, corridor, checkpoints)]}>

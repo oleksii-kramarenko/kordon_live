@@ -444,6 +444,18 @@ def main(xlsx_path: str | None) -> None:
             },
         })
 
+    # Exact post coordinates of both sides (scripts/discover_osm_data.py --apply-ua, or set by hand with
+    # source "verified") are not part of the registry: carry them over from the current file by slug.
+    try:
+        current = {c["slug"]: c for c in json.loads(OUT.read_text(encoding="utf-8"))}
+    except (FileNotFoundError, json.JSONDecodeError):
+        current = {}
+    for c in result:
+        old = current.get(c["slug"], {})
+        for key in ("side_a", "side_b", "side_pair_distance_m"):
+            if key in old:
+                c[key] = old[key]
+
     corridor_order = ["ua-pl", "ua-sk", "ua-hu", "ua-ro", "ua-md"]
     result.sort(key=lambda c: (corridor_order.index(c["corridor_slug"]), c["id"]))
     unused = set(ENRICHMENT) - {c["name_en"] for c in result}

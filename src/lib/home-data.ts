@@ -1,6 +1,15 @@
 // Compact data shape passed from the homepage HTML to the map script.
 import type { Checkpoint, Corridor } from './schemas.ts';
 
+/** One exact border post (side_a / side_b of checkpoints.json), compact. */
+export interface SideLite {
+  name: string;
+  /** Name of the post in OSM (local language), when it differs. */
+  local?: string;
+  lat: number;
+  lon: number;
+}
+
 export interface KppLite {
   id: string;
   slug: string;
@@ -17,7 +26,16 @@ export interface KppLite {
   notes?: string;
   /** Vehicle categories or hours not yet checked against ДПСУ / Мінвідновлення (source.*_verified = false). */
   unverified?: true;
+  /** Exact posts of both sides from OSM / verified by hand; absent → one pin with both names (never shifted). */
+  sides?: { a: SideLite; b: SideLite; m?: number };
 }
+
+const sideLite = (s: NonNullable<Checkpoint['side_a']>): SideLite => ({
+  name: s.name,
+  ...(s.local_name && s.local_name !== s.name ? { local: s.local_name } : {}),
+  lat: s.lat,
+  lon: s.lon,
+});
 
 export interface CorridorLite {
   slug: Corridor['slug'];
@@ -47,6 +65,9 @@ export const toKppLite = (c: Checkpoint): KppLite => ({
   hours: c.working_hours,
   ...(c.notes_ua ? { notes: c.notes_ua } : {}),
   ...(c.source.vehicles_verified && c.source.hours_verified ? {} : { unverified: true as const }),
+  ...(c.side_a && c.side_b
+    ? { sides: { a: sideLite(c.side_a), b: sideLite(c.side_b), ...(c.side_pair_distance_m ? { m: c.side_pair_distance_m } : {}) } }
+    : {}),
 });
 
 /** Shown in the checkpoint card (block 1) while vehicle categories or hours are unverified. */

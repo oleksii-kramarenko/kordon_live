@@ -1,0 +1,7 @@
+{
+  "generated_at": null,
+  "source": "osm_odbl",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+  "note": "Заповнюється лише скриптом scripts/discover_osm_data.py з реальної геометрії OpenStreetMap (GitHub Actions → Discover OSM border posts → Run workflow). Порожній список = даних ще немає; нічого не додається вручну «з пам'яті».",
+  "items": []
+}

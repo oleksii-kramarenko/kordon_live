@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-12-17T12:38:46Z",
+  "source": "osm_odbl",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+  "note": "SYNTHETIC test fixture made by scripts/discover_osm_data.py --offline scripts/fixtures/osm/overpass_ua_sample.json (not real OSM objects). E2E / unit tests only.",
+  "items": [
+    {
+      "id": "df-relation-900000201",
+      "checkpoint_slug": "chop-zahony",
+      "kind": "duty_free",
+      "side": "neighbor",
+      "lat": 48.414994,
+      "lon": 22.164466,
+      "osm_id": "relation/900000201",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Záhony Duty Free Zone",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              22.164066,
+              48.414594
+            ],
+            [
+              22.164866,
+              48.414594
+            ],
+            [
+              22.164866,
+              48.415394
+            ],
+            [
+              22.164066,
+              48.415394
+            ],
+            [
+              22.164066,
+              48.414594
+            ]
+          ],
+          [
+            [
+              22.164266,
+              48.414794
+            ],
+            [
+              22.164466,
+              48.414794
+            ],
+            [
+              22.164466,
+              48.414994
+            ],
+            [
+              22.164266,
+              48.414994
+            ],
+            [
+              22.164266,
+              48.414794
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "df-node-900000102",
+      "checkpoint_slug": "kosyno-barabas",
+      "kind": "duty_free",
+      "side": "ua",
+      "lat": 48.248672,
+      "lon": 22.450567,
+      "osm_id": "node/900000102",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free b Косини /b"
+    },
+    {
+      "id": "df-way-900000101",
+      "checkpoint_slug": "kosyno-barabas",
+      "kind": "duty_free",
+      "side": "neighbor",
+      "lat": 48.246052,
+      "lon": 22.439267,
+      "osm_id": "way/900000101",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free Barabás",
+      "operator": "Test Kft.",
+      "hours": "Mo-Su 08:00-20:00",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              22.438967,
+              48.245872
+            ],
+            [
+              22.439567,
+              48.245872
+            ],
+            [
+              22.439567,
+              48.246232
+            ],
+            [
+              22.438967,
+              48.246232
+            ],
+            [
+              22.438967,
+              48.245872
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

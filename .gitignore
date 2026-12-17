@@ -33,3 +33,7 @@ __pycache__/
 test-results/
 playwright-report/
 blob-report/
+
+# OSM discovery: per-batch Overpass cache and the checkpoints.json backup of --apply-ua (scripts/discover_osm_data.py)
+data/drafts/osm_cache/
+data/drafts/*.backup.json

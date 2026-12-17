@@ -1,0 +1,102 @@
+name: Discover OSM border posts
+
+# Manual only: finds the exact posts of both sides of each crossing and Duty Free zones in OpenStreetMap
+# (scripts/discover_osm_data.py) and commits the result. No schedule on purpose: the public Overpass API is a shared,
+# volunteer-run service, and the data changes rarely. Run: Actions → «Discover OSM border posts» → Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'ua = 43 UA checkpoints (writes side_a / side_b + Duty Free); global = international draft'
+        type: choice
+        options: [ua, global]
+        default: ua
+      only:
+        description: 'Optional: comma-separated checkpoint slugs (ua) or pairs like RO-MD,US-CA (global)'
+        type: string
+        required: false
+        default: ''
+      refresh:
+        description: 'Ignore the Overpass cache of earlier runs'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discover-osm
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Batches that succeeded in an earlier run are reused, so a run that failed half-way only fetches what is missing.
+      - name: Restore Overpass cache
+        uses: actions/cache@v4
+        with:
+          path: data/drafts/osm_cache
+          key: osm-cache-${{ inputs.mode }}-${{ github.run_id }}
+          restore-keys: osm-cache-${{ inputs.mode }}-
+
+      - name: Unit tests of the OSM matcher
+        run: python3 -m unittest scripts/test_osm_discovery.py
+
+      - name: Discover (${{ inputs.mode }})
+        env:
+          MODE: ${{ inputs.mode }}
+          ONLY: ${{ inputs.only }}
+          REFRESH: ${{ inputs.refresh }}
+        run: |
+          args="--fetch-${MODE}"
+          if [ "$MODE" = "ua" ]; then args="$args --apply-ua"; fi
+          if [ -n "$ONLY" ]; then args="$args --only $ONLY"; fi
+          if [ "$REFRESH" = "true" ]; then args="$args --refresh"; fi
+          python3 scripts/discover_osm_data.py $args
+
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'ua'
+        with:
+          node-version: '22'
+          cache: npm
+
+      # The same validation as every build: 43 checkpoints, side pairs within 15 m – 8 km, Duty Free schema.
+      - name: Validate data
+        if: inputs.mode == 'ua'
+        run: |
+          npm ci
+          npm run validate
+
+      - name: Commit and push if changed
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ "$MODE" = "ua" ]; then
+            git add src/data/checkpoints.json public/data/osm_amenities.json data/drafts/osm_match_review.json
+          else
+            git add data/global/osm_crossings_draft.json
+          fi
+          if git diff --cached --quiet; then
+            echo 'No changes.'
+            exit 0
+          fi
+          git commit -m "chore: OSM border posts and Duty Free (${MODE}) [skip ci]"
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && exit 0
+            echo "Push rejected, rebasing (attempt $i)…"
+            git pull --rebase origin main || exit 1
+            sleep $((i * 5))
+          done
+          exit 1

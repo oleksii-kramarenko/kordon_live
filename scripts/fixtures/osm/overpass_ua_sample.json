@@ -1,0 +1,309 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API (test fixture)",
+ "_comment": "SYNTHETIC test fixture in the Overpass JSON layout of `out tags center geom;` + `is_in` areas (scripts/discover_osm_data.py). IDs 9000000xx are NOT real OSM objects and the coordinates are small offsets from the registry anchors, NOT real post locations: this file is used by scripts/test_osm_discovery.py only and must never be applied to production data.",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-17T00:00:00Z"
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 900000001,
+   "lat": 48.248872,
+   "lon": 22.449967,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Пункт пропуску Косини",
+    "name:uk": "Пункт пропуску Косини"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000002,
+   "lat": 48.246372,
+   "lon": 22.437967,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Barabás határátkelőhely",
+    "name:hu": "Barabás határátkelőhely"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000003,
+   "lat": 48.246672,
+   "lon": 22.438467,
+   "tags": {
+    "amenity": "customs",
+    "name": "NAV Barabás"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "way",
+   "id": 900000101,
+   "bounds": {},
+   "geometry": [
+    {
+     "lat": 48.245872,
+     "lon": 22.438967
+    },
+    {
+     "lat": 48.245872,
+     "lon": 22.439567
+    },
+    {
+     "lat": 48.246232,
+     "lon": 22.439567
+    },
+    {
+     "lat": 48.246232,
+     "lon": 22.438967
+    },
+    {
+     "lat": 48.245872,
+     "lon": 22.438967
+    }
+   ],
+   "nodes": [
+    1,
+    2,
+    3,
+    4,
+    1
+   ],
+   "tags": {
+    "shop": "duty_free",
+    "name": "Duty Free Barabás",
+    "operator": "Test Kft.",
+    "opening_hours": "Mo-Su 08:00-20:00"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000102,
+   "lat": 48.248672,
+   "lon": 22.450567,
+   "tags": {
+    "shop": "duty_free",
+    "name": "Duty Free <b>Косини</b>",
+    "addr:country": "UA"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000011,
+   "lat": 48.419594,
+   "lon": 22.171066,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Пункт пропуску Чоп (Тиса)"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000012,
+   "lat": 48.433594,
+   "lon": 22.182066,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Пункт пропуску Чоп-залізничний"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000013,
+   "lat": 48.415594,
+   "lon": 22.165066,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Záhony határátkelőhely"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 900000201,
+   "members": [
+    {
+     "type": "way",
+     "ref": 1,
+     "role": "outer",
+     "geometry": [
+      {
+       "lat": 48.414594,
+       "lon": 22.164066
+      },
+      {
+       "lat": 48.414594,
+       "lon": 22.164866
+      },
+      {
+       "lat": 48.415394,
+       "lon": 22.164866
+      }
+     ]
+    },
+    {
+     "type": "way",
+     "ref": 2,
+     "role": "outer",
+     "geometry": [
+      {
+       "lat": 48.415394,
+       "lon": 22.164866
+      },
+      {
+       "lat": 48.415394,
+       "lon": 22.164066
+      },
+      {
+       "lat": 48.414594,
+       "lon": 22.164066
+      }
+     ]
+    },
+    {
+     "type": "way",
+     "ref": 3,
+     "role": "inner",
+     "geometry": [
+      {
+       "lat": 48.414794,
+       "lon": 22.164266
+      },
+      {
+       "lat": 48.414794,
+       "lon": 22.164466
+      },
+      {
+       "lat": 48.414994,
+       "lon": 22.164466
+      },
+      {
+       "lat": 48.414994,
+       "lon": 22.164266
+      },
+      {
+       "lat": 48.414794,
+       "lon": 22.164266
+      }
+     ]
+    }
+   ],
+   "tags": {
+    "type": "multipolygon",
+    "shop": "duty_free",
+    "name": "Záhony Duty Free Zone"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000021,
+   "lat": 48.163716,
+   "lon": 22.569937,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Beregsurány határátkelőhely"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600021335,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "HU",
+    "name": "Magyarország"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000031,
+   "lat": 48.094582,
+   "lon": 22.836029,
+   "tags": {
+    "barrier": "border_control"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000032,
+   "lat": 48.091582,
+   "lon": 22.832029,
+   "tags": {
+    "office": "customs",
+    "name": "Customs"
+   }
+  }
+ ]
+}

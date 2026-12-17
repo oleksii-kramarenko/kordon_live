@@ -5,7 +5,8 @@ import { indexLive, type LiveIndex, type LiveRow } from '../lib/live.ts';
 import { liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { basisFor, itemsFor } from '../lib/queue.ts';
 import { DEFAULT_STALE_MIN, isUsableKind, type ClassifyOptions, type LiveData, type LiveItem, type VehicleType } from '../lib/status.ts';
-import { officialQueueBody, trendBody } from './drawer.ts';
+import { dutyFreeHtml, officialQueueBody, trendBody } from './drawer.ts';
+import { amenitiesFor, loadAmenities } from '../lib/amenities.ts';
 import { servedTypes, statusBadge as badge, typeDirPrefix as prefixFor } from './queue-render.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { PLACEHOLDER, historyChartSvg, historyKey, loadHistory, type HistoryIndex } from './history-chart.ts';
@@ -75,6 +76,15 @@ export function initKppPage(): void {
       }
     }
   };
+
+  const dfEl = document.getElementById('kpp-duty-free');
+  if (dfEl) {
+    void loadAmenities().then((list) => {
+      const html = dutyFreeHtml(amenitiesFor(list, data.kpp.slug));
+      dfEl.innerHTML = html;
+      dfEl.hidden = !html;
+    });
+  }
 
   const historyEl = document.getElementById('live-history');
   if (historyEl) {

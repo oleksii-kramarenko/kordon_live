@@ -9,7 +9,7 @@ import type { LiveRow } from '../lib/live.ts';
 import { itemsFor, type AltResult } from '../lib/queue.ts';
 import { TREND, agoHtml, lanesHtml, servedTypes } from './queue-render.ts';
 import { historyKey, sparklineSvg, type HistoryIndex } from './history-chart.ts';
-import type { AmenityLite } from '../lib/amenities.ts';
+import { OSM_ATTRIBUTION, OSM_NOTE, SIDE_LABEL, type AmenityLite } from '../lib/amenities.ts';
 import { CROSS_CORRIDOR_RADIUS_KM } from '../lib/geo.ts';
 
 /** Shown next to an alternative that leads into another country. */
@@ -104,6 +104,35 @@ export function echerhaButtonHtml(slug: string, cls: string): string {
     <p class="mt-1 text-xs text-ink-muted">Електронна черга на цьому КПП діє для ${types}.</p>`;
 }
 
+/**
+ * Two route buttons when the exact posts of both sides are known (side_a / side_b); '' otherwise — the card then keeps
+ * the single route to the checkpoint coordinates (never a guessed second point).
+ */
+export function sideRoutesHtml(k: Pick<KppLite, 'sides' | 'country'>, cls: string): string {
+  const s = k.sides;
+  if (!s) return '';
+  const btnFor = (side: NonNullable<KppLite['sides']>['a'], code: string) =>
+    `<a href="https://www.google.com/maps/dir/?api=1&destination=${side.lat},${side.lon}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${cls}">
+      <span class="min-w-0 text-left"><span class="block">Маршрут на бік ${code}</span><span class="num block text-xs font-normal text-ink-muted">${esc(side.local ?? side.name)} · ${side.lat.toFixed(5)}, ${side.lon.toFixed(5)}</span></span></a>`;
+  return `<div class="mt-2 grid gap-2 sm:grid-cols-2" data-side-routes>${btnFor(s.a, 'UA')}${btnFor(s.b, k.country)}</div>
+    <p class="mt-1 text-xs text-ink-muted">Точні пости обох боків: ${OSM_ATTRIBUTION}${s.m ? `, між ними ≈ <span class="num">${s.m} м</span>` : ''}. Уточнюйте на місці.</p>`;
+}
+
+/** «Зони Duty Free поруч»: name, side of the border, hours; '' when OSM has none (the card stays uncluttered). */
+export function dutyFreeHtml(list: AmenityLite[] | undefined): string {
+  if (!list?.length) return '';
+  const rows = list
+    .map(
+      (a) => `<li class="flex items-start gap-2 py-1.5"><span class="mt-0.5 rounded bg-[#4338CA] px-1 text-[11px] leading-4 font-bold text-white" aria-hidden="true">DF</span>
+        <span class="min-w-0 text-sm"><span class="block font-semibold text-ink">${esc(a.name ?? 'Duty Free')}</span>
+        <span class="block text-xs text-ink-muted">${SIDE_LABEL[a.side]}${a.hours ? ` · графік: ${esc(a.hours)}` : ''}${a.geometry ? ' · зона на карті' : ''}</span></span></li>`,
+    )
+    .join('');
+  return `<div data-duty-free><h4 class="mt-5 text-sm font-semibold text-ink">Зони Duty Free поруч</h4>
+    <ul class="mt-1 divide-y divide-line">${rows}</ul>
+    <p class="mt-1 text-xs text-ink-muted">${OSM_NOTE}. ${OSM_ATTRIBUTION}.</p></div>`;
+}
+
 // ---------- Block 1 ----------
 function passport(k: KppLite, corridor: CorridorLite): string {
   const v = k.vehicles;
@@ -146,6 +175,7 @@ function passport(k: KppLite, corridor: CorridorLite): string {
       <a href="${waze}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${btn} border border-line bg-white text-ink hover:bg-slate-50">Waze</a>
       ${copyButtonHtml(k.lat, k.lon, `${btn} border border-line bg-white text-ink hover:bg-slate-50`)}
     </div>
+    ${sideRoutesHtml(k, `${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50`)}
     ${echerhaButtonHtml(k.slug, `${btn} mt-2 border-2 border-accent bg-sky-50 text-accent hover:bg-sky-100`)}`,
   );
 }
@@ -308,6 +338,7 @@ function services(input: DrawerInput): string {
 
     <h4 class="mt-5 text-sm font-semibold text-ink">Сервіси поруч із КПП</h4>
     ${partnerSlotHtml(kpp, kyivToday())}
+    ${dutyFreeHtml(input.amenities)}
 
     <h4 class="mt-5 text-sm font-semibold text-ink">Офіційні джерела</h4>
     <ul class="mt-1 flex flex-wrap gap-x-4">${sources}</ul>

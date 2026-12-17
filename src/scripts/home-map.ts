@@ -11,6 +11,21 @@ import { initCopyCoords } from './copy-coords.ts';
 import { loadCss } from './map-preview.ts';
 import { initShare, kppUrl, setShare, shareText } from './share.ts';
 import { loadHistory, type HistoryIndex } from './history-chart.ts';
+import { amenitiesFor, loadAmenities, type AmenityLite } from '../lib/amenities.ts';
+import {
+  DF_LAYERS,
+  ZOOM,
+  addDutyFreeLayers,
+  addRuntimeImages,
+  addSidesLayers,
+  bothSidesLabel,
+  dutyFreeGeoJSON,
+  dutyFreePopup,
+  setDutyFreeVisible,
+  sidePopup,
+  sidesGeoJSON,
+  twoSided,
+} from './map-layers.ts';
 import { indexLive, type LiveRow } from '../lib/live.ts';
 import { MANUAL_REFRESH_COOLDOWN_MS, liveSignature, startAgoTicker, subscribeLiveStatus } from '../lib/liveStatus.ts';
 import { joinUa, staleNote, uncoveredCountries } from '../lib/freshness.ts';
@@ -51,6 +66,8 @@ interface State {
   transport: TransportFilter;
   direction: DirectionFilter;
   selected: string | null;
+  /** «Duty Free» layer switch (filters panel / mobile bottom sheet). */
+  dutyFree: boolean;
 }
 
 export function initHome(): void {
@@ -59,7 +76,7 @@ export function initHome(): void {
   const data = JSON.parse(dataEl.textContent) as HomeData;
   const bySlug = new Map(data.checkpoints.map((c) => [c.slug, c]));
 
-  const state: State = { country: 'all', transport: 'all', direction: 'all', selected: null };
+  const state: State = { country: 'all', transport: 'all', direction: 'all', selected: null, dutyFree: true };
   let live: LiveData | null = null;
   let liveFailed = false;
   let map: MLMap | null = null;
@@ -238,6 +255,7 @@ export function initHome(): void {
 
   form.addEventListener('change', (e) => {
     if ((e.target as HTMLElement).id === 'kpp-search') return;
+    if ((e.target as HTMLElement).id === 'df-toggle') return setDutyFree((e.target as HTMLInputElement).checked);
     const fd = new FormData(form);
     const country = (fd.get('country') as State['country']) ?? 'all';
     const countryChanged = country !== state.country;
@@ -293,6 +311,7 @@ export function initHome(): void {
 
     if (!map) return;
     (map.getSource(SRC) as GeoJSONSource | undefined)?.setData(toGeoJSON(list));
+    (map.getSource('sides') as GeoJSONSource | undefined)?.setData(sidesGeoJSON(list) as never);
     if (fit) fitCountry(state.country);
   }
 
@@ -540,10 +559,39 @@ export function initHome(): void {
             status: s,
             sev: STATUS[s].sev,
             label: item && isUsableKind(kind) ? `${c.name_ua} · ${formatWaitFor(item, kind)}` : c.name_ua,
+            // Corridor zoom: «Косино — Barabás» / «4 год · DF»; crossing zoom without exact sides: «UA: … ↔ HU: …».
+            pill_title: twoSided(c),
+            pill_both: bothSidesLabel(c),
+            pill_sub: `${item && isUsableKind(kind) ? formatWaitFor(item, kind) : live ? 'немає свіжих даних' : '…'}${dfSlugs.has(c.slug) ? ' · DF' : ''}`,
+            sided: c.sides ? 1 : 0,
           },
         };
       }),
     };
+  }
+
+  // ---------- Duty Free (OpenStreetMap, public/data/osm_amenities.json) ----------
+  let amenities: AmenityLite[] = [];
+  let dfSlugs = new Set<string>();
+  let amenitiesRequested = false;
+  const dfNote = document.getElementById('df-note');
+  function requestAmenities() {
+    if (amenitiesRequested) return;
+    amenitiesRequested = true;
+    void loadAmenities().then((list) => {
+      amenities = list;
+      dfSlugs = new Set(list.map((a) => a.slug));
+      if (dfNote) dfNote.textContent = list.length ? `Зон з OpenStreetMap: ${list.length}` : 'Зон Duty Free з OpenStreetMap поки немає';
+      if (map?.isStyleLoaded()) {
+        addDutyFreeLayers(map, dutyFreeGeoJSON(list) as never, state.dutyFree, 'kpp-pill');
+        refresh(false);
+      }
+      if (state.selected && drawerOpen()) rerenderDrawer();
+    });
+  }
+  function setDutyFree(on: boolean) {
+    state.dutyFree = on;
+    if (map) setDutyFreeVisible(map, on);
   }
 
   // ---------- map ----------
@@ -642,7 +690,8 @@ export function initHome(): void {
         data: toGeoJSON(visible()),
         cluster: true,
         clusterRadius: 44,
-        clusterMaxZoom: 9,
+        // Overview (< 8.5): clusters and status markers; from the corridor zoom every crossing is its own pill.
+        clusterMaxZoom: 8,
         // Cluster takes the worst status inside it (gray = 0 never hides a red).
         clusterProperties: { sev: ['max', ['get', 'sev']] },
       });
@@ -685,13 +734,29 @@ export function initHome(): void {
         id: 'kpp-selected',
         type: 'circle',
         source: SRC,
+        maxzoom: ZOOM.pills,
         filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'slug'], '']],
         paint: { 'circle-radius': 19, 'circle-color': 'rgba(3,105,161,0.18)', 'circle-stroke-width': 2, 'circle-stroke-color': '#0369A1' },
+      });
+      addRuntimeImages(m);
+      m.addLayer({
+        id: 'kpp-shadow',
+        type: 'circle',
+        source: SRC,
+        maxzoom: ZOOM.pills,
+        filter: ['!', ['has', 'point_count']],
+        paint: {
+          'circle-color': 'rgba(15,23,42,0.35)',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 14],
+          'circle-blur': 0.8,
+          'circle-translate': [0, 1.5],
+        },
       });
       m.addLayer({
         id: 'kpp',
         type: 'circle',
         source: SRC,
+        maxzoom: ZOOM.pills,
         filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': ['match', ['get', 'status'], 'green', STATUS.green.color, 'yellow', STATUS.yellow.color, 'red', STATUS.red.color, STATUS.gray.color],
@@ -706,24 +771,82 @@ export function initHome(): void {
         source: SRC,
         filter: ['!', ['has', 'point_count']],
         minzoom: 6.5,
+        maxzoom: ZOOM.pills,
         layout: {
           'text-field': ['get', 'label'],
           'text-font': ['Noto Sans Bold'],
           'text-size': 12,
-          'text-offset': [0, 1.3],
-          'text-anchor': 'top',
+          // The label moves to a free side instead of overlapping a neighbour; dropped (not the marker) when there is no room.
+          'text-variable-anchor': ['top', 'bottom', 'right', 'left'],
+          'text-radial-offset': 1.1,
           'text-optional': true,
+          'symbol-sort-key': ['-', 3, ['get', 'sev']],
         },
         paint: { 'text-color': '#0F172A', 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.6 },
       });
 
+      // Corridor zoom (8.5–11) and crossing zoom (≥ 11): a pill card per crossing — status dot, both names, the queue.
+      const pillLayout = (text: unknown) => ({
+        'icon-image': ['concat', 'pill-', ['get', 'status']],
+        'icon-text-fit': 'both',
+        'text-field': text,
+        'text-font': ['Noto Sans Bold'],
+        'text-size': 12,
+        'text-max-width': 16,
+        'text-line-height': 1.2,
+        'text-justify': 'left',
+        'symbol-sort-key': ['-', 3, ['get', 'sev']],
+      });
+      const pillText = (title: string) => [
+        'format',
+        ['get', title],
+        {},
+        '\n',
+        {},
+        ['get', 'pill_sub'],
+        { 'font-scale': 0.88, 'text-font': ['literal', ['Noto Sans Regular']], 'text-color': '#334155' },
+      ];
+      m.addLayer({
+        id: 'kpp-pill',
+        type: 'symbol',
+        source: SRC,
+        minzoom: ZOOM.pills,
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'sided'], 0]],
+        layout: pillLayout(['step', ['zoom'], pillText('pill_title'), ZOOM.crossing, pillText('pill_both')]) as never,
+        paint: { 'text-color': '#0F172A' },
+      });
+      // With exact posts of both sides the pill gives way to two pins at the crossing zoom.
+      m.addLayer({
+        id: 'kpp-pill-sided',
+        type: 'symbol',
+        source: SRC,
+        minzoom: ZOOM.pills,
+        maxzoom: ZOOM.crossing,
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'sided'], 1]],
+        layout: pillLayout(pillText('pill_title')) as never,
+        paint: { 'text-color': '#0F172A' },
+      });
+      addSidesLayers(m, sidesGeoJSON(visible()) as never);
+      if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities) as never, state.dutyFree, 'kpp-pill');
+      requestAmenities();
+
       // Generous hit area: a 44 px box around the tap point.
+      const KPP_LAYERS = ['kpp', 'clusters', 'kpp-pill', 'kpp-pill-sided'];
+      const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });
       m.on('click', (e) => {
         const box: [[number, number], [number, number]] = [
           [e.point.x - 22, e.point.y - 22],
           [e.point.x + 22, e.point.y + 22],
         ];
-        const feats = m.queryRenderedFeatures(box, { layers: ['kpp', 'clusters'] });
+        // Exact side posts and Duty Free first: a popup with coordinates / route or the OSM details.
+        const extra = m.queryRenderedFeatures(box, { layers: ['side-pin', ...DF_LAYERS].filter((id) => m.getLayer(id)) });
+        if (extra.length) {
+          const f = extra[0];
+          const at = f.geometry.type === 'Point' ? ((f.geometry as PointGeometry).coordinates as [number, number]) : e.lngLat;
+          popup.setLngLat(at).setDOMContent(f.layer.id === 'side-pin' ? sidePopup(f.properties) : dutyFreePopup(f.properties)).addTo(m);
+          return;
+        }
+        const feats = m.queryRenderedFeatures(box, { layers: KPP_LAYERS });
         if (!feats.length) return;
         const nearest = feats
           .map((f) => ({ f, d: distance(m, f, e.point) }))
@@ -737,7 +860,7 @@ export function initHome(): void {
             [e.point.x - 12, e.point.y - 12],
             [e.point.x + 12, e.point.y + 12],
           ],
-          { layers: ['kpp', 'clusters'] },
+          { layers: [...KPP_LAYERS, 'side-pin', ...DF_LAYERS].filter((id) => m.getLayer(id)) },
         );
         m.getCanvas().style.cursor = hit.length ? 'pointer' : '';
       });
@@ -830,8 +953,10 @@ export function initHome(): void {
       direction: state.direction,
       alternatives: alternativesFor(c),
       history: queueHistory,
+      amenities: amenitiesFor(amenities, slug),
     });
     requestHistory();
+    requestAmenities();
     drawerBody.scrollTop = 0;
     setShare(
       drawerShare,
@@ -858,7 +983,10 @@ export function initHome(): void {
       const camera = {
         center: [c.lon, c.lat] as [number, number],
         zoom: Math.max(map.getZoom(), fly ? 10 : 9),
-        padding: isDesktop() ? { top: 0, bottom: 0, left: 0, right: 420 } : { top: 0, bottom: Math.round(h * 0.6), left: 0, right: 0 },
+        // Desktop: keep the crossing clear of the floating filter panel on the left and the card on the right.
+        padding: isDesktop()
+          ? { top: 0, bottom: 0, left: Math.min(form.getBoundingClientRect().width + 40, 620), right: 420 }
+          : { top: 0, bottom: Math.round(h * 0.6), left: 0, right: 0 },
       };
       if (fly) map.flyTo({ ...camera, speed: 1.6, curve: 1.42, essential: true });
       else map.easeTo({ ...camera, duration: 600 });
