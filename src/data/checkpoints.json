@@ -40,7 +40,28 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Ягодин",
+      "lat": 51.1884329,
+      "lon": 23.8109774,
+      "osm_id": "relation/3769882",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Прикордонний перехід Ягодин"
+    },
+    "side_b": {
+      "name": "Dorohusk",
+      "lat": 51.1809213,
+      "lon": 23.8024609,
+      "osm_id": "node/5135715440",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Dorohusk (bus)"
+    },
+    "side_pair_distance_m": 1025
   },
   {
     "id": "ua-pl-02",
@@ -2212,7 +2233,28 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Долинське",
+      "lat": 45.5346702,
+      "lon": 28.3462756,
+      "osm_id": "way/1150442590",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Punctul de trecere a frontierei „Cișmichioi - Dolinsсoe“ (Rutier, Interstatal)"
+    },
+    "side_b": {
+      "name": "Cișmichioi",
+      "lat": 45.5355574,
+      "lon": 28.3462037,
+      "osm_id": "way/908070657",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Punctul de trecere a frontierei „Cișmichioi - Dolinsсoe“ (Rutier, Interstatal)"
+    },
+    "side_pair_distance_m": 99
   },
   {
     "id": "ua-md-21",

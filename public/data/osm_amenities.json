@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T16:14:35Z",
+  "generated_at": "2026-12-17T16:42:22Z",
   "source": "osm_odbl",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
   "note": "Згенеровано scripts/discover_osm_data.py з реальної геометрії OpenStreetMap; verified: false — уточнюйте на місці.",
@@ -249,6 +249,75 @@
       "source": "osm_odbl",
       "verified": false,
       "name": "Duty Free Україна"
+    },
+    {
+      "id": "df-way-83894736",
+      "checkpoint_slug": "yahodyn-dorohusk",
+      "kind": "duty_free",
+      "side": "ua",
+      "side_evidence": "osm_area",
+      "distance_m": 88,
+      "lat": 51.1875865,
+      "lon": 23.8094622,
+      "osm_id": "way/83894736",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free Shop",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              23.8092611,
+              51.1875447
+            ],
+            [
+              23.8095275,
+              51.1877398
+            ],
+            [
+              23.8095336,
+              51.1877443
+            ],
+            [
+              23.8097411,
+              51.1876331
+            ],
+            [
+              23.8095896,
+              51.1875221
+            ],
+            [
+              23.8094945,
+              51.1875731
+            ],
+            [
+              23.8094493,
+              51.18754
+            ],
+            [
+              23.8094167,
+              51.1875575
+            ],
+            [
+              23.8093872,
+              51.1875359
+            ],
+            [
+              23.8093651,
+              51.1875477
+            ],
+            [
+              23.8093187,
+              51.1875138
+            ],
+            [
+              23.8092611,
+              51.1875447
+            ]
+          ]
+        ]
+      }
     }
   ]
 }
