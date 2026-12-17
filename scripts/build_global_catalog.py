@@ -57,9 +57,16 @@ ADAPTER_READY = ("production", "offline_tested")
 NAME_MATCH = 0.82  # SequenceMatcher ratio of folded names for an OSM post / adapter crossing to count as the same place
 
 
+# Serbian / Bulgarian Cyrillic → Latin skeleton (OSM names on the RS, BA and BG side are often Cyrillic only).
+_CYR = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ђ": "dj", "е": "e", "ж": "z", "з": "z", "и": "i", "й": "i",
+        "ј": "j", "к": "k", "л": "l", "љ": "lj", "м": "m", "н": "n", "њ": "nj", "о": "o", "п": "p", "р": "r", "с": "s",
+        "т": "t", "ћ": "c", "у": "u", "ф": "f", "х": "h", "ц": "c", "ч": "c", "џ": "dz", "ш": "s", "щ": "st", "ъ": "a",
+        "ь": "", "ю": "yu", "я": "ya"}
+
+
 def fold(text: str) -> str:
-    """ASCII skeleton for name matching: «Rădăuți-Prut» → «radautiprut», «Đala» → «dala»."""
-    t = text.lower().replace("đ", "d").replace("ı", "i").replace("ł", "l")
+    """ASCII skeleton for name matching: «Rădăuți-Prut» → «radautiprut», «Đala» → «dala», «Келебија» → «kelebija»."""
+    t = "".join(_CYR.get(ch, ch) for ch in text.lower()).replace("đ", "d").replace("ı", "i").replace("ł", "l")
     t = unicodedata.normalize("NFKD", t)
     return re.sub(r"[^a-z]", "", "".join(ch for ch in t if not unicodedata.combining(ch)))
 
@@ -154,18 +161,39 @@ def osm_pairs_for(pair: str, osm_doc: dict | None) -> list[dict]:
     return [x for x in osm_doc.get("crossings", []) if isinstance(x, dict) and x.get("pair") == pair]
 
 
-def match_osm(item: dict, candidates: list[dict], used: set[str]) -> dict | None:
-    """The OSM pair whose side names match BOTH draft names; None when zero or several match."""
-    hits = []
+GENERIC = re.compile(r"^[A-Z]{2}$")  # discover_osm_data.py names an unnamed post by its country code
+
+
+def match_osm(item: dict, candidates: list[dict], used: set[str]) -> tuple[dict | None, str]:
+    """(OSM pair, how) for a draft crossing; (None, '') when zero or several candidates fit.
+
+    «both names» — each post's names match its side of the draft (strongest);
+    «one name» — one post matches its side and the other post is unnamed or carries a name of this same crossing
+    (e.g. both Croatian and Bosnian posts called «Svilaj»). The OSM pair itself was formed from posts of the two
+    countries 15 m – 6 km apart, so one named side is enough to know which crossing it is. Only a unique fit counts."""
+    strong, weak = [], []
     for x in candidates:
         if x.get("id") in used:
             continue
         sa, sb = x.get("side_a") or {}, x.get("side_b") or {}
         names_a = " ".join(str(v) for v in (sa.get("name"), sa.get("local_name")) if v)
         names_b = " ".join(str(v) for v in (sb.get("name"), sb.get("local_name")) if v)
-        if same_place(item["name_a"], names_a) and same_place(item["name_b"], names_b):
-            hits.append(x)
-    return hits[0] if len(hits) == 1 else None
+        ma, mb = same_place(item["name_a"], names_a), same_place(item["name_b"], names_b)
+        if ma and mb:
+            strong.append(x)
+            continue
+
+        def ok_other(side: dict, names: str) -> bool:
+            return (bool(GENERIC.match(str(side.get("name") or "").strip()))
+                    or same_place(item["name_a"], names) or same_place(item["name_b"], names))
+
+        if (ma and ok_other(sb, names_b)) or (mb and ok_other(sa, names_a)):
+            weak.append(x)
+    if len(strong) == 1:
+        return strong[0], "both names"
+    if not strong and len(weak) == 1:
+        return weak[0], "one name"
+    return None, ""
 
 
 def side_from_osm(s: dict, country: str) -> dict:
@@ -215,7 +243,7 @@ def build(drafts: dict[str, dict], registry: dict, regions: dict, osm_doc: dict 
                   "with_open_queue_source": 0, "types": {}}
         for item in d["crossings"]:
             cid = f"{a.lower()}-{b.lower()}-{item['slug']}"
-            osm = match_osm(item, candidates, used)
+            osm, how = match_osm(item, candidates, used)
             anchor, anchor_src = adapter_anchor(item, a, b, adapter_docs)
             c: dict = {
                 "id": cid, "region": d["region"], "country_a": a, "country_b": b,
@@ -230,7 +258,8 @@ def build(drafts: dict[str, dict], registry: dict, regions: dict, osm_doc: dict 
                 c["side_b"] = side_from_osm(osm["side_b"], b)
                 if isinstance(osm.get("side_pair_distance_m"), int):
                     c["side_pair_distance_m"] = osm["side_pair_distance_m"]
-                evidence.append(f"sides: OpenStreetMap {osm['side_a'].get('osm_id')} / {osm['side_b'].get('osm_id')}")
+                evidence.append(f"sides: OpenStreetMap {osm['side_a'].get('osm_id')} / {osm['side_b'].get('osm_id')} "
+                                f"(matched by {how})")
             if anchor_src:
                 evidence.append(f"anchor: marker of {anchor_src}")
             qs = item["queue_source_ids"]

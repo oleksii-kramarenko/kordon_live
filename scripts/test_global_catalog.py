@@ -132,9 +132,27 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(albita["anchor"], {"lat": 46.78, "lon": 28.13, "precision": "source_feed"})
         self.assertEqual(albita["catalog"]["verification"]["coordinates"], "source_feed")
 
+    def test_one_named_side_is_enough_when_unique(self):
+        osm = {"crossings": [osm_pair("RO-MD", "node/11", "Vama Albița", "node/12", "MD"),
+                             osm_pair("HU-RS", "node/41", "HU", "node/42", "Келебија")]}
+        doc = self.build(osm)
+        albita = next(c for c in doc["crossings"] if c["id"] == "ro-md-albita-leuseni")
+        self.assertEqual(albita["side_a"]["osm_id"], "node/11")
+        self.assertIn("one name", " ".join(albita["catalog"]["verification"]["evidence"]))
+        tompa = next(c for c in doc["crossings"] if c["id"] == "hu-rs-tompa-kelebija")
+        self.assertEqual(tompa["side_b"]["osm_id"], "node/42")  # Serbian Cyrillic matched
+
+    def test_unnamed_pairs_and_conflicting_names_are_not_used(self):
+        osm = {"crossings": [osm_pair("RO-MD", "node/11", "RO", "node/12", "MD"),
+                             osm_pair("RO-MD", "node/21", "Sculeni", "node/22", "Cahul")]}
+        doc = self.build(osm)
+        self.assertEqual(doc["stats"]["with_both_sides"], 0)
+
     def test_fold_and_same_place(self):
         self.assertEqual(gc.fold("Rădăuți-Prut"), "radautiprut")
         self.assertEqual(gc.fold("Đala"), "dala")
+        self.assertEqual(gc.fold("Келебија"), "kelebija")
+        self.assertTrue(gc.same_place("Đala", "Ђала (само за држављане ЕУ)"))
         self.assertTrue(gc.same_place("Kapıkule", "Kapikule Gümrük Kapısı"))
         self.assertTrue(gc.same_place("Bajakovo", "GP Bajakovo"))
         self.assertFalse(gc.same_place("Tompa", "Röszke"))

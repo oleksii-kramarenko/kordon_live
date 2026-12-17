@@ -40,8 +40,8 @@
     "HR-BA": {
       "region": "eu_external",
       "crossings": 7,
-      "with_coordinates": 2,
-      "with_both_sides": 2,
+      "with_coordinates": 5,
+      "with_both_sides": 5,
       "with_open_queue_source": 0,
       "types": {
         "bridge": 4,
@@ -62,8 +62,8 @@
     "HU-RS": {
       "region": "eu_external",
       "crossings": 5,
-      "with_coordinates": 0,
-      "with_both_sides": 0,
+      "with_coordinates": 2,
+      "with_both_sides": 2,
       "with_open_queue_source": 0,
       "types": {
         "road": 5
@@ -84,8 +84,8 @@
     "RO-MD": {
       "region": "eu_external",
       "crossings": 6,
-      "with_coordinates": 1,
-      "with_both_sides": 1,
+      "with_coordinates": 2,
+      "with_both_sides": 2,
       "with_open_queue_source": 6,
       "types": {
         "road": 3,
@@ -107,8 +107,8 @@
     "US-MX": {
       "region": "na",
       "crossings": 11,
-      "with_coordinates": 0,
-      "with_both_sides": 0,
+      "with_coordinates": 2,
+      "with_both_sides": 2,
       "with_open_queue_source": 11,
       "types": {
         "road": 6,
@@ -153,11 +153,11 @@
       "tunnel": 1
     },
     "by_verification": {
-      "osm_sides": 3,
-      "unverified": 54
+      "osm_sides": 11,
+      "unverified": 46
     },
-    "with_coordinates": 3,
-    "with_both_sides": 3,
+    "with_coordinates": 11,
+    "with_both_sides": 11,
     "with_open_queue_source": 37,
     "queue_sources": {
       "ca_cbsa_bwt": 13,
@@ -283,15 +283,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HR",
+        "name": "Granični prijelaz Stara Gradiška",
+        "lat": 45.1510796,
+        "lon": 17.2462787,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/700181662"
+      },
+      "side_b": {
+        "country": "BA",
+        "name": "BA",
+        "lat": 45.1471637,
+        "lon": 17.2541658,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/33086216"
+      },
+      "side_pair_distance_m": 756,
       "catalog": {
         "pair": "HR-BA",
         "type": "bridge",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/700181662 / node/33086216 (matched by one name)"
           ]
         },
         "queue_sources": [],
@@ -346,7 +368,7 @@
           "coordinates": "osm",
           "evidence": [
             "names: draft (reference lists, not checked on site)",
-            "sides: OpenStreetMap node/78468446 / node/1588412042"
+            "sides: OpenStreetMap node/78468446 / node/1588412042 (matched by both names)"
           ]
         },
         "queue_sources": [],
@@ -371,15 +393,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HR",
+        "name": "Granični prijelaz Svilaj",
+        "lat": 45.1147036,
+        "lon": 18.3218336,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/1565697342"
+      },
+      "side_b": {
+        "country": "BA",
+        "name": "Granični prijelaz Svilaj",
+        "lat": 45.1015632,
+        "lon": 18.304046,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/6642053617"
+      },
+      "side_pair_distance_m": 2021,
       "catalog": {
         "pair": "HR-BA",
         "type": "bridge",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/1565697342 / node/6642053617 (matched by one name)"
           ]
         },
         "queue_sources": [],
@@ -404,15 +448,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HR",
+        "name": "HR",
+        "lat": 45.0463096,
+        "lon": 18.7033605,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/1049808507"
+      },
+      "side_b": {
+        "country": "BA",
+        "name": "Orašje",
+        "lat": 45.031339,
+        "lon": 18.7017143,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/5429426930"
+      },
+      "side_pair_distance_m": 1670,
       "catalog": {
         "pair": "HR-BA",
         "type": "bridge",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/1049808507 / node/5429426930 (matched by one name)"
           ]
         },
         "queue_sources": [],
@@ -467,7 +533,7 @@
           "coordinates": "osm",
           "evidence": [
             "names: draft (reference lists, not checked on site)",
-            "sides: OpenStreetMap node/6942922089 / node/2424868071"
+            "sides: OpenStreetMap node/6942922089 / node/2424868071 (matched by both names)"
           ]
         },
         "queue_sources": [],
@@ -756,15 +822,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HU",
+        "name": "HU",
+        "lat": 46.1682843,
+        "lon": 19.557637,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/5327957594"
+      },
+      "side_b": {
+        "country": "RS",
+        "name": "Келебија",
+        "lat": 46.1668993,
+        "lon": 19.5611232,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/974126078"
+      },
+      "side_pair_distance_m": 310,
       "catalog": {
         "pair": "HU-RS",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/5327957594 / node/974126078 (matched by one name)"
           ]
         },
         "queue_sources": [],
@@ -855,15 +943,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "HU",
+        "name": "Tiszasziget Border Crossing - EU citizens only",
+        "lat": 46.1583808,
+        "lon": 20.1163387,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/1614974601"
+      },
+      "side_b": {
+        "country": "RS",
+        "name": "Ђала (само за држављане ЕУ)",
+        "lat": 46.157459,
+        "lon": 20.1142206,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/1802535933"
+      },
+      "side_pair_distance_m": 193,
       "catalog": {
         "pair": "HU-RS",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/1614974601 / node/1802535933 (matched by both names)"
           ]
         },
         "queue_sources": [],
@@ -1175,15 +1285,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "RO",
+        "name": "Vama Albița",
+        "lat": 46.7869844,
+        "lon": 28.1434359,
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "way/483683620"
+      },
+      "side_b": {
+        "country": "MD",
+        "name": "MD",
+        "lat": 46.7939182,
+        "lon": 28.1620303,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/6773526159"
+      },
+      "side_pair_distance_m": 1612,
       "catalog": {
         "pair": "RO-MD",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap way/483683620 / node/6773526159 (matched by one name)"
           ]
         },
         "queue_sources": [
@@ -1287,7 +1419,7 @@
           "coordinates": "osm",
           "evidence": [
             "names: draft (reference lists, not checked on site)",
-            "sides: OpenStreetMap node/8222829543 / way/754761889"
+            "sides: OpenStreetMap node/8222829543 / way/754761889 (matched by both names)"
           ]
         },
         "queue_sources": [
@@ -2272,15 +2404,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "US",
+        "name": "US",
+        "lat": 31.3343963,
+        "lon": -109.5603966,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/10089265504"
+      },
+      "side_b": {
+        "country": "MX",
+        "name": "Aduana Agua Prieta",
+        "lat": 31.3336986,
+        "lon": -109.5608062,
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "way/409040326"
+      },
+      "side_pair_distance_m": 87,
       "catalog": {
         "pair": "US-MX",
         "type": "road",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/10089265504 / way/409040326 (matched by one name)"
           ]
         },
         "queue_sources": [
@@ -2313,15 +2467,37 @@
       "amenities": {
         "duty_free": []
       },
+      "side_a": {
+        "country": "US",
+        "name": "Paseo del Norte Port of Entry",
+        "lat": 31.7496548,
+        "lon": -106.4863479,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/13816855489"
+      },
+      "side_b": {
+        "country": "MX",
+        "name": "MX",
+        "lat": 31.7466781,
+        "lon": -106.4830269,
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "osm_id": "node/4343684039"
+      },
+      "side_pair_distance_m": 456,
       "catalog": {
         "pair": "US-MX",
         "type": "bridge",
         "type_verified": false,
         "verification": {
-          "status": "unverified",
-          "coordinates": "none",
+          "status": "osm_sides",
+          "coordinates": "osm",
           "evidence": [
-            "names: draft (reference lists, not checked on site)"
+            "names: draft (reference lists, not checked on site)",
+            "sides: OpenStreetMap node/13816855489 / node/4343684039 (matched by one name)"
           ]
         },
         "queue_sources": [
