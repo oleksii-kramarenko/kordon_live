@@ -78,9 +78,12 @@ describe('43 Ukrainian checkpoints → v2', () => {
 
   it('live_status.json items and lanes map to valid observations, directions kept apart', () => {
     const byId = new Map(cps.map((c, i) => [c.slug, crossings[i]]));
-    const obs = (liveStatus.items as UaLiveItem[]).flatMap((it) => liveItemToObservations(it, byId.get(it.slug)!, NOW));
+    // The committed file is rewritten by the Action every run: its own generated_at is the reference time
+    // (a fixed NOW turned every newer observation into «observed_at is in the future»).
+    const at = String(liveStatus.generated_at);
+    const obs = (liveStatus.items as UaLiveItem[]).flatMap((it) => liveItemToObservations(it, byId.get(it.slug)!, at));
     expect(obs.length).toBeGreaterThanOrEqual(liveStatus.items.length);
-    const doc = { schema_version: 2, generated_at: NOW, crossings, observations: obs };
+    const doc = { schema_version: 2, generated_at: at, crossings, observations: obs };
     const r = globalDocumentSchema.safeParse(doc);
     expect(r.success, JSON.stringify(r.error?.issues.slice(0, 3))).toBe(true);
     for (const o of obs) expect(o.from_country === 'UA' || o.to_country === 'UA').toBe(true);

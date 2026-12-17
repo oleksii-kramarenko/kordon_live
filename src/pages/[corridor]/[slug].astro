@@ -106,7 +106,15 @@ const mapPoints = [
     current: true,
     ...(pageData.kpp.sides ? { sides: pageData.kpp.sides } : {}),
   },
-  ...nearest.map(({ kpp: n }) => ({ slug: n.slug, name: n.name_ua, lat: n.lat, lon: n.lon, href: `/${n.corridor_slug}/${n.slug}` })),
+  ...nearest.map(({ kpp: n }) => ({
+    slug: n.slug,
+    name: n.name_ua,
+    name_neighbor: n.name_neighbor,
+    country: n.country_to,
+    lat: n.lat,
+    lon: n.lon,
+    href: `/${n.corridor_slug}/${n.slug}`,
+  })),
 ];
 
 const km = (x: number) => (x < 10 ? x.toFixed(1).replace('.', ',') : String(Math.round(x)));

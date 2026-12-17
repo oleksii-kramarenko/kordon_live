@@ -67,6 +67,10 @@ test('map builds all layers (pills, sides, Duty Free) with a local style, withou
   // Drawer with the Duty Free block of this checkpoint (synthetic fixture: one point + one polygon).
   await expect(page.locator('#drawer [data-duty-free]')).toContainText('Зони Duty Free поруч');
   await expect(page.locator('#drawer [data-duty-free] li')).toHaveCount(2);
+  // Every zone has its own route link (opens a new tab, no referrer).
+  const route = page.locator('#drawer [data-duty-free] li a[data-event="click_route"]');
+  await expect(route).toHaveCount(2);
+  await expect(route.first()).toHaveAttribute('rel', 'noopener noreferrer');
   await page.waitForTimeout(1500);
   expect(problems).toEqual([]);
 });

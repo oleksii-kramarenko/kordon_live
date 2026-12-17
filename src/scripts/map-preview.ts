@@ -6,7 +6,9 @@ import type { SideLite } from '../lib/home-data.ts';
 import { amenitiesFor, loadAmenities } from '../lib/amenities.ts';
 import {
   DF_LAYERS,
+  PILL_ABOVE,
   ZOOM,
+  addDualLayer,
   addDutyFreeLayers,
   addRuntimeImages,
   addSidesLayers,
@@ -119,7 +121,10 @@ export function initMapPreview(root: HTMLElement): void {
                 name: p.name,
                 href: p.href,
                 current: p.current ? 1 : 0,
-                status: p.current ? 'brand' : 'gray',
+                // No live data in the previews: the current crossing in the accent, the others neutral navy —
+                // never grey, which on this site means «no fresh data».
+                status: p.current ? 'brand' : 'neutral',
+                country: p.country ?? '',
                 pill_title: p.name_neighbor ? `${p.name} — ${p.name_neighbor}` : p.name,
                 pill_both: p.name_neighbor ? `UA: ${p.name} ↔ ${p.country ?? ''}: ${p.name_neighbor}` : p.name,
                 sided: p.sides ? 1 : 0,
@@ -169,22 +174,25 @@ export function initMapPreview(root: HTMLElement): void {
           'symbol-sort-key': ['-', 1, ['get', 'current']],
         });
         // current: from every zoom; others: from the corridor zoom; sided: only until the crossing zoom (then two pins).
-        const both = ['step', ['zoom'], ['get', 'pill_title'], ZOOM.crossing, ['get', 'pill_both']];
-        const pills: [string, number, number, number | undefined, unknown][] = [
-          ['pts-pill-current', 1, 0, undefined, both],
-          ['pts-pill', 0, 0, ZOOM.pills, both],
-          ['pts-pill-current-sided', 1, 1, undefined, ['get', 'pill_title']],
-          ['pts-pill-sided', 0, 1, ZOOM.pills, ['get', 'pill_title']],
+        // [id, current, sided, minzoom, maxzoom, text, above the «UA | PL» badge]
+        const pills: [string, number, number, number | undefined, number | undefined, unknown, boolean][] = [
+          ['pts-pill-current', 1, 0, undefined, ZOOM.crossing, ['get', 'pill_title'], false],
+          ['pts-pill', 0, 0, ZOOM.pills, ZOOM.crossing, ['get', 'pill_title'], false],
+          ['pts-pill-current-dual', 1, 0, ZOOM.crossing, undefined, ['get', 'pill_both'], true],
+          ['pts-pill-dual', 0, 0, ZOOM.crossing, undefined, ['get', 'pill_both'], true],
+          ['pts-pill-current-sided', 1, 1, undefined, ZOOM.crossing, ['get', 'pill_title'], false],
+          ['pts-pill-sided', 0, 1, ZOOM.pills, ZOOM.crossing, ['get', 'pill_title'], false],
         ];
-        for (const [id, cur, sided, minzoom, text] of pills) {
+        addDualLayer(map, 'pts', 'pts-dual', [['!=', ['get', 'country'], '']]);
+        for (const [id, cur, sided, minzoom, maxzoom, text, above] of pills) {
           map.addLayer({
             id,
             type: 'symbol',
             source: 'pts',
             ...(minzoom !== undefined ? { minzoom } : {}),
-            ...(sided ? { maxzoom: ZOOM.crossing } : {}),
+            ...(maxzoom !== undefined ? { maxzoom } : {}),
             filter: ['all', ['==', ['get', 'current'], cur], ['==', ['get', 'sided'], sided]],
-            layout: pillLayout(text) as never,
+            layout: { ...pillLayout(text), ...(above ? PILL_ABOVE : {}) } as never,
             paint: { 'text-color': '#0F172A' },
           });
         }
@@ -200,7 +208,7 @@ export function initMapPreview(root: HTMLElement): void {
           });
         }
         const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });
-        const clickable = () => ['pts', ...pills.map((x) => x[0]), 'side-pin', ...DF_LAYERS].filter((id) => map.getLayer(id));
+        const clickable = () => ['pts', 'pts-dual', ...pills.map((x) => x[0]), 'side-pin', ...DF_LAYERS].filter((id) => map.getLayer(id));
         map.on('click', (e) => {
           const f = map.queryRenderedFeatures(
             [

@@ -9,7 +9,7 @@ import type { LiveRow } from '../lib/live.ts';
 import { itemsFor, type AltResult } from '../lib/queue.ts';
 import { TREND, agoHtml, lanesHtml, servedTypes } from './queue-render.ts';
 import { historyKey, sparklineSvg, type HistoryIndex } from './history-chart.ts';
-import { OSM_ATTRIBUTION, OSM_NOTE, SIDE_LABEL, type AmenityLite } from '../lib/amenities.ts';
+import { OSM_ATTRIBUTION, OSM_NOTE, distanceText, sideText, type AmenityLite } from '../lib/amenities.ts';
 import { CROSS_CORRIDOR_RADIUS_KM } from '../lib/geo.ts';
 
 /** Shown next to an alternative that leads into another country. */
@@ -118,15 +118,24 @@ export function sideRoutesHtml(k: Pick<KppLite, 'sides' | 'country'>, cls: strin
     <p class="mt-1 text-xs text-ink-muted">Точні пости обох боків: ${OSM_ATTRIBUTION}${s.m ? `, між ними ≈ <span class="num">${s.m} м</span>` : ''}. Уточнюйте на місці.</p>`;
 }
 
-/** «Зони Duty Free поруч»: name, side of the border, hours; '' when OSM has none (the card stays uncluttered). */
+/**
+ * «Зони Duty Free поруч»: name, side of the border (and whether it was taken from the nearest post), distance, hours
+ * and a route link to the zone; nearest first. '' when OSM has none (the card stays uncluttered).
+ */
 export function dutyFreeHtml(list: AmenityLite[] | undefined): string {
   if (!list?.length) return '';
-  const rows = list
-    .map(
-      (a) => `<li class="flex items-start gap-2 py-1.5"><span class="mt-0.5 rounded bg-[#4338CA] px-1 text-[11px] leading-4 font-bold text-white" aria-hidden="true">DF</span>
-        <span class="min-w-0 text-sm"><span class="block font-semibold text-ink">${esc(a.name ?? 'Duty Free')}</span>
-        <span class="block text-xs text-ink-muted">${SIDE_LABEL[a.side]}${a.hours ? ` · графік: ${esc(a.hours)}` : ''}${a.geometry ? ' · зона на карті' : ''}</span></span></li>`,
-    )
+  const rows = [...list]
+    .sort((a, b) => (a.distance_m ?? 1e9) - (b.distance_m ?? 1e9))
+    .map((a) => {
+      const meta = [sideText(a), distanceText(a.distance_m), a.hours ? `графік: ${esc(a.hours)}` : '', a.geometry ? 'зона на карті' : '']
+        .filter(Boolean)
+        .join(' · ');
+      return `<li class="flex items-start gap-2 py-1.5"><span class="mt-0.5 rounded bg-[#4338CA] px-1 text-[11px] leading-4 font-bold text-white" aria-hidden="true">DF</span>
+        <span class="min-w-0 flex-1 text-sm"><span class="block font-semibold text-ink">${esc(a.name ?? 'Duty Free')}</span>
+        <span class="num block text-xs text-ink-muted">${meta}</span></span>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lon}" target="_blank" rel="noopener noreferrer" data-event="click_route"
+          class="tap inline-flex shrink-0 items-center justify-center rounded-lg px-2 text-xs font-semibold text-accent underline" aria-label="Маршрут до ${esc(a.name ?? 'Duty Free')}">Маршрут ↗</a></li>`;
+    })
     .join('');
   return `<div data-duty-free><h4 class="mt-5 text-sm font-semibold text-ink">Зони Duty Free поруч</h4>
     <ul class="mt-1 divide-y divide-line">${rows}</ul>

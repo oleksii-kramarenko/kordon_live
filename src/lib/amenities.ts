@@ -19,6 +19,10 @@ export interface AmenityLite {
   lat: number;
   lon: number;
   osm_id: string;
+  /** Metres to the checkpoint or its nearest post (from the discovery script). */
+  distance_m?: number;
+  /** The side was taken from a post nearby, not from the element's own country data. */
+  side_by_post?: boolean;
   /** Real outline of the zone (closed OSM way / multipolygon relation); absent for a shop mapped as a point. */
   geometry?: PolygonGeometry;
 }
@@ -86,6 +90,8 @@ export function sanitizeAmenities(x: unknown): AmenityLite[] {
     if (name) a.name = name;
     if (op) a.operator = op;
     if (hours) a.hours = hours;
+    if (typeof r.distance_m === 'number' && Number.isInteger(r.distance_m) && r.distance_m >= 0 && r.distance_m <= 10000) a.distance_m = r.distance_m;
+    if (typeof r.side_evidence === 'string' && r.side_evidence.startsWith('nearest post')) a.side_by_post = true;
     const geom = sanitizeGeometry(r.geometry);
     if (geom) a.geometry = geom;
     out.push(a);
@@ -116,3 +122,11 @@ export function loadAmenities(): Promise<AmenityLite[]> {
 }
 
 export const amenitiesFor = (list: AmenityLite[], slug: string) => list.filter((a) => a.slug === slug);
+
+/** «бік сусідньої країни (за найближчим постом)» — the side, and how sure it is. */
+export const sideText = (a: Pick<AmenityLite, 'side' | 'side_by_post'>): string =>
+  `${SIDE_LABEL[a.side] ?? SIDE_LABEL.unknown}${a.side_by_post && a.side !== 'unknown' ? ' (за найближчим постом)' : ''}`;
+
+/** «≈ 350 м від КПП» / «≈ 1,2 км від КПП» */
+export const distanceText = (m: number | undefined): string | undefined =>
+  m === undefined ? undefined : m < 1000 ? `≈ ${Math.max(10, Math.round(m / 10) * 10)} м від КПП` : `≈ ${(m / 1000).toFixed(1).replace('.', ',')} км від КПП`;

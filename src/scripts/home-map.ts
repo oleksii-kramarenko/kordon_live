@@ -16,6 +16,8 @@ import { amenitiesFor, loadAmenities, type AmenityLite } from '../lib/amenities.
 import {
   DF_LAYERS,
   ZOOM,
+  PILL_ABOVE,
+  addDualLayer,
   addDutyFreeLayers,
   addRuntimeImages,
   addSidesLayers,
@@ -310,7 +312,7 @@ export function initHome(): void {
 
     if (!map) return;
     (map.getSource(SRC) as GeoJSONSource | undefined)?.setData(toGeoJSON(list));
-    (map.getSource('sides') as GeoJSONSource | undefined)?.setData(sidesGeoJSON(list) as never);
+    (map.getSource('sides') as GeoJSONSource | undefined)?.setData(sidesGeoJSON(list, sideStatus) as never);
     if (fit) fitCountry(state.country);
   }
 
@@ -543,6 +545,12 @@ export function initHome(): void {
     });
   }
 
+  /** Status ring of the exact side pins: the crossing's status for the filters in focus. */
+  const sideStatus = (slug: string) => {
+    const c = bySlug.get(slug);
+    return c ? basisFor(c).status : 'gray';
+  };
+
   function toGeoJSON(list: KppLite[]): KppFeatureCollection {
     return {
       type: 'FeatureCollection',
@@ -563,6 +571,7 @@ export function initHome(): void {
             pill_both: bothSidesLabel(c),
             pill_sub: `${item && isUsableKind(kind) ? formatWaitFor(item, kind) : live ? 'немає свіжих даних' : '…'}${dfSlugs.has(c.slug) ? ' · DF' : ''}`,
             sided: c.sides ? 1 : 0,
+            country: c.country,
           },
         };
       }),
@@ -743,7 +752,7 @@ export function initHome(): void {
         filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': 'rgba(15,23,42,0.35)',
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 14],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 11, 10, 15],
           'circle-blur': 0.8,
           'circle-translate': [0, 1.5],
         },
@@ -756,7 +765,7 @@ export function initHome(): void {
         filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': ['match', ['get', 'status'], 'green', STATUS.green.color, 'yellow', STATUS.yellow.color, 'red', STATUS.red.color, STATUS.gray.color],
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 8, 10, 12],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 9, 10, 13],
           'circle-stroke-width': 3,
           'circle-stroke-color': '#FFFFFF',
         },
@@ -802,13 +811,27 @@ export function initHome(): void {
         ['get', 'pill_sub'],
         { 'font-scale': 0.88, 'text-font': ['literal', ['Noto Sans Regular']], 'text-color': '#334155' },
       ];
+      // Corridor zoom (8.5–11): one pill per crossing, «Косино — Barabás» + queue, centred on the point.
       m.addLayer({
         id: 'kpp-pill',
         type: 'symbol',
         source: SRC,
         minzoom: ZOOM.pills,
+        maxzoom: ZOOM.crossing,
         filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'sided'], 0]],
-        layout: pillLayout(['step', ['zoom'], pillText('pill_title'), ZOOM.crossing, pillText('pill_both')]) as never,
+        layout: pillLayout(pillText('pill_title')) as never,
+        paint: { 'text-color': '#0F172A' },
+      });
+      // Crossing zoom (≥ 11) with one real point: the «UA | HU» badge at the point, the pill with
+      // «UA: Косино ↔ HU: Barabás» + queue just above it.
+      addDualLayer(m, SRC, 'kpp-dual');
+      m.addLayer({
+        id: 'kpp-pill-dual',
+        type: 'symbol',
+        source: SRC,
+        minzoom: ZOOM.crossing,
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'sided'], 0]],
+        layout: { ...pillLayout(pillText('pill_both')), ...PILL_ABOVE } as never,
         paint: { 'text-color': '#0F172A' },
       });
       // With exact posts of both sides the pill gives way to two pins at the crossing zoom.
@@ -822,12 +845,12 @@ export function initHome(): void {
         layout: pillLayout(pillText('pill_title')) as never,
         paint: { 'text-color': '#0F172A' },
       });
-      addSidesLayers(m, sidesGeoJSON(visible()) as never);
+      addSidesLayers(m, sidesGeoJSON(visible(), sideStatus) as never);
       if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities) as never, state.dutyFree, 'kpp-pill');
       requestAmenities();
 
       // Generous hit area: a 44 px box around the tap point.
-      const KPP_LAYERS = ['kpp', 'clusters', 'kpp-pill', 'kpp-pill-sided'];
+      const KPP_LAYERS = ['kpp', 'clusters', 'kpp-pill', 'kpp-pill-dual', 'kpp-dual', 'kpp-pill-sided'];
       const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });
       m.on('click', (e) => {
         const box: [[number, number], [number, number]] = [

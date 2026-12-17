@@ -2,10 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import checkpoints from '../../src/data/checkpoints.json';
-import { amenitiesFor, sanitizeAmenities } from '../../src/lib/amenities.ts';
+import { amenitiesFor, distanceText, sanitizeAmenities, sideText } from '../../src/lib/amenities.ts';
 import { toKppLite } from '../../src/lib/home-data.ts';
 import { checkpointSchema, osmAmenitiesSchema, type Checkpoint } from '../../src/lib/schemas.ts';
 import { dutyFreeHtml, sideRoutesHtml } from '../../src/scripts/drawer.ts';
+import { BADGE_CODES, PILL_ABOVE, dutyFreeGeoJSON, sidesGeoJSON } from '../../src/scripts/map-layers.ts';
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const sample = read('../fixtures/osm_amenities_sample.json');
@@ -79,5 +80,60 @@ describe('Duty Free (osm_amenities.json)', () => {
     expect(html).toContain('Mo-Su 08:00-20:00');
     expect(html).toContain('OpenStreetMap');
     expect(dutyFreeHtml([])).toBe('');
+  });
+});
+
+describe('Map pins of both sides and Duty Free (sprint 17.12.2026, block 2)', () => {
+  const k = toKppLite({ ...cp, side_a: sideA, side_b: sideB, side_pair_distance_m: 931 } as Checkpoint);
+
+  it('two badge pins with the country codes, the crossing status and a connector', () => {
+    const fc = sidesGeoJSON([k], () => 'yellow');
+    const pins = fc.features.filter((f) => f.geometry.type === 'Point');
+    expect(pins.map((f) => [f.properties.code, f.properties.icon, f.properties.status])).toEqual([
+      ['UA', 'badge-a-UA', 'yellow'],
+      ['HU', 'badge-b-HU', 'yellow'],
+    ]);
+    expect(pins[1].properties.label).toBe('Barabás');
+    const line = fc.features.find((f) => f.geometry.type === 'LineString')!;
+    expect(line.geometry.coordinates).toEqual([[sideA.lon, sideA.lat], [sideB.lon, sideB.lat]]);
+  });
+
+  it('without live data the ring is neutral, never grey; no sides → no pins (one point, never shifted)', () => {
+    expect(sidesGeoJSON([k]).features[0].properties.status).toBe('neutral');
+    expect(sidesGeoJSON([toKppLite(cp)]).features).toHaveLength(0);
+  });
+
+  it('badges exist for UA and every UA neighbour; the one-point pill sits above its «UA | XX» badge', () => {
+    for (const c of ['UA', 'PL', 'SK', 'HU', 'RO', 'MD']) expect(BADGE_CODES).toContain(c);
+    expect(PILL_ABOVE['text-anchor']).toBe('bottom');
+    expect(PILL_ABOVE['text-offset'][1]).toBeLessThan(0);
+  });
+
+  it('Duty Free features carry the side text, distance and coordinates for the popup route', () => {
+    const list = sanitizeAmenities({
+      items: [{ ...sample.items[1], distance_m: 340, side_evidence: 'nearest post (120 m)' }],
+    });
+    expect(list[0].distance_m).toBe(340);
+    expect(list[0].side_by_post).toBe(true);
+    const [pt] = dutyFreeGeoJSON(list).features;
+    expect(pt.properties.dist).toBe('≈ 340 м від КПП');
+    expect(String(pt.properties.side_text)).toContain('за найближчим постом');
+    expect(pt.properties.lat).toBe(list[0].lat);
+  });
+
+  it('texts: side certainty and rounded distance', () => {
+    expect(sideText({ side: 'ua' })).toBe('бік України');
+    expect(sideText({ side: 'unknown', side_by_post: true })).toBe('бік не визначено');
+    expect(distanceText(1234)).toBe('≈ 1,2 км від КПП');
+    expect(distanceText(3)).toBe('≈ 10 м від КПП');
+    expect(distanceText(undefined)).toBeUndefined();
+  });
+
+  it('the card lists the nearest zone first, each with a route link', () => {
+    const base = sanitizeAmenities(sample).filter((a) => a.slug === 'kosyno-barabas');
+    const html = dutyFreeHtml([{ ...base[0], distance_m: 900 }, { ...base[1], distance_m: 100 }]);
+    expect(html.indexOf(base[1].name ?? 'Duty Free')).toBeLessThan(html.indexOf(base[0].name ?? 'Duty Free'));
+    expect(html.match(/Маршрут ↗/g)).toHaveLength(2);
+    expect(html).toContain('rel="noopener noreferrer"');
   });
 });
