@@ -157,9 +157,31 @@ TAG_FILTERS = ('["barrier"="border_control"]', '["amenity"="customs"]', '["offic
 
 
 def ua_query(anchors: list[tuple[float, float]], radius: int = POST_RADIUS_M) -> str:
-    """One query for a batch of checkpoints: every element with its geometry, then the countries that contain it."""
-    parts = [f"  nwr(around:{radius},{lat:.6f},{lon:.6f}){f};" for lat, lon in anchors for f in TAG_FILTERS]
-    return _wrap(parts)
+    """One query for a batch of checkpoints: every element with its geometry, then the countries that contain it.
+
+    Incident 17.12.2026 (68 requests, 3 mirrors, all 502 / 504 / timeouts): `nwr(around:…)["name"~"duty.?free",i]`
+    makes Overpass walk the global index of every «name» tag, so the query timed out on every server. Now each
+    checkpoint takes ONE spatial set (`nwr(around:…)`), and all tag filters — the regex included — run on that small
+    set only."""
+    parts = []
+    for i, (lat, lon) in enumerate(anchors):
+        parts.append(f"nwr(around:{radius},{lat:.6f},{lon:.6f})->.a{i};")
+        parts.append("(" + " ".join(f"nwr.a{i}{f};" for f in TAG_FILTERS) + f")->.k{i};")
+    union = "(" + " ".join(f".k{i};" for i in range(len(anchors))) + ")->.c;"
+    return _wrap_sets(parts, union)
+
+
+def _wrap_sets(parts: list[str], union: str) -> str:
+    return (
+        f"[out:json][timeout:{QUERY_TIMEOUT_S}];\n" + "\n".join(parts) + "\n" + union + "\n"
+        "foreach.c(\n"
+        "  out tags center geom;\n"
+        "  (._;>;)->.n;\n"
+        "  .n is_in;\n"
+        '  area._["admin_level"="2"]["ISO3166-1"];\n'
+        "  out tags;\n"
+        ");\n"
+    )
 
 
 def bbox_query(bbox: tuple[float, float, float, float]) -> str:

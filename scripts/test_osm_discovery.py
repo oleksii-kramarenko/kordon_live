@@ -58,7 +58,11 @@ class QueryTest(unittest.TestCase):
             self.assertIn(t, q)
         self.assertIn("out tags center geom;", q)
         self.assertIn("is_in", q)
-        self.assertEqual(q.count("around:3500,48.000000,22.000000"), 5)
+        # One spatial set per checkpoint; tag filters (and the name regex) only on that set, never on the global index.
+        self.assertEqual(q.count("around:3500,48.000000,22.000000"), 1)
+        self.assertEqual(q.count("nwr(around:"), 2)
+        self.assertNotRegex(q, r'nwr\(around:[^)]*\)\[')
+        self.assertIn('nwr.a0["name"~"duty.?free",i];', q)
 
     def test_batches_are_at_most_three(self):
         self.assertEqual([len(b) for b in osm.batches(list(range(43)), 8)], [3] * 14 + [1])
