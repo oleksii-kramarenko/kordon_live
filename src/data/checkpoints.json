@@ -83,7 +83,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Устилуг",
+      "lat": 50.8562435,
+      "lon": 24.1434783,
+      "osm_id": "node/5137110923",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Zosin",
+      "lat": 50.8593956,
+      "lon": 24.1360285,
+      "osm_id": "node/5135908168",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Zosin (UE, EOG, CH)"
+    },
+    "side_pair_distance_m": 630
   },
   {
     "id": "ua-pl-03",
@@ -255,7 +275,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Краківець",
+      "lat": 49.9548393,
+      "lon": 23.1163408,
+      "osm_id": "node/13829703949",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Краковець"
+    },
+    "side_b": {
+      "name": "Korczowa",
+      "lat": 49.9549366,
+      "lon": 23.112332,
+      "osm_id": "node/13829703965",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 287
   },
   {
     "id": "ua-pl-07",
@@ -298,7 +338,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Шегині",
+      "lat": 49.8002481,
+      "lon": 22.9508289,
+      "osm_id": "node/4588711265",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Medyka",
+      "lat": 49.8000832,
+      "lon": 22.9481004,
+      "osm_id": "node/6734000613",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 197
   },
   {
     "id": "ua-pl-08",
@@ -428,7 +487,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Малий Березний",
+      "lat": 48.8838713,
+      "lon": 22.4206705,
+      "osm_id": "node/2896592643",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Ubľa",
+      "lat": 48.884365,
+      "lon": 22.4197866,
+      "osm_id": "node/2780960774",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 85
   },
   {
     "id": "ua-sk-02",
@@ -471,7 +549,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Ужгород",
+      "lat": 48.6535749,
+      "lon": 22.2657946,
+      "osm_id": "node/2360602921",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Vyšné Nemecké",
+      "lat": 48.6557114,
+      "lon": 22.2646981,
+      "osm_id": "node/420441123",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 251
   },
   {
     "id": "ua-hu-01",
@@ -662,7 +759,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Лужанка",
+      "lat": 48.1655656,
+      "lon": 22.5740815,
+      "osm_id": "node/4018646318",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Лужанка - митний пост"
+    },
+    "side_b": {
+      "name": "Beregsurány",
+      "lat": 48.164561,
+      "lon": 22.5703707,
+      "osm_id": "node/5180566379",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 297
   },
   {
     "id": "ua-hu-05",
@@ -791,7 +908,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Дякове",
+      "lat": 47.9990538,
+      "lon": 23.0019643,
+      "osm_id": "node/12478678748",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Halmeu",
+      "lat": 47.9922581,
+      "lon": 23.0034833,
+      "osm_id": "node/6945031664",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 764
   },
   {
     "id": "ua-ro-02",
@@ -834,7 +970,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Солотвино",
+      "lat": 47.9406996,
+      "lon": 23.8742709,
+      "osm_id": "node/4524881642",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Sighetu Marmației",
+      "lat": 47.9386181,
+      "lon": 23.8771551,
+      "osm_id": "node/4524889476",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Punctul de Trecere a Frontierei Sighetu Marmației"
+    },
+    "side_pair_distance_m": 316
   },
   {
     "id": "ua-ro-03",
@@ -878,7 +1034,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Красноїльськ",
+      "lat": 47.9485475,
+      "lon": 25.6206845,
+      "osm_id": "node/10180074821",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Vicovu de Sus",
+      "lat": 47.9467994,
+      "lon": 25.6209039,
+      "osm_id": "way/1185087127",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 195
   },
   {
     "id": "ua-ro-04",
@@ -921,7 +1096,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Порубне",
+      "lat": 47.9890617,
+      "lon": 26.0604985,
+      "osm_id": "node/2386542246",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Siret",
+      "lat": 47.986343,
+      "lon": 26.0622666,
+      "osm_id": "node/3019220234",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 330
   },
   {
     "id": "ua-ro-05",
@@ -1007,7 +1201,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Мамалига",
+      "lat": 48.2646114,
+      "lon": 26.6229752,
+      "osm_id": "node/277009518",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Criva",
+      "lat": 48.2656383,
+      "lon": 26.6266724,
+      "osm_id": "node/2634781244",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 297
   },
   {
     "id": "ua-md-02",
@@ -1179,7 +1392,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Россошани",
+      "lat": 48.3775937,
+      "lon": 27.0440781,
+      "osm_id": "node/2484143568",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "КПП Россошани"
+    },
+    "side_b": {
+      "name": "Briceni",
+      "lat": 48.3758418,
+      "lon": 27.0477746,
+      "osm_id": "node/2603089747",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 335
   },
   {
     "id": "ua-md-06",
@@ -1308,7 +1541,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Сокиряни",
+      "lat": 48.438475,
+      "lon": 27.4616794,
+      "osm_id": "node/653290079",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Ocnița",
+      "lat": 48.4382108,
+      "lon": 27.4633516,
+      "osm_id": "way/745260404",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 127
   },
   {
     "id": "ua-md-09",
@@ -1351,7 +1603,27 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Могилів-Подільський",
+      "lat": 48.444624,
+      "lon": 27.7912106,
+      "osm_id": "node/9743746518",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "ПП \"Могилів-Подільський\""
+    },
+    "side_b": {
+      "name": "Otaci",
+      "lat": 48.4430214,
+      "lon": 27.7886394,
+      "osm_id": "node/9743746484",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 260
   },
   {
     "id": "ua-md-10",
@@ -1566,7 +1838,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Серпневе",
+      "lat": 46.3174405,
+      "lon": 29.0037324,
+      "osm_id": "node/6813999265",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Basarabeasca",
+      "lat": 46.3209315,
+      "lon": 28.9963891,
+      "osm_id": "node/8486997579",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 685
   },
   {
     "id": "ua-md-15",
@@ -1738,7 +2029,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Табаки",
+      "lat": 45.7266413,
+      "lon": 28.583557,
+      "osm_id": "node/1874211173",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Mirnoe",
+      "lat": 45.7296734,
+      "lon": 28.5831374,
+      "osm_id": "node/628034970",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 339
   },
   {
     "id": "ua-md-19",

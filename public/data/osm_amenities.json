@@ -1,9 +1,78 @@
 {
-  "generated_at": "2026-12-17T15:33:39Z",
+  "generated_at": "2026-12-17T15:36:41Z",
   "source": "osm_odbl",
   "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
   "note": "Згенеровано scripts/discover_osm_data.py з реальної геометрії OpenStreetMap; verified: false — уточнюйте на місці.",
   "items": [
+    {
+      "id": "df-way-1472466782",
+      "checkpoint_slug": "diakove-halmeu",
+      "kind": "duty_free",
+      "side": "ua",
+      "side_evidence": "osm_area",
+      "distance_m": 107,
+      "lat": 47.998104,
+      "lon": 23.0017182,
+      "osm_id": "way/1472466782",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free Shop",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              23.001686,
+              47.9981766
+            ],
+            [
+              23.0017674,
+              47.9981752
+            ],
+            [
+              23.0017662,
+              47.9981409
+            ],
+            [
+              23.0017808,
+              47.9981406
+            ],
+            [
+              23.0017779,
+              47.9980613
+            ],
+            [
+              23.0017632,
+              47.9980615
+            ],
+            [
+              23.0017629,
+              47.9980531
+            ],
+            [
+              23.0017091,
+              47.998054
+            ],
+            [
+              23.0016004,
+              47.9980559
+            ],
+            [
+              23.0016025,
+              47.9981131
+            ],
+            [
+              23.0016836,
+              47.9981117
+            ],
+            [
+              23.001686,
+              47.9981766
+            ]
+          ]
+        ]
+      }
+    },
     {
       "id": "df-node-4833175726",
       "checkpoint_slug": "kosyno-barabas",
@@ -17,6 +86,141 @@
       "source": "osm_odbl",
       "verified": false,
       "name": "Duty Free"
+    },
+    {
+      "id": "df-way-253460615",
+      "checkpoint_slug": "krakivets-korczowa",
+      "kind": "duty_free",
+      "side": "ua",
+      "side_evidence": "osm_area",
+      "distance_m": 92,
+      "lat": 49.9555908,
+      "lon": 23.1157931,
+      "osm_id": "way/253460615",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty free",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              23.1155919,
+              49.9555409
+            ],
+            [
+              23.1158491,
+              49.9556929
+            ],
+            [
+              23.1159188,
+              49.9556468
+            ],
+            [
+              23.1159119,
+              49.9556006
+            ],
+            [
+              23.1156936,
+              49.9554729
+            ],
+            [
+              23.1155919,
+              49.9555409
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "df-node-5176924927",
+      "checkpoint_slug": "luzhanka-beregsurany",
+      "kind": "duty_free",
+      "side": "neighbor",
+      "side_evidence": "osm_area",
+      "distance_m": 470,
+      "lat": 48.1627933,
+      "lon": 22.5646199,
+      "osm_id": "node/5176924927",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free",
+      "hours": "24/7"
+    },
+    {
+      "id": "df-way-231309998",
+      "checkpoint_slug": "shehyni-medyka",
+      "kind": "duty_free",
+      "side": "ua",
+      "side_evidence": "osm_area",
+      "distance_m": 45,
+      "lat": 49.7991321,
+      "lon": 22.9494298,
+      "osm_id": "way/231309998",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty-Free",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              22.9495108,
+              49.7992247
+            ],
+            [
+              22.9495074,
+              49.7992027
+            ],
+            [
+              22.9495638,
+              49.7991991
+            ],
+            [
+              22.949548,
+              49.7990969
+            ],
+            [
+              22.9494916,
+              49.7991006
+            ],
+            [
+              22.9494784,
+              49.799015
+            ],
+            [
+              22.949289,
+              49.7990272
+            ],
+            [
+              22.9492271,
+              49.7990816
+            ],
+            [
+              22.9492517,
+              49.7992414
+            ],
+            [
+              22.9495108,
+              49.7992247
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "df-node-5952689885",
+      "checkpoint_slug": "uzhhorod-vysne-nemecke",
+      "kind": "duty_free",
+      "side": "ua",
+      "side_evidence": "osm_area",
+      "distance_m": 118,
+      "lat": 48.6546667,
+      "lon": 22.2657981,
+      "osm_id": "node/5952689885",
+      "source": "osm_odbl",
+      "verified": false,
+      "name": "Duty Free Україна"
     }
   ]
 }

@@ -1,8 +1,140 @@
 {
-  "generated_at": "2026-12-17T15:33:39Z",
+  "generated_at": "2026-12-17T15:36:41Z",
   "source": "osm_odbl",
   "radius_m": 3500,
   "pairs_proposed": [
+    {
+      "slug": "ustyluh-zosin",
+      "side_a": {
+        "name": "Устилуг",
+        "lat": 50.8562435,
+        "lon": 24.1434783,
+        "osm_id": "node/5137110923",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Zosin",
+        "lat": 50.8593956,
+        "lon": 24.1360285,
+        "osm_id": "node/5135908168",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "Zosin (UE, EOG, CH)"
+      },
+      "side_pair_distance_m": 630,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "krakivets-korczowa",
+      "side_a": {
+        "name": "Краківець",
+        "lat": 49.9548393,
+        "lon": 23.1163408,
+        "osm_id": "node/13829703949",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "Краковець"
+      },
+      "side_b": {
+        "name": "Korczowa",
+        "lat": 49.9549366,
+        "lon": 23.112332,
+        "osm_id": "node/13829703965",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 287,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "shehyni-medyka",
+      "side_a": {
+        "name": "Шегині",
+        "lat": 49.8002481,
+        "lon": 22.9508289,
+        "osm_id": "node/4588711265",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Medyka",
+        "lat": 49.8000832,
+        "lon": 22.9481004,
+        "osm_id": "node/6734000613",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 197,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "malyi-bereznyi-ubla",
+      "side_a": {
+        "name": "Малий Березний",
+        "lat": 48.8838713,
+        "lon": 22.4206705,
+        "osm_id": "node/2896592643",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Ubľa",
+        "lat": 48.884365,
+        "lon": 22.4197866,
+        "osm_id": "node/2780960774",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 85,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "uzhhorod-vysne-nemecke",
+      "side_a": {
+        "name": "Ужгород",
+        "lat": 48.6535749,
+        "lon": 22.2657946,
+        "osm_id": "node/2360602921",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Vyšné Nemecké",
+        "lat": 48.6557114,
+        "lon": 22.2646981,
+        "osm_id": "node/420441123",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 251,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
     {
       "slug": "kosyno-barabas",
       "side_a": {
@@ -28,24 +160,735 @@
         "side_a": "osm_area",
         "side_b": "osm_area"
       }
+    },
+    {
+      "slug": "luzhanka-beregsurany",
+      "side_a": {
+        "name": "Лужанка",
+        "lat": 48.1655656,
+        "lon": 22.5740815,
+        "osm_id": "node/4018646318",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "Лужанка - митний пост"
+      },
+      "side_b": {
+        "name": "Beregsurány",
+        "lat": 48.164561,
+        "lon": 22.5703707,
+        "osm_id": "node/5180566379",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 297,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "diakove-halmeu",
+      "side_a": {
+        "name": "Дякове",
+        "lat": 47.9990538,
+        "lon": 23.0019643,
+        "osm_id": "node/12478678748",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Halmeu",
+        "lat": 47.9922581,
+        "lon": 23.0034833,
+        "osm_id": "node/6945031664",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 764,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "solotvyno-sighetu-marmatiei",
+      "side_a": {
+        "name": "Солотвино",
+        "lat": 47.9406996,
+        "lon": 23.8742709,
+        "osm_id": "node/4524881642",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Sighetu Marmației",
+        "lat": 47.9386181,
+        "lon": 23.8771551,
+        "osm_id": "node/4524889476",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "Punctul de Trecere a Frontierei Sighetu Marmației"
+      },
+      "side_pair_distance_m": 316,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "krasnoilsk-vicovu-de-sus",
+      "side_a": {
+        "name": "Красноїльськ",
+        "lat": 47.9485475,
+        "lon": 25.6206845,
+        "osm_id": "node/10180074821",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Vicovu de Sus",
+        "lat": 47.9467994,
+        "lon": 25.6209039,
+        "osm_id": "way/1185087127",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 195,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "porubne-siret",
+      "side_a": {
+        "name": "Порубне",
+        "lat": 47.9890617,
+        "lon": 26.0604985,
+        "osm_id": "node/2386542246",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Siret",
+        "lat": 47.986343,
+        "lon": 26.0622666,
+        "osm_id": "node/3019220234",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 330,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "mamalyha-criva",
+      "side_a": {
+        "name": "Мамалига",
+        "lat": 48.2646114,
+        "lon": 26.6229752,
+        "osm_id": "node/277009518",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Criva",
+        "lat": 48.2656383,
+        "lon": 26.6266724,
+        "osm_id": "node/2634781244",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 297,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "rossoshany-briceni",
+      "side_a": {
+        "name": "Россошани",
+        "lat": 48.3775937,
+        "lon": 27.0440781,
+        "osm_id": "node/2484143568",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "КПП Россошани"
+      },
+      "side_b": {
+        "name": "Briceni",
+        "lat": 48.3758418,
+        "lon": 27.0477746,
+        "osm_id": "node/2603089747",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 335,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "sokyriany-ocnita",
+      "side_a": {
+        "name": "Сокиряни",
+        "lat": 48.438475,
+        "lon": 27.4616794,
+        "osm_id": "node/653290079",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Ocnița",
+        "lat": 48.4382108,
+        "lon": 27.4633516,
+        "osm_id": "way/745260404",
+        "coord_precision": "terminal_center",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 127,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "mohyliv-podilskyi-otaci",
+      "side_a": {
+        "name": "Могилів-Подільський",
+        "lat": 48.444624,
+        "lon": 27.7912106,
+        "osm_id": "node/9743746518",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl",
+        "local_name": "ПП \"Могилів-Подільський\""
+      },
+      "side_b": {
+        "name": "Otaci",
+        "lat": 48.4430214,
+        "lon": 27.7886394,
+        "osm_id": "node/9743746484",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 260,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "serpneve-basarabeasca",
+      "side_a": {
+        "name": "Серпневе",
+        "lat": 46.3174405,
+        "lon": 29.0037324,
+        "osm_id": "node/6813999265",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Basarabeasca",
+        "lat": 46.3209315,
+        "lon": 28.9963891,
+        "osm_id": "node/8486997579",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 685,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
+    },
+    {
+      "slug": "tabaky-mirnoe",
+      "side_a": {
+        "name": "Табаки",
+        "lat": 45.7266413,
+        "lon": 28.583557,
+        "osm_id": "node/1874211173",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_b": {
+        "name": "Mirnoe",
+        "lat": 45.7296734,
+        "lon": 28.5831374,
+        "osm_id": "node/628034970",
+        "coord_precision": "exact_osm",
+        "side_verified": false,
+        "source": "osm_odbl"
+      },
+      "side_pair_distance_m": 339,
+      "evidence": {
+        "side_a": "osm_area",
+        "side_b": "osm_area"
+      }
     }
   ],
   "review": [
     {
-      "slug": "krakivets-korczowa",
-      "title": "Краківець — Корчова",
+      "slug": "yahodyn-dorohusk",
+      "title": "Ягодин — Дорогуськ",
       "reason": "Overpass batch failed; run again",
       "candidates": []
+    },
+    {
+      "slug": "uhryniv-dolhobyczow",
+      "title": "Угринів — Долгобичув",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "rava-ruska-hrebenne",
+      "title": "Рава-Руська — Хребенне",
+      "reason": "no post with certain country UA (0 without country evidence)",
+      "anchor": {
+        "lat": 50.273385,
+        "lon": 23.589823
+      },
+      "candidates": [
+        {
+          "osm_id": "node/2870827373",
+          "kind": "post",
+          "name": null,
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 50.2745272,
+          "lon": 23.5886698,
+          "distance_to_anchor_m": 151
+        },
+        {
+          "osm_id": "node/1604264818",
+          "kind": "post",
+          "name": null,
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 50.2779012,
+          "lon": 23.5849901,
+          "distance_to_anchor_m": 608
+        },
+        {
+          "osm_id": "way/1485418632",
+          "kind": "post",
+          "name": "Kolejowe przejście graniczne Hrebenne - Rawa Ruska",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 50.2980486,
+          "lon": 23.5775722,
+          "distance_to_anchor_m": 2877,
+          "skipped": "not a road post"
+        }
+      ]
+    },
+    {
+      "slug": "hrushiv-budomierz",
+      "title": "Грушів — Будомєж",
+      "reason": "no post with certain country UA (1 without country evidence)",
+      "anchor": {
+        "lat": 50.09691,
+        "lon": 23.279222
+      },
+      "candidates": [
+        {
+          "osm_id": "node/2583954475",
+          "kind": "post",
+          "name": null,
+          "country": null,
+          "evidence": "inside both country areas",
+          "lat": 50.0969206,
+          "lon": 23.2792185,
+          "distance_to_anchor_m": 1
+        },
+        {
+          "osm_id": "way/240131987",
+          "kind": "post",
+          "name": "Przejście graniczne Budomierz-Hruszew",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 50.0959293,
+          "lon": 23.2772112,
+          "distance_to_anchor_m": 180
+        }
+      ]
+    },
+    {
+      "slug": "nyzhankovychi-malhowice",
+      "title": "Нижанковичі — Мальховіце",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "smilnytsia-kroscienko",
+      "title": "Смільниця — Кросьценко",
+      "reason": "no post with certain country UA (0 without country evidence)",
+      "anchor": {
+        "lat": 49.481089,
+        "lon": 22.701431
+      },
+      "candidates": [
+        {
+          "osm_id": "node/4589214418",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4809933,
+          "lon": 22.6982781,
+          "distance_to_anchor_m": 228
+        },
+        {
+          "osm_id": "node/4589214419",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4810629,
+          "lon": 22.6983129,
+          "distance_to_anchor_m": 225
+        },
+        {
+          "osm_id": "node/4589214420",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4811014,
+          "lon": 22.6984116,
+          "distance_to_anchor_m": 218
+        },
+        {
+          "osm_id": "node/4589214421",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4811807,
+          "lon": 22.6984766,
+          "distance_to_anchor_m": 214
+        },
+        {
+          "osm_id": "node/4589214422",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4813968,
+          "lon": 22.6986311,
+          "distance_to_anchor_m": 205
+        },
+        {
+          "osm_id": "node/4589214423",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4815983,
+          "lon": 22.6987937,
+          "distance_to_anchor_m": 199
+        },
+        {
+          "osm_id": "node/4589214424",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4816625,
+          "lon": 22.6988781,
+          "distance_to_anchor_m": 195
+        },
+        {
+          "osm_id": "node/9544942909",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4814898,
+          "lon": 22.6986816,
+          "distance_to_anchor_m": 204
+        },
+        {
+          "osm_id": "node/13585931717",
+          "kind": "post",
+          "name": "Krościenko - Smolnica",
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4815216,
+          "lon": 22.6987651,
+          "distance_to_anchor_m": 199
+        },
+        {
+          "osm_id": "way/174979068",
+          "kind": "post",
+          "name": null,
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4818139,
+          "lon": 22.6989503,
+          "distance_to_anchor_m": 197,
+          "skipped": "not a road post"
+        },
+        {
+          "osm_id": "way/321623570",
+          "kind": "post",
+          "name": null,
+          "country": "PL",
+          "evidence": "osm_area",
+          "lat": 49.4816783,
+          "lon": 22.6990528,
+          "distance_to_anchor_m": 184
+        }
+      ]
     },
     {
       "slug": "chop-zahony",
       "title": "Чоп (Тиса) — Захонь",
       "reason": "Overpass batch failed; run again",
       "candidates": []
+    },
+    {
+      "slug": "dzvinkove-lonya",
+      "title": "Дзвінкове — Лонья",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "vylok-tiszabecs",
+      "title": "Вилок — Тісабеч",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "velyka-palad-nagyhodos",
+      "title": "Велика Паладь — Надьгодош",
+      "reason": "no post with certain country UA (0 without country evidence)",
+      "anchor": {
+        "lat": 47.979175,
+        "lon": 22.864197
+      },
+      "candidates": [
+        {
+          "osm_id": "way/1376426567",
+          "kind": "post",
+          "name": null,
+          "country": "HU",
+          "evidence": "osm_area",
+          "lat": 47.9780152,
+          "lon": 22.8626726,
+          "distance_to_anchor_m": 172
+        }
+      ]
+    },
+    {
+      "slug": "diakivtsi-racovat",
+      "title": "Дяківці — Раковець",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "podvirivka-lipcani",
+      "title": "Подвір'ївка — Липкань",
+      "reason": "no border_control / customs element in OSM near the checkpoint",
+      "anchor": {
+        "lat": 48.292403,
+        "lon": 26.792853
+      },
+      "candidates": []
+    },
+    {
+      "slug": "zelena-medveja",
+      "title": "Зелена — Медвеже",
+      "reason": "no border_control / customs element in OSM near the checkpoint",
+      "anchor": {
+        "lat": 48.357401,
+        "lon": 26.760838
+      },
+      "candidates": []
+    },
+    {
+      "slug": "kelmentsi-larga",
+      "title": "Кельменці — Ларга",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "vashkivtsi-grimancauti",
+      "title": "Вашківці — Гріменкеуць",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "sokyriany-clocusna",
+      "title": "Сокиряни — Клокушна",
+      "reason": "no post with certain country MD (0 without country evidence)",
+      "anchor": {
+        "lat": 48.433654,
+        "lon": 27.377384
+      },
+      "candidates": [
+        {
+          "osm_id": "way/823468288",
+          "kind": "post",
+          "name": null,
+          "country": "UA",
+          "evidence": "osm_area",
+          "lat": 48.4332359,
+          "lon": 27.3759279,
+          "distance_to_anchor_m": 117
+        }
+      ]
+    },
+    {
+      "slug": "bronnytsia-unguri",
+      "title": "Бронниця — Унгурь",
+      "reason": "no post with certain country MD (0 without country evidence)",
+      "anchor": {
+        "lat": 48.400406,
+        "lon": 27.881868
+      },
+      "candidates": [
+        {
+          "osm_id": "node/1252140967",
+          "kind": "post",
+          "name": "ПП \"Бронниця\"",
+          "country": "UA",
+          "evidence": "osm_area",
+          "lat": 48.3996403,
+          "lon": 27.8789949,
+          "distance_to_anchor_m": 229
+        }
+      ]
+    },
+    {
+      "slug": "maiaky-udobne-palanca",
+      "title": "Маяки-Удобне — Паланка",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "starokozache-tudora",
+      "title": "Старокозаче — Тудора",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "lisne-saiti",
+      "title": "Лісне — Сеіць",
+      "reason": "no border_control / customs element in OSM near the checkpoint",
+      "anchor": {
+        "lat": 46.489898,
+        "lon": 29.359314
+      },
+      "candidates": []
+    },
+    {
+      "slug": "maloiaroslavets-pershyi-ceadir-lunga",
+      "title": "Малоярославець Перший — Чадир-Лунга",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "novi-troiany-ceadir-lunga",
+      "title": "Нові Трояни — Чадир-Лунга",
+      "reason": "no post with certain country UA (0 without country evidence)",
+      "anchor": {
+        "lat": 45.981232,
+        "lon": 28.843326
+      },
+      "candidates": [
+        {
+          "osm_id": "node/322817130",
+          "kind": "post",
+          "name": null,
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 45.9819703,
+          "lon": 28.844195,
+          "distance_to_anchor_m": 106
+        }
+      ]
+    },
+    {
+      "slug": "zaliznychne-cairaclia",
+      "title": "Залізничне — Кайраклія",
+      "reason": "no post with certain country UA (0 without country evidence)",
+      "anchor": {
+        "lat": 45.76566,
+        "lon": 28.617928
+      },
+      "candidates": [
+        {
+          "osm_id": "node/974099267",
+          "kind": "post",
+          "name": null,
+          "country": "MD",
+          "evidence": "osm_area",
+          "lat": 45.7669146,
+          "lon": 28.6184493,
+          "distance_to_anchor_m": 145
+        }
+      ]
+    },
+    {
+      "slug": "vynohradivka-vulcanesti",
+      "title": "Виноградівка — Вулкенєшть",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "dolynske-cismichioi",
+      "title": "Долинське — Чишмікіой",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
+    },
+    {
+      "slug": "reni-giurgiulesti",
+      "title": "Рені — Джюрджюлешть",
+      "reason": "Overpass batch failed; run again",
+      "candidates": []
     }
   ],
   "missing": [
-    "krakivets-korczowa",
-    "chop-zahony"
+    "yahodyn-dorohusk",
+    "uhryniv-dolhobyczow",
+    "nyzhankovychi-malhowice",
+    "chop-zahony",
+    "dzvinkove-lonya",
+    "vylok-tiszabecs",
+    "diakivtsi-racovat",
+    "kelmentsi-larga",
+    "vashkivtsi-grimancauti",
+    "maiaky-udobne-palanca",
+    "starokozache-tudora",
+    "maloiaroslavets-pershyi-ceadir-lunga",
+    "vynohradivka-vulcanesti",
+    "dolynske-cismichioi",
+    "reni-giurgiulesti"
   ]
 }
