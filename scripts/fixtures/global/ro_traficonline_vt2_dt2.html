@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><title>Trafic Online - Politia de Frontiera</title></head><body>
+<!-- Global-adapter fixture (SYNTHETIC additions). Base: layout of https://www.politiadefrontiera.ro/ro/traficonline/?vt=2&dt=2 as seen on 16.12.2026 (marker script only; values from that evening, trimmed to a few crossings; for vt=2 the last «Trafic suspendat temporar» marker is synthetic, to test that case) -->
+<script type="text/javascript">
+var markers = [
+		{
+		"title": 'Giurgiu',
+		"lat": '',
+		"lng": '',
+				"description": '<span class="iwrow"><strong>Giurgiu</strong></span><span class="iwrow iws iw_green"><i class="fa fa-truck"></i> Timp de așteptare 3 ore</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span>',
+		"marker_color": 'green'
+	},
+		{
+		"title": 'Jimbolia',
+		"lat": '',
+		"lng": '',
+				"description": '<span class="iwrow"><strong>Jimbolia</strong></span><span class="iwrow iws iw_green"><i class="fa fa-truck"></i> Timp de așteptare 25 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span>',
+		"marker_color": 'green'
+	},
+		{
+		"title": 'Borș',
+		"lat": '',
+		"lng": '',
+				"description": '<span class="iwrow"><strong>Borș</strong></span><span class="iwrow iws iw_green"><i class="fa fa-truck"></i> Timp de așteptare 1 oră 30 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span>',
+		"marker_color": 'green'
+	},
+		{
+		"title": 'Sculeni',
+		"lat": '',
+		"lng": '',
+				"description": '<span class="iwrow"><strong>Sculeni</strong></span><span class="iwrow iws iw_black"><i class="fa fa-truck"></i> Trafic suspendat temporar</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span>',
+		"marker_color": 'black'
+	},
+		{
+		"title": 'Localitate Necunoscută',
+		"lat": '',
+		"lng": '',
+				"description": '<span class="iwrow"><strong>Localitate Necunoscută</strong></span><span class="iwrow iws iw_green"><i class="fa fa-truck"></i> Timp de așteptare 5 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span>',
+		"marker_color": 'green'
+	},
+		
+		{
+		"title": 'Albița',
+		"lat": '46.78513359',
+		"lng": '28.138904570000022',
+				"description": '<span class="iwrow"><strong>Albița</strong></span><span class="iwrow iws iw_orange"><i class="fa fa-truck"></i> Timp de așteptare 45 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span><span class="iwrow"></span><span class="iwrow hlrow"></span><span class="iwrow"><a class="iwbt1" target="_blank" href="https://www.google.ro/maps/dir//46.78513359,28.138904570000022/?hl=ro">Navigare către <i class="fa fa-external-link"></i></a></span>',
+		"marker_color": 'orange'
+	},	
+		{
+		"title": 'Halmeu',
+		"lat": '47.99218343807866',
+		"lng": '23.003118041472135',
+				"description": '<span class="iwrow"><strong>Halmeu</strong></span><span class="iwrow iws iw_orange"><i class="fa fa-truck"></i> Timp de așteptare 30 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span><span class="iwrow"></span><span class="iwrow hlrow"></span><span class="iwrow"><a class="iwbt1" target="_blank" href="https://www.google.ro/maps/dir//47.99218343807866,23.003118041472135/?hl=ro">Navigare către <i class="fa fa-external-link"></i></a></span>',
+		"marker_color": 'orange'
+	},	
+		{
+		"title": 'Isaccea',
+		"lat": '45.27',
+		"lng": '28.46',
+				"description": '<span class="iwrow"><strong>Isaccea</strong></span><span class="iwrow iws iw_red"><i class="fa fa-truck"></i> Timp de așteptare 90 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span><span class="iwrow"></span><span class="iwrow hlrow"></span><span class="iwrow"><a class="iwbt1" target="_blank" href="https://www.google.ro/maps/dir//45.27,28.46/?hl=ro">Navigare către <i class="fa fa-external-link"></i></a></span>',
+		"marker_color": 'red'
+	},	
+		{
+		"title": 'Sighetu Marmației II',
+		"lat": '47.94',
+		"lng": '23.90',
+				"description": '<span class="iwrow"><strong>Sighetu Marmației II</strong></span><span class="iwrow iws iw_green"><i class="fa fa-truck"></i> Timp de așteptare 10 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span><span class="iwrow"></span><span class="iwrow hlrow"></span><span class="iwrow"><a class="iwbt1" target="_blank" href="https://www.google.ro/maps/dir//47.94,23.90/?hl=ro">Navigare către <i class="fa fa-external-link"></i></a></span>',
+		"marker_color": 'green'
+	},	
+		{
+		"title": 'Siret',
+		"lat": '47.98636006999999',
+		"lng": '26.062595845606666',
+				"description": '<span class="iwrow"><strong>Siret</strong></span><span class="iwrow iws iw_red"><i class="fa fa-truck"></i> Timp de așteptare 120 min.</span><span class="iwrow" style="font-size:11px;color:#555">Surse info trafic: RO</span><span class="iwrow"></span><span class="iwrow hlrow"></span><span class="iwrow"><a class="iwbt1" target="_blank" href="https://www.google.ro/maps/dir//47.98636006999999,26.062595845606666/?hl=ro">Navigare către <i class="fa fa-external-link"></i></a></span>',
+		"marker_color": 'red'
+	},	
+		{
+		"title": 'Vicovu de Sus',
+		"lat": '47.93',
+		"lng": '25.68',
+				"description": '<span class="iwrow"><strong>Vicovu de Sus</strong></span><span class="iwrow iws iw_black"><i class="fa fa-truck"></i> Trafic suspendat temporar</span>',
+		"marker_color": 'black'
+	}	
+];
+</script>
+</body></html>

@@ -1,0 +1,507 @@
+{
+  "_comment": "Shared accept/reject cases for v2 observations: scripts/test_global_adapters.py (Python validator) and tests/unit/schema-v2.test.ts (Zod) must agree.",
+  "base_crossing": {
+    "id": "us-ca-070801-thousand-islands-bridge",
+    "region": "na",
+    "country_a": "US",
+    "country_b": "CA",
+    "name": "Alexandria Bay",
+    "anchor": null,
+    "vehicle_classes": [
+      "passenger"
+    ],
+    "source_ids": [
+      "us_cbp_bwt"
+    ],
+    "amenities": {
+      "duty_free": []
+    }
+  },
+  "accept": [
+    {
+      "name": "measured wait",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "status only, no number",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "status_only",
+        "wait_min": null,
+        "lanes_open": null,
+        "queue_vehicles": null,
+        "status_raw": "Lanes Closed",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "no source time",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": null,
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "upper bound",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_upper_bound",
+        "wait_min": 60,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "whole hours",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_hours",
+        "wait_min": 120,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "vehicles only",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "queue_vehicles",
+        "wait_min": null,
+        "lanes_open": 1,
+        "queue_vehicles": 40,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "trusted traveller lane",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "trusted_traveller",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "ua lane category",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "truck",
+        "lane_category": "empty_truck",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    }
+  ],
+  "reject": [
+    {
+      "name": "same country",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "CA",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "wait metric without number",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": null,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "status only with a number",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "status_only",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "x",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "status only without text",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "status_only",
+        "wait_min": null,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": null,
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "fractional hours",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_hours",
+        "wait_min": 90,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "vehicles metric without count",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "queue_vehicles",
+        "wait_min": null,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "html in status",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "<b>delay</b>",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "unknown category",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "vip",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "negative wait",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": -1,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "future observation",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T13:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "unknown licence",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "scraped"
+      }
+    },
+    {
+      "name": "lower-case country",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "ca",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "not a datetime",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "17.12.2026",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "ttl too small",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 1,
+        "license_status": "public_domain"
+      }
+    },
+    {
+      "name": "float wait",
+      "observation": {
+        "crossing_id": "us-ca-070801-thousand-islands-bridge",
+        "source_id": "us_cbp_bwt",
+        "from_country": "CA",
+        "to_country": "US",
+        "vehicle_class": "passenger",
+        "lane_category": "passenger",
+        "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+        "metric_type": "wait_minutes",
+        "wait_min": 10.5,
+        "lanes_open": 1,
+        "queue_vehicles": null,
+        "status_raw": "delay",
+        "observed_at": "2026-12-17T11:00:00Z",
+        "ingested_at": "2026-12-17T11:30:00Z",
+        "freshness_ttl_min": 120,
+        "license_status": "public_domain"
+      }
+    }
+  ]
+}

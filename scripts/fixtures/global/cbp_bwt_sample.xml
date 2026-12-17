@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC fixture in the layout of https://bwt.cbp.gov/xml/bwt.xml (structure checked 17.12.2026): values and the
+     second/third port are made up for tests, not real wait times. -->
+<border_wait_time>
+  <last_updated_date>2026-12-17</last_updated_date>
+  <last_updated_time>06:15:00</last_updated_time>
+  <number_of_ports>3</number_of_ports>
+  <port>
+    <port_number>070801</port_number>
+    <border>Canadian Border</border>
+    <port_name>Alexandria Bay</port_name>
+    <crossing_name>Thousand Islands Bridge</crossing_name>
+    <hours>24 hrs/day</hours>
+    <date>12/17/2026</date>
+    <port_status>Open</port_status>
+    <commercial_automation_type>Manual</commercial_automation_type>
+    <passenger_automation_type>Manual</passenger_automation_type>
+    <pedestrain_automation_type>Manual</pedestrain_automation_type>
+    <commercial_vehicle_lanes>
+      <maximum_lanes>3</maximum_lanes>
+      <standard_lanes>
+        <operational_status>delay</operational_status>
+        <update_time>At 6:00 am EST</update_time>
+        <delay_minutes>25</delay_minutes>
+        <lanes_open>2</lanes_open>
+      </standard_lanes>
+      <FAST_lanes>
+        <operational_status>no delay</operational_status>
+        <update_time>At 6:00 am EST</update_time>
+        <delay_minutes>0</delay_minutes>
+        <lanes_open>1</lanes_open>
+      </FAST_lanes>
+    </commercial_vehicle_lanes>
+    <passenger_vehicle_lanes>
+      <maximum_lanes>8</maximum_lanes>
+      <standard_lanes>
+        <operational_status>delay</operational_status>
+        <update_time>At 6:00 am EST</update_time>
+        <delay_minutes>10</delay_minutes>
+        <lanes_open>1</lanes_open>
+      </standard_lanes>
+      <NEXUS_SENTRI_lanes>
+        <operational_status>Lanes Closed</operational_status>
+        <update_time></update_time>
+        <delay_minutes></delay_minutes>
+        <lanes_open></lanes_open>
+      </NEXUS_SENTRI_lanes>
+      <ready_lanes>
+        <operational_status>N/A</operational_status>
+        <update_time></update_time>
+        <delay_minutes></delay_minutes>
+        <lanes_open></lanes_open>
+      </ready_lanes>
+    </passenger_vehicle_lanes>
+    <pedestrian_lanes>
+      <maximum_lanes>N/A</maximum_lanes>
+      <standard_lanes>
+        <operational_status>N/A</operational_status>
+        <update_time></update_time>
+        <delay_minutes></delay_minutes>
+        <lanes_open></lanes_open>
+      </standard_lanes>
+      <ready_lanes>
+        <operational_status>N/A</operational_status>
+        <update_time></update_time>
+        <delay_minutes></delay_minutes>
+        <lanes_open></lanes_open>
+      </ready_lanes>
+    </pedestrian_lanes>
+    <construction_notice></construction_notice>
+  </port>
+  <port>
+    <port_number>250401</port_number>
+    <border>Mexican Border</border>
+    <port_name>San Ysidro</port_name>
+    <crossing_name>San Ysidro</crossing_name>
+    <hours>24 hrs/day</hours>
+    <date>12/17/2026</date>
+    <port_status>Open</port_status>
+    <commercial_vehicle_lanes>
+      <maximum_lanes>N/A</maximum_lanes>
+      <standard_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></standard_lanes>
+      <FAST_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></FAST_lanes>
+    </commercial_vehicle_lanes>
+    <passenger_vehicle_lanes>
+      <maximum_lanes>26</maximum_lanes>
+      <standard_lanes><operational_status>delay</operational_status><update_time>At 3:00 am PST</update_time><delay_minutes>95</delay_minutes><lanes_open>18</lanes_open></standard_lanes>
+      <NEXUS_SENTRI_lanes><operational_status>delay</operational_status><update_time>At 3:00 am PST</update_time><delay_minutes>20</delay_minutes><lanes_open>4</lanes_open></NEXUS_SENTRI_lanes>
+      <ready_lanes><operational_status>delay</operational_status><update_time>At 3:00 am PST</update_time><delay_minutes>60</delay_minutes><lanes_open>4</lanes_open></ready_lanes>
+    </passenger_vehicle_lanes>
+    <pedestrian_lanes>
+      <maximum_lanes>25</maximum_lanes>
+      <standard_lanes><operational_status>delay</operational_status><update_time>At 3:00 am PST</update_time><delay_minutes>45</delay_minutes><lanes_open>10</lanes_open></standard_lanes>
+      <ready_lanes><operational_status>Update Pending</operational_status><update_time>At 2:00 am PST</update_time><delay_minutes></delay_minutes><lanes_open>2</lanes_open></ready_lanes>
+    </pedestrian_lanes>
+    <construction_notice></construction_notice>
+  </port>
+  <port>
+    <port_number>380001</port_number>
+    <border>Canadian Border</border>
+    <port_name>Detroit</port_name>
+    <crossing_name>Ambassador Bridge</crossing_name>
+    <hours>24 hrs/day</hours>
+    <date>12/17/2026</date>
+    <port_status>Closed</port_status>
+    <commercial_vehicle_lanes>
+      <maximum_lanes>12</maximum_lanes>
+      <standard_lanes><operational_status>Lanes Closed</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></standard_lanes>
+      <FAST_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></FAST_lanes>
+    </commercial_vehicle_lanes>
+    <passenger_vehicle_lanes>
+      <maximum_lanes>8</maximum_lanes>
+      <standard_lanes><operational_status>delay</operational_status><update_time>At 6:00 am EST</update_time><delay_minutes>abc</delay_minutes><lanes_open>3</lanes_open></standard_lanes>
+      <NEXUS_SENTRI_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></NEXUS_SENTRI_lanes>
+      <ready_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></ready_lanes>
+    </passenger_vehicle_lanes>
+    <pedestrian_lanes>
+      <maximum_lanes>N/A</maximum_lanes>
+      <standard_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></standard_lanes>
+      <ready_lanes><operational_status>N/A</operational_status><update_time></update_time><delay_minutes></delay_minutes><lanes_open></lanes_open></ready_lanes>
+    </pedestrian_lanes>
+  </port>
+</border_wait_time>

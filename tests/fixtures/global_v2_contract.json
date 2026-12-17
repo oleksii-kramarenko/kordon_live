@@ -1,0 +1,964 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-17T11:30:00Z",
+  "crossings": [
+    {
+      "id": "us-ca-070801-thousand-islands-bridge",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Alexandria Bay – Thousand Islands Bridge",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "us_cbp_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "hours": "24 hrs/day"
+    },
+    {
+      "id": "us-mx-250401-san-ysidro",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "MX",
+      "name": "San Ysidro",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "pedestrian"
+      ],
+      "source_ids": [
+        "us_cbp_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "hours": "24 hrs/day"
+    },
+    {
+      "id": "us-ca-380001-ambassador-bridge",
+      "region": "na",
+      "country_a": "US",
+      "country_b": "CA",
+      "name": "Detroit – Ambassador Bridge",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "us_cbp_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "hours": "24 hrs/day"
+    },
+    {
+      "id": "ca-us-lansdowne-thousand-islands-bridge",
+      "region": "na",
+      "country_a": "CA",
+      "country_b": "US",
+      "name": "Lansdowne – Thousand Islands Bridge",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ca_cbsa_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      }
+    },
+    {
+      "id": "ca-us-windsor-ambassador-bridge",
+      "region": "na",
+      "country_a": "CA",
+      "country_b": "US",
+      "name": "Windsor – Ambassador Bridge",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ca_cbsa_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      }
+    },
+    {
+      "id": "ca-us-douglas-pacific-highway",
+      "region": "na",
+      "country_a": "CA",
+      "country_b": "US",
+      "name": "Douglas – Pacific Highway",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger"
+      ],
+      "source_ids": [
+        "ca_cbsa_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      }
+    },
+    {
+      "id": "ca-us-emerson-west-lynne",
+      "region": "na",
+      "country_a": "CA",
+      "country_b": "US",
+      "name": "Emerson – West Lynne",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ca_cbsa_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      }
+    },
+    {
+      "id": "ca-us-st-stephen-ferry-point",
+      "region": "na",
+      "country_a": "CA",
+      "country_b": "US",
+      "name": "St. Stephen – Ferry Point",
+      "anchor": null,
+      "vehicle_classes": [
+        "truck"
+      ],
+      "source_ids": [
+        "ca_cbsa_bwt"
+      ],
+      "amenities": {
+        "duty_free": []
+      }
+    },
+    {
+      "id": "ro-bg-giurgiu",
+      "region": "eu",
+      "country_a": "RO",
+      "country_b": "BG",
+      "name": "Giurgiu",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "local_names": {
+        "RO": "Giurgiu"
+      }
+    },
+    {
+      "id": "ro-rs-jimbolia",
+      "region": "eu",
+      "country_a": "RO",
+      "country_b": "RS",
+      "name": "Jimbolia",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "local_names": {
+        "RO": "Jimbolia"
+      }
+    },
+    {
+      "id": "ro-hu-bors",
+      "region": "eu",
+      "country_a": "RO",
+      "country_b": "HU",
+      "name": "Borș",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "local_names": {
+        "RO": "Borș"
+      }
+    },
+    {
+      "id": "ro-md-sculeni",
+      "region": "eu",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Sculeni",
+      "anchor": null,
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "local_names": {
+        "RO": "Sculeni"
+      }
+    },
+    {
+      "id": "ro-md-albita",
+      "region": "eu",
+      "country_a": "RO",
+      "country_b": "MD",
+      "name": "Albița",
+      "anchor": {
+        "lat": 46.785134,
+        "lon": 28.138905,
+        "precision": "source_feed"
+      },
+      "vehicle_classes": [
+        "passenger",
+        "truck"
+      ],
+      "source_ids": [
+        "ro_traficonline_ext"
+      ],
+      "amenities": {
+        "duty_free": []
+      },
+      "local_names": {
+        "RO": "Albița"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "crossing_id": "us-ca-070801-thousand-islands-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "commercial_vehicle_lanes / standard_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 25,
+      "lanes_open": 2,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-ca-070801-thousand-islands-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "truck",
+      "lane_category": "fast_commercial",
+      "lane_label_raw": "commercial_vehicle_lanes / FAST_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 0,
+      "lanes_open": 1,
+      "queue_vehicles": null,
+      "status_raw": "no delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-ca-070801-thousand-islands-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 10,
+      "lanes_open": 1,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-ca-070801-thousand-islands-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "trusted_traveller",
+      "lane_label_raw": "passenger_vehicle_lanes / NEXUS_SENTRI_lanes",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Lanes Closed",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-mx-250401-san-ysidro",
+      "source_id": "us_cbp_bwt",
+      "from_country": "MX",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 95,
+      "lanes_open": 18,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-mx-250401-san-ysidro",
+      "source_id": "us_cbp_bwt",
+      "from_country": "MX",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "trusted_traveller",
+      "lane_label_raw": "passenger_vehicle_lanes / NEXUS_SENTRI_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 20,
+      "lanes_open": 4,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-mx-250401-san-ysidro",
+      "source_id": "us_cbp_bwt",
+      "from_country": "MX",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "ready_lane",
+      "lane_label_raw": "passenger_vehicle_lanes / ready_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 60,
+      "lanes_open": 4,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-mx-250401-san-ysidro",
+      "source_id": "us_cbp_bwt",
+      "from_country": "MX",
+      "to_country": "US",
+      "vehicle_class": "pedestrian",
+      "lane_category": "pedestrian",
+      "lane_label_raw": "pedestrian_lanes / standard_lanes",
+      "metric_type": "wait_minutes",
+      "wait_min": 45,
+      "lanes_open": 10,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-mx-250401-san-ysidro",
+      "source_id": "us_cbp_bwt",
+      "from_country": "MX",
+      "to_country": "US",
+      "vehicle_class": "pedestrian",
+      "lane_category": "ready_lane",
+      "lane_label_raw": "pedestrian_lanes / ready_lanes",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": 2,
+      "queue_vehicles": null,
+      "status_raw": "Update Pending",
+      "observed_at": "2026-12-17T10:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-ca-380001-ambassador-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "commercial_vehicle_lanes / standard_lanes",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Lanes Closed",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "us-ca-380001-ambassador-bridge",
+      "source_id": "us_cbp_bwt",
+      "from_country": "CA",
+      "to_country": "US",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "passenger_vehicle_lanes / standard_lanes",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": 3,
+      "queue_vehicles": null,
+      "status_raw": "delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_domain"
+    },
+    {
+      "crossing_id": "ca-us-lansdowne-thousand-islands-bridge",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Travellers Flow",
+      "metric_type": "wait_minutes",
+      "wait_min": 10,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "10 minutes",
+      "observed_at": "2026-12-17T11:05:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-lansdowne-thousand-islands-bridge",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Commercial Flow",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "No delay",
+      "observed_at": "2026-12-17T11:05:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-windsor-ambassador-bridge",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Travellers Flow",
+      "metric_type": "wait_minutes",
+      "wait_min": 65,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "1 hour 5 minutes",
+      "observed_at": "2026-12-17T11:05:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-windsor-ambassador-bridge",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Commercial Flow",
+      "metric_type": "wait_minutes",
+      "wait_min": 25,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "25 minutes",
+      "observed_at": "2026-12-17T11:05:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-douglas-pacific-highway",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Travellers Flow",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Closed",
+      "observed_at": "2026-12-17T11:10:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-emerson-west-lynne",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Travellers Flow",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "No delay",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-emerson-west-lynne",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Commercial Flow",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Temporarily closed",
+      "observed_at": "2026-12-17T11:00:00Z",
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ca-us-st-stephen-ferry-point",
+      "source_id": "ca_cbsa_bwt",
+      "from_country": "US",
+      "to_country": "CA",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Commercial Flow",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "abc",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "open_licence"
+    },
+    {
+      "crossing_id": "ro-bg-giurgiu",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "BG",
+      "to_country": "RO",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Giurgiu vt=1 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 40,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-rs-jimbolia",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RS",
+      "to_country": "RO",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Jimbolia vt=1 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 10,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-hu-bors",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "HU",
+      "to_country": "RO",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Borș vt=1 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 15,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-sculeni",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "MD",
+      "to_country": "RO",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Sculeni vt=1 dt=1",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Trafic suspendat temporar",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-albita",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "MD",
+      "to_country": "RO",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Albița vt=1 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 26,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-bg-giurgiu",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "BG",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Giurgiu vt=1 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 40,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-rs-jimbolia",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "RS",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Jimbolia vt=1 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 10,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-hu-bors",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "HU",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Borș vt=1 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 15,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-sculeni",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "MD",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Sculeni vt=1 dt=2",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Trafic suspendat temporar",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-albita",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "MD",
+      "vehicle_class": "passenger",
+      "lane_category": "passenger",
+      "lane_label_raw": "Albița vt=1 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 20,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-bg-giurgiu",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "BG",
+      "to_country": "RO",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Giurgiu vt=2 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 180,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-rs-jimbolia",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RS",
+      "to_country": "RO",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Jimbolia vt=2 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 25,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-hu-bors",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "HU",
+      "to_country": "RO",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Borș vt=2 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 90,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-sculeni",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "MD",
+      "to_country": "RO",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Sculeni vt=2 dt=1",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Trafic suspendat temporar",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-albita",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "MD",
+      "to_country": "RO",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Albița vt=2 dt=1",
+      "metric_type": "wait_minutes",
+      "wait_min": 60,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-bg-giurgiu",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "BG",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Giurgiu vt=2 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 180,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-rs-jimbolia",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "RS",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Jimbolia vt=2 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 25,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-hu-bors",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "HU",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Borș vt=2 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 90,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-sculeni",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "MD",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Sculeni vt=2 dt=2",
+      "metric_type": "status_only",
+      "wait_min": null,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": "Trafic suspendat temporar",
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    },
+    {
+      "crossing_id": "ro-md-albita",
+      "source_id": "ro_traficonline_ext",
+      "from_country": "RO",
+      "to_country": "MD",
+      "vehicle_class": "truck",
+      "lane_category": "loaded_truck",
+      "lane_label_raw": "Albița vt=2 dt=2",
+      "metric_type": "wait_minutes",
+      "wait_min": 45,
+      "lanes_open": null,
+      "queue_vehicles": null,
+      "status_raw": null,
+      "observed_at": null,
+      "ingested_at": "2026-12-17T11:30:00Z",
+      "freshness_ttl_min": 120,
+      "license_status": "public_page"
+    }
+  ]
+}
