@@ -12,6 +12,7 @@ import {
   osmAmenitiesSchema,
   partnersSchema,
   publicHistorySchema,
+  regionsSchema,
 } from '../src/lib/schemas.ts';
 import { distanceKm } from '../src/lib/geo.ts';
 import { GUIDES } from '../src/lib/guides.ts';
@@ -147,6 +148,15 @@ if (partners) {
   const expired = ads.filter((a) => !a.hidden && a.active_until < today);
   if (expired.length) warnings.push(`partners.json: expired (not shown, can be removed): ${expired.map((a) => a.id).join(', ')}`);
 }
+
+// Regions (src/data/regions.json): schema, active region; the Ukrainian region must list exactly the 5 corridors.
+const regions = parse(regionsSchema, read('src/data/regions.json'), 'regions.json');
+const activeRegion = regions?.regions[regions.active];
+if (activeRegion?.country === 'UA') {
+  const want = [...new Set(checkpoints.map((c) => c.country_to))].sort().join(',');
+  if ([...activeRegion.destinations].sort().join(',') !== want) fail(`regions.json: ua destinations must be ${want}`);
+}
+if (activeRegion?.native_corridor_ads) console.warn('regions.json: native_corridor_ads is ON for the active region');
 
 // «Довідник водія»: every page in src/pages/guides has a registry entry (sitemap, index) and fits the SEO limits.
 const guidePages = readdirSync(new URL('../src/pages/guides/', import.meta.url))

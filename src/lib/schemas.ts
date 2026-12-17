@@ -304,3 +304,27 @@ export type LiveSourceStatus = z.infer<typeof liveSourceSchema>;
 export type CheckpointAd = z.infer<typeof checkpointAdSchema>;
 export type PartnersConfig = z.infer<typeof partnersSchema>;
 export type AdsConfig = z.infer<typeof adsConfigSchema>;
+
+// ---------- Regions (src/data/regions.json, read in the browser by src/lib/regions.ts) ----------
+
+const regionIso2 = z.string().regex(/^[A-Z]{2}$/);
+const lngLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
+const dirLabel = z.object({ arrow: z.string().min(3).max(20), text: z.string().min(3).max(40), chip: z.string().min(3).max(40) });
+
+export const regionSchema = z.object({
+  country: regionIso2,
+  name_ua: z.string().min(2),
+  name_genitive_ua: z.string().min(2),
+  lang: z.string().regex(/^[a-z]{2}$/),
+  address_country: regionIso2,
+  contained_in_ua: z.string().min(2),
+  destinations: z.array(regionIso2).min(1),
+  direction: z.object({ exit: dirLabel, entry: dirLabel }),
+  map: z.object({ overview: z.tuple([lngLat, lngLat]), max_bounds: z.tuple([lngLat, lngLat]) }),
+  /** Hook for a native ad block per corridor («from → to»). Off by default: nothing renders while false. */
+  native_corridor_ads: z.boolean(),
+});
+
+export const regionsSchema = z
+  .object({ active: z.string().regex(/^[a-z]{2,8}$/), regions: z.record(z.string(), regionSchema) })
+  .refine((r) => r.active in r.regions, 'active region must exist');

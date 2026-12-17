@@ -335,6 +335,15 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 
 `src/scripts/map-layers.ts` (головна й превʼю на сторінках КПП/коридорів): до zoom 8,5 — кластери й кольорові маркери з білим контуром і тінню; 8,5–11 — «пігулки» зі статус-крапкою, двосторонньою назвою й коротким очікуванням (`· DF`, якщо поруч є Duty Free); від 11 — два точні піни `UA · Косино` / `HU · Barabás` із пунктирною лінією (якщо обидві сторони є) або пігулка `UA: … ↔ HU: …`. Перемикач «Duty Free на карті»: значок DF від zoom 9,5, полігони від 11,5, попап із назвою, боком, годинами й приміткою «Дані OpenStreetMap — уточнюйте на місці».
 
+## Глобальні дані (схема v2) і регіони
+
+- **Схема v2** — `src/lib/schema-v2.ts` (Zod), опис — `docs/UNIVERSAL_BORDER_SCHEMA.md`, аудит джерел — `docs/GLOBAL_DATA_SOURCES_AUDIT.md`. Не замінює `schemas.ts`; міжнародні переходи живуть лише в `data/global/` і не потрапляють у `checkpoints.json`, `live_status.json` чи ТОП-3.
+- **Реєстр джерел** — `data/global/sources_registry.json` (підкатегорії, ліцензія, стан адаптера).
+- **Адаптери** (`scripts/adapters_global/`, лише ручний запуск, без розкладу): `cbp_bwt.py` (США, CBP XML/JSON), `cbsa_bwt.py` (Канада, CSV), `ro_extended.py` (Румунія → MD/BG/RS/HU). Приклад: `python3 scripts/adapters_global/cbp_bwt.py --offline scripts/fixtures/global/cbp_bwt_sample.xml`.
+- **Контракт Python ↔ Vitest**: `python3 scripts/validate_global_v2.py --contract` (після свідомої зміни — `--write-contract`), тести — `python3 -m unittest scripts/test_global_adapters.py` і `tests/unit/schema-v2.test.ts`.
+- **Регіон сайту** — `src/data/regions.json` (`active: "ua"`): підписи напрямків, країна для JSON-LD, межі карти, перелік країн «Куди». Перевіряється в `npm run validate`.
+- **«Звідки → Куди»** на головній: `src/scripts/route-switcher.ts` + `src/lib/geoCountry.ts` (вибір користувача з localStorage → `PUBLIC_GEO_API`, лише якщо задано під час збірки; на статичному сайті запиту немає → мова й часовий пояс браузера). Без автоперенаправлень, HTML однаковий для всіх. Хук нативного блоку реклами коридору вимкнено (`native_corridor_ads: false`).
+
 ## Налаштування Vercel
 
 1. **Імпорт проєкту.** Vercel → Add New → Project → репозиторій `kordon_live`. Налаштування збірки підхоплюються з `vercel.json`: `framework: astro`, `buildCommand: npm run build`, `outputDirectory: dist`, `cleanUrls: true`, `trailingSlash: false`. Версія Node — 22.x (Settings → Build and Deployment → Node.js Version).

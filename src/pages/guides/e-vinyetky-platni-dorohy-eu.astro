@@ -1,0 +1,130 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import Checklist from '../../components/guides/Checklist.astro';
+import Callout from '../../components/guides/Callout.astro';
+import MapCta from '../../components/guides/MapCta.astro';
+import { CPA_DISCLOSURE, VIGNETTE, cpaLinkProps } from '../../lib/partners.ts';
+
+/** utm_campaign of the CPA buttons on this guide. Links come from src/data/partners.json (global_cpa.vignette). */
+const CAMPAIGN = 'guide-vinyetky';
+// No prices, validity periods or fines on purpose: each country sets and changes them. Only official portals are linked.
+
+const rows = [
+  {
+    slug: 'ua-pl',
+    country: 'Польща',
+    code: 'PL' as const,
+    how: 'Віньєтки немає. Платні лише окремі ділянки автомагістралей: частина оплачується через систему e-TOLL, частина — на пунктах оплати операторів. Для вантажних понад 3,5 т платна значно ширша мережа доріг.',
+  },
+  {
+    slug: 'ua-sk',
+    country: 'Словаччина',
+    code: 'SK' as const,
+    how: 'Електронна віньєтка для автомагістралей і швидкісних доріг для легкових авто. Вантажні понад 3,5 т платять за окремою системою електронного мита.',
+  },
+  {
+    slug: 'ua-hu',
+    country: 'Угорщина',
+    code: 'HU' as const,
+    how: 'Електронна віньєтка (e-matrica) для платних автомагістралей; є загальнонаціональні та регіональні варіанти. Вантажні понад 3,5 т платять через систему HU-GO.',
+  },
+  {
+    slug: 'ua-ro',
+    country: 'Румунія',
+    code: 'RO' as const,
+    how: 'Електронна віньєтка (rovinietă) потрібна для національних доріг, а не лише для автомагістралей. Деякі мости оплачуються окремо.',
+  },
+  {
+    slug: 'ua-md',
+    country: 'Молдова',
+    code: 'MD' as const,
+    how: 'Електронна віньєтка для транспортних засобів з іноземною реєстрацією на дорогах Молдови.',
+  },
+];
+const anyAffiliate = Object.values(VIGNETTE).some((v) => v.is_affiliate);
+
+const toc = [
+  { id: 'yak-pratsyuye', title: 'Віньєтка чи оплата за ділянку' },
+  { id: 'krayiny', title: 'Що діє в кожній країні' },
+  { id: 'yak-kupyty', title: 'Як купити й не помилитися' },
+  { id: 'vantazhni', title: 'Вантажівки й автобуси' },
+  { id: 'cheklist', title: 'Чекліст перед кордоном' },
+];
+---
+
+<GuideLayout slug="e-vinyetky-platni-dorohy-eu" toc={toc}>
+  <p>
+    Пройти кордон — пів справи: одразу за ним починаються дороги, за які треба платити. У кожної країни своя система, і більшість контролює
+    оплату автоматично, камерами за номером авто. Цей довідник пояснює, як влаштовано оплату в п'яти країнах-сусідах і де купувати віньєтку
+    без посередників.
+  </p>
+
+  <Callout tone="warn" title="Ціни та штрафи — лише на офіційних сайтах">
+    <p>
+      Ми не наводимо вартість віньєток, строки дії й розміри штрафів: кожна країна встановлює їх сама й регулярно змінює. Звіряйтеся з
+      офіційним сайтом за посиланням у таблиці нижче перед кожною поїздкою.
+    </p>
+  </Callout>
+
+  <h2 id="yak-pratsyuye">Віньєтка чи оплата за ділянку</h2>
+  <ul>
+    <li><strong>Віньєтка</strong> — право користуватися платною мережею доріг певний час (Словаччина, Угорщина, Румунія, Молдова).</li>
+    <li><strong>Оплата за ділянку</strong> — платите лише за конкретну ділянку автомагістралі (Польща для легкових авто).</li>
+    <li><strong>Мито за пробіг</strong> — для важких вантажних авто; рахується за пройдені кілометри через окремі системи.</li>
+  </ul>
+
+  <h2 id="krayiny">Що діє в кожній країні</h2>
+  <div class="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
+    <ul class="divide-y divide-line" data-vignette-list>
+      {
+        rows.map((r) => (
+          <li class="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <span>
+              <a href={`/${r.slug}`} class="font-semibold text-accent hover:underline">
+                {r.country}
+              </a>
+              <span class="block text-sm text-ink-muted">{r.how}</span>
+            </span>
+            <a
+              {...cpaLinkProps(VIGNETTE[r.code], `vignette_${r.code}`, CAMPAIGN)}
+              class="tap inline-flex items-center justify-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold text-accent hover:border-accent"
+            >
+              {VIGNETTE[r.code].label} <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {anyAffiliate && <p class="text-xs text-ink-muted">{CPA_DISCLOSURE}</p>}
+
+  <h2 id="yak-kupyty">Як купити й не помилитися</h2>
+  <ul>
+    <li>Купуйте на офіційному сайті країни або в офіційних пунктах продажу. Сторонні сайти можуть брати додаткову комісію.</li>
+    <li>Номер авто вводьте точно як у техпаспорті, без зайвих пробілів і з правильною країною реєстрації (UA). Помилка в номері = віньєтки немає.</li>
+    <li>Оберіть правильну категорію транспорту (легкове авто, з причепом, мотоцикл тощо) — категорії в різних країнах різні.</li>
+    <li>Перевірте дату початку дії: купуйте віньєтку до того, як заїдете на платну дорогу.</li>
+    <li>Збережіть підтвердження оплати (e-mail або PDF) до кінця поїздки.</li>
+  </ul>
+
+  <MapCta compact />
+
+  <h2 id="vantazhni">Вантажівки й автобуси</h2>
+  <p>
+    Для вантажних авто понад 3,5 т і для автобусів у більшості країн діють окремі системи оплати за пробіг, часто з бортовим пристроєм або
+    застосунком, і з реєстрацією до в'їзду. Перевізникам варто зареєструватися заздалегідь: на кордоні на це може не бути часу. Черги для
+    вантажних по кожному пункту пропуску — на <a href="/">живій карті</a> з фільтром «Вантажні».
+  </p>
+
+  <h2 id="cheklist">Чекліст перед кордоном</h2>
+  <Checklist
+    title="Перед виїздом"
+    items={[
+      'Для кожної країни маршруту зрозуміло: віньєтка, оплата за ділянку чи мито за пробіг.',
+      'Віньєтки куплено на офіційних сайтах, номер і категорію перевірено.',
+      'Підтвердження оплати збережено в телефоні офлайн.',
+      'Зелена картка діє в усіх країнах маршруту (див. <a href="/guides/zelena-kartka-dlya-vyizdu-za-kordon">довідник про Зелену картку</a>).',
+      'Обрано пункт пропуску з найменшою чергою (див. <a href="/guides/yak-obyikhaty-chergy-na-kordoni">як обрати КПП</a>).',
+    ]}
+  />
+</GuideLayout>

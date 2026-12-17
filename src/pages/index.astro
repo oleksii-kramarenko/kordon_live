@@ -5,6 +5,7 @@ import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
 import { SHARE_BTN_CLS, shareButtonInnerCompact } from '../scripts/share.ts';
 import { hoursLabel, toCorridorLite, toKppLite, type HomeData } from '../lib/home-data.ts';
 import { websiteLd } from '../lib/ld.ts';
+import { ORIGINS, REGION } from '../lib/regions.ts';
 
 const checkpoints = (await getCollection('checkpoints')).map((e) => e.data).sort((a, b) => a.id.localeCompare(b.id));
 const corridors = (await getCollection('corridors'))
@@ -30,8 +31,8 @@ const transportChips = [
 ];
 const directionChips = [
   { value: 'all', label: 'Усі напрямки' },
-  { value: 'exit', label: 'UA → EU (виїзд)' },
-  { value: 'entry', label: 'EU → UA (вʼїзд)' },
+  { value: 'exit', label: REGION.direction.exit.chip },
+  { value: 'entry', label: REGION.direction.entry.chip },
 ];
 
 const vehicleShort = (v: (typeof checkpoints)[number]['vehicles']) =>
@@ -148,8 +149,24 @@ const chip =
         >
         </ul>
       </div>
+      <!-- «Звідки → Куди»: origin country (one today, UA; preselected by src/lib/geoCountry.ts, never redirects) and the
+           destination = the border chips below. Same height as the old legend row plus the 44 px select. -->
+      <div class="mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase" data-route-switcher>
+        <label for="from-country">Звідки:</label>
+        <select
+          id="from-country"
+          name="from"
+          class="tap rounded-lg border border-line bg-white py-0 pr-7 pl-2 text-sm font-semibold tracking-normal text-ink normal-case focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {ORIGINS.map((o) => <option value={o.code} selected={o.code === REGION.country}>{o.code} · {o.name}</option>)}
+        </select>
+        <span aria-hidden="true" class="num">→</span>
+        <span aria-hidden="true">Куди:</span>
+      </div>
+      <!-- Native ad block per corridor: hook only, off while regions.json → native_corridor_ads is false. -->
+      <div id="corridor-native-ad" hidden data-enabled={REGION.native_corridor_ads ? '1' : '0'}></div>
       <fieldset class="min-w-0">
-        <legend class="mb-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">Кордон / коридор</legend>
+        <legend class="sr-only">Куди: кордон / коридор</legend>
         <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] max-md:flex-wrap">
           {
             countryChips.map((c, i) => (
@@ -366,5 +383,7 @@ const chip =
 
 <script>
   import { initHome } from '../scripts/home-map.ts';
+  import { initRouteSwitcher } from '../scripts/route-switcher.ts';
   initHome();
+  initRouteSwitcher();
 </script>

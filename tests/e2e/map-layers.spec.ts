@@ -41,13 +41,14 @@ const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 test('Duty Free switch: in the panel (desktop) / bottom sheet (mobile), toggles, counts OSM zones', async ({ page }) => {
   const problems = await watch(page, { stubMap: true, amenities: true });
   await page.goto('/', { waitUntil: 'networkidle' });
+  // First interaction with the map loads MapLibre (and the Duty Free count); done before the sheet covers the map.
+  await page.locator('#map').click({ position: { x: 20, y: 300 }, force: true }).catch(() => {});
   if (isMobile(page)) await page.locator('#filters-open').click();
   const toggle = page.locator('#df-toggle');
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeChecked();
   const box = (await page.locator('label:has(#df-toggle)').boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
-  await page.locator('#map').click({ position: { x: 20, y: 300 }, force: true }).catch(() => {});
   await expect(page.locator('#df-note')).toHaveText(/Зон з OpenStreetMap: 3|Зони з OpenStreetMap/);
   await page.locator('label:has(#df-toggle)').click();
   await expect(toggle).not.toBeChecked();

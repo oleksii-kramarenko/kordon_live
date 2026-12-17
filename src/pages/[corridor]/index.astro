@@ -7,6 +7,7 @@ import MapPreview from '../../components/MapPreview.astro';
 import { CORRIDOR_SLUGS, type Checkpoint, type Corridor } from '../../lib/schemas.ts';
 import { hoursLabel, toKppLite } from '../../lib/home-data.ts';
 import { breadcrumbLd, itemListLd } from '../../lib/ld.ts';
+import { REGION } from '../../lib/regions.ts';
 import { pickDescription, pickTitle } from '../../lib/seo.ts';
 
 export const getStaticPaths = (async () => {
@@ -111,8 +112,8 @@ const mapPoints = checkpoints.map((c) => ({
         {
           [
             { value: 'all', label: 'Усі напрямки' },
-            { value: 'exit', label: 'UA → EU (виїзд)' },
-            { value: 'entry', label: 'EU → UA (вʼїзд)' },
+            { value: 'exit', label: REGION.direction.exit.chip },
+            { value: 'entry', label: REGION.direction.entry.chip },
           ].map((c, i) => (
             <label class="relative cursor-pointer">
               <input type="radio" name="direction" value={c.value} checked={i === 0} class="peer sr-only" />

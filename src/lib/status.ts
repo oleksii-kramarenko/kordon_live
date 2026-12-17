@@ -1,5 +1,6 @@
 // Queue status rules (see CLAUDE.md → «Статуси черг»). Used in the browser only:
 // live_status.json is fetched after render, static HTML never shows a status colour.
+import { REGION } from './regions.ts';
 
 export type VehicleType = 'car' | 'truck' | 'bus';
 export type StatusKey = 'green' | 'yellow' | 'red' | 'gray';
@@ -342,8 +343,8 @@ export const itemDirection = (item: Pick<LiveItem, 'source_name'> & { direction?
   item.direction ?? directionOf(item.source_name);
 
 export const DIRECTION: Record<Direction, { arrow: string; text: string; badge: string }> = {
-  exit: { arrow: 'UA → EU', text: 'виїзд з України', badge: 'bg-sky-100 text-sky-900 ring-sky-300' },
-  entry: { arrow: 'EU → UA', text: 'вʼїзд в Україну', badge: 'bg-violet-100 text-violet-900 ring-violet-300' },
+  exit: { arrow: REGION.direction.exit.arrow, text: REGION.direction.exit.text, badge: 'bg-sky-100 text-sky-900 ring-sky-300' },
+  entry: { arrow: REGION.direction.entry.arrow, text: REGION.direction.entry.text, badge: 'bg-violet-100 text-violet-900 ring-violet-300' },
 };
 
 /** «UA → EU (виїзд з України)» pill shown next to every queue source. */

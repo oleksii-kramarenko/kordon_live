@@ -3,6 +3,7 @@
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
 import { servesTransport } from '../lib/home-data.ts';
+import { REGION } from '../lib/regions.ts';
 import { renderDrawer, type AlternativesInput } from './drawer.ts';
 import { servedTypes } from './queue-render.ts';
 import { alternativeCandidates } from '../lib/geo.ts';
@@ -50,10 +51,7 @@ import {
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 const SRC = 'kpp';
 /** Overview of the whole western border (Poland → Moldova): the start view and the «Усі» chip. */
-const OVERVIEW: [[number, number], [number, number]] = [
-  [22.1, 45.4],
-  [30.2, 51.6],
-];
+const OVERVIEW: [[number, number], [number, number]] = REGION.map.overview;
 
 type PointGeometry = { type: 'Point'; coordinates: [number, number] };
 type KppFeatureCollection = {
@@ -255,6 +253,7 @@ export function initHome(): void {
 
   form.addEventListener('change', (e) => {
     if ((e.target as HTMLElement).id === 'kpp-search') return;
+    if ((e.target as HTMLElement).id === 'from-country') return; // route-switcher.ts handles it
     if ((e.target as HTMLElement).id === 'df-toggle') return setDutyFree((e.target as HTMLInputElement).checked);
     const fd = new FormData(form);
     const country = (fd.get('country') as State['country']) ?? 'all';
@@ -273,9 +272,9 @@ export function initHome(): void {
     truck: 'колір — черга вантажних',
     bus: 'колір — черга автобусів',
   } as const;
-  const DIR_BASIS = { all: ' в обох напрямках', exit: ', UA → EU (виїзд)', entry: ', EU → UA (вʼїзд)' } as const;
+  const DIR_BASIS = { all: ' в обох напрямках', exit: `, ${REGION.direction.exit.chip}`, entry: `, ${REGION.direction.entry.chip}` } as const;
   const LIST_BASIS = { all: 'найбільша з типів', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const;
-  const DIR_SHORT = { all: '', exit: ', UA → EU', entry: ', EU → UA' } as const;
+  const DIR_SHORT = { all: '', exit: `, ${REGION.direction.exit.arrow}`, entry: `, ${REGION.direction.entry.arrow}` } as const;
   const TOP3_BASIS = { all: 'усі типи', car: 'легкові', truck: 'вантажні', bus: 'автобуси' } as const;
   const typeShort = (t: VehicleType | null) => (t ? VEHICLE_LABEL[t].toLowerCase() : '');
   /** «· вантажні, UA → EU» next to a value when the filters leave the type or the direction open. */
@@ -670,10 +669,7 @@ export function initHome(): void {
       style: STYLE_URL,
       bounds: OVERVIEW,
       fitBoundsOptions: { padding: basePadding() },
-      maxBounds: [
-        [12, 40],
-        [42, 57],
-      ],
+      maxBounds: REGION.map.max_bounds,
       attributionControl: { compact: true },
       dragRotate: false,
       pitchWithRotate: false,

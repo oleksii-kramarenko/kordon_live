@@ -1,0 +1,23 @@
+{
+  "active": "ua",
+  "regions": {
+    "ua": {
+      "country": "UA",
+      "name_ua": "Україна",
+      "name_genitive_ua": "України",
+      "lang": "uk",
+      "address_country": "UA",
+      "contained_in_ua": "Україна",
+      "destinations": ["PL", "SK", "HU", "RO", "MD"],
+      "direction": {
+        "exit": { "arrow": "UA → EU", "text": "виїзд з України", "chip": "UA → EU (виїзд)" },
+        "entry": { "arrow": "EU → UA", "text": "вʼїзд в Україну", "chip": "EU → UA (вʼїзд)" }
+      },
+      "map": {
+        "overview": [[22.1, 45.4], [30.2, 51.6]],
+        "max_bounds": [[12, 40], [42, 57]]
+      },
+      "native_corridor_ads": false
+    }
+  }
+}

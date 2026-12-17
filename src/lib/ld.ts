@@ -1,5 +1,6 @@
 // schema.org JSON-LD builders (emitted in <head> by BaseLayout).
 import type { Checkpoint, Corridor } from './schemas.ts';
+import { REGION } from './regions.ts';
 import { BRAND, DEFAULT_OG_IMAGE, SITE_DESCRIPTION, absUrl } from './site.ts';
 
 const abs = (site: URL | undefined, path: string) => absUrl(path, site);
@@ -37,8 +38,8 @@ export function placeLd(site: URL | undefined, c: Checkpoint, corridor: Corridor
     description: c.description_ua,
     url: abs(site, `/${c.corridor_slug}/${c.slug}`),
     geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon },
-    address: { '@type': 'PostalAddress', addressCountry: 'UA', addressLocality: c.name_ua },
-    containedInPlace: { '@type': 'Country', name: 'Україна' },
+    address: { '@type': 'PostalAddress', addressCountry: REGION.address_country, addressLocality: c.name_ua },
+    containedInPlace: { '@type': 'Country', name: REGION.contained_in_ua },
     hasMap: `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`,
     publicAccess: true,
     isAccessibleForFree: true,
