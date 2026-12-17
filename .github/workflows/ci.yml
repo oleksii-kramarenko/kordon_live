@@ -1,0 +1,75 @@
+name: CI
+
+# Every code push to main and manual runs. The queue bot's data commits are skipped twice over: they carry
+# «[skip ci]» (GitHub skips those pushes natively) and touch only the paths below.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'public/data/**'
+      - 'data/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned to major-version tags of the official actions/* repositories (the same as update-queues.yml).
+# To pin full commit SHAs, take them from each action's release page; never guess a SHA.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Collector tests (Python, stdlib only)
+        run: python3 -m unittest scripts/test_fetch_queues.py
+
+      - name: Collector offline dry run (fixtures, no network, no writes)
+        run: python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run > /dev/null
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run validate
+      - run: npm run check
+      - run: npm run build
+
+      - name: Upload dist for the E2E job
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  e2e:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright smoke tests (desktop 1440×900 + mobile 390×844)
+        run: npm run test:e2e

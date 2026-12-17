@@ -4,11 +4,15 @@
 
 ```bash
 npm install
+cp .env.example .env   # необовʼязково: публічні змінні збірки (див. «Змінні середовища»)
 npm run dev        # локальний сервер
-npm run validate   # перевірка даних (43 КПП, коридори, live-статуси)
-npm run check      # перевірка типів Astro/TS
+npm run validate   # перевірка даних (43 КПП, коридори, live-статуси, партнери)
+npm run check      # перевірка типів Astro/TS (ціль: 0 errors / 0 warnings / 0 hints)
 npm test           # юніт-тести TS (Vitest, tests/unit)
 npm run build      # validate + astro build → dist/
+npm run test:e2e   # Playwright E2E на зібраному dist/ (див. «Тести»)
+python3 -m unittest scripts/test_fetch_queues.py                    # тести колектора черг
+python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run  # колектор на фікстурах, без мережі й запису
 ```
 
 Правила дизайну, структура даних і обмеження Етапу 1 — у [CLAUDE.md](./CLAUDE.md).
@@ -23,7 +27,7 @@ npm run build      # validate + astro build → dist/
  │ npm run validate (Zod-схеми src/lib/schemas.ts) ─► astro build (SSG) ─► dist/ ─► Vercel CDN │
  └────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌──────────────────────── дані черг (GitHub Actions, кожні 30 хв) ───────────────────────────┐
- │ scripts/fetch_queues.py: єЧерга · ДПСУ · granica.gov.pl · Румунія · Угорщина              │
+ │ scripts/fetch_queues.py: єЧерга · granica.gov.pl · Румунія · Угорщина (ДПСУ вимкнено)     │
  │   ─► public/data/live_status.json + data/queue_history.json ─► коміт у main [skip ci]       │
  └────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌──────────────────────────────────────── браузер ───────────────────────────────────────────┐
@@ -46,7 +50,7 @@ npm run build      # validate + astro build → dist/
 
 | URL | Файл | Що на сторінці |
 | --- | --- | --- |
-| `/` | `src/pages/index.astro` + `src/scripts/home-map.ts` | карта з фільтрами (країна, транспорт), Drawer КПП із 4 блоками, таблиця всіх 43 КПП |
+| `/` | `src/pages/index.astro` + `src/scripts/home-map.ts` | карта з фільтрами (кордон, транспорт, напрямок), ТОП-3, Drawer КПП із 4 блоками, таблиця всіх 43 КПП (на мобільному — картки) |
 | `/{corridor}` (5) | `src/pages/[corridor]/index.astro` | хаб коридору: `/ua-pl`, `/ua-sk`, `/ua-hu`, `/ua-ro`, `/ua-md` |
 | `/{corridor}/{slug}` (43) | `src/pages/[corridor]/[slug].astro` + `src/scripts/kpp-page.ts` | сторінка КПП: паспорт, офіційна черга, тренд, сервіси, FAQ, сусідні КПП |
 | `/advertise` | `src/pages/advertise.astro` | тариф «Партнер-засновник КПП», прев'ю картки, заявка рекламодавця (Web3Forms); `?checkpoint=<slug>` підставляє КПП |
@@ -57,19 +61,26 @@ npm run build      # validate + astro build → dist/
 
 | Файл | Призначення |
 | --- | --- |
+| `src/lib/site.ts` | **єдине джерело** origin сайту (`PUBLIC_SITE_URL`, інакше поточний продакшн-домен), бренду «Kordon Live», опису й OG-зображення. Його читають `astro.config.mjs`, `BaseLayout`, `ld.ts`, `sitemap.xml.ts`, `robots.txt.ts`, шапка й футер |
 | `src/layouts/BaseLayout.astro` | `<head>`: Title, Description, canonical, OpenGraph і Twitter Cards, JSON-LD; Vercel Web Analytics |
-| `src/lib/seo.ts`, `src/lib/ld.ts` | Title ≤ 60 і Description 140–155 символів; JSON-LD `BreadcrumbList`, `Place`, `FAQPage`, `ItemList` |
+| `src/lib/seo.ts`, `src/lib/ld.ts` | Title ≤ 60 і Description 140–155 символів; JSON-LD `WebSite` (головна), `BreadcrumbList`, `Place`, `FAQPage`, `ItemList`, `Article` |
+| `src/lib/freshness.ts` | пояснення сірих маркерів: «Останнє оновлення … — дані застаріли понад N хв» і країни без відкритого джерела для обраних «тип + напрямок» |
+| `src/lib/founders.ts` | ексклюзивність «Партнера-засновника» (одна категорія на КПП), спільна для `validate-data` і тестів |
 | `src/lib/liveStatus.ts`, `src/lib/live.ts` | завантаження `live_status.json` (GitHub Raw → fallback на локальну копію), індекс за КПП, «ковзні» демо-дані |
 | `src/lib/status.ts` | пороги статусів (< 60 / 60–180 / > 180 хв), класифікація `wait_kind`, поріг свіжості за джерелом (granica 210 хв, решта 120), напрямки, формат часу за Києвом |
 | `src/lib/queue.ts` | чисті правила вибору: колір КПП за «тип + напрямок», ТОП-3, швидші альтернативи (покриті тестами `tests/unit`) |
 | `src/scripts/drawer.ts` | HTML Drawer на головній: 4 окремі картки КПП |
+| `src/scripts/queue-render.ts` | спільні шматки HTML черг: бейдж статусу, тренд, префікси напрямку, текст «Дані не оновлювалися з …», `servedTypes` (для drawer, сторінок КПП і коридорів, головної) |
+| `src/scripts/site-menu.ts` | мобільне меню шапки (`<details>`, працює без JS; JS додає Escape, закриття поза меню й повернення фокусу) |
 | `src/scripts/share.ts` | кнопка «Поділитися»: `navigator.share` на мобільних, інакше копіювання прямого посилання на сторінку КПП («Посилання скопійовано ✓») |
 | `src/scripts/copy-coords.ts` | кнопка «Копіювати GPS» |
 | `src/scripts/map-preview.ts` | міні-карта на сторінках КПП і коридорів, вантажиться через IntersectionObserver |
-| `scripts/fetch_queues.py` | колектори черг, злиття за пріоритетом, історія 24 год і тренд 3 год |
+| `scripts/fetch_queues.py` | колектори черг, злиття (перший у `COLLECTORS` виграє, напрямки не змішуються), історія 24 год і тренд 3 год, рядок `SUMMARY:` |
 | `scripts/build_checkpoints.py` | перегенеровує `src/data/checkpoints.json` зі словника `ENRICHMENT` (транспорт, графік, опис, примітки, FAQ); назви й координати бере з поточного JSON або з xlsx, переданого аргументом |
 | `scripts/validate-data.ts` | перевірка даних перед кожною збіркою |
 | `scripts/build_og_image.mjs` | рендерить `public/og-default.png` |
+
+Дорожня карта і стан відносно аудиту 16.12.2026 — [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ### Партнери й реклама (`src/data/partners.json`)
 
@@ -212,7 +223,17 @@ python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run   # зі з
 python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести парсерів, мапінгу, тренду, ETL-метрик і алертів
 ```
 
-Демо-дані для перевірки інтерфейсу без мережі, як і раніше: `python3 scripts/build_demo_data.py --now <UTC>` (`"demo": true`).
+Демо-дані для перевірки інтерфейсу без мережі, як і раніше: `python3 scripts/build_demo_data.py --now <UTC>` (`"demo": true`; лише для розробки, у проді їх перезапише колектор). Лише `corridors.json` без чіпання live-даних: `python3 scripts/build_demo_data.py --corridors-only`.
+
+#### Діагностика парсера
+
+- Останній рядок кожного запуску — один машиночитний підсумок для логу GitHub Actions (stdout; з `--dry-run` — у stderr, щоб stdout лишався чистим JSON):
+  `SUMMARY: result=written ok=3 degraded=0 error=0 disabled=1 items=93 fresh=92 duration_ms=13121 [problems=echerha:error,…]`.
+  `result`: `written` / `dry-run` / `invalid` (файл не пройшов `validate_live`, нічого не записано, попередній лишився).
+- Збій одного джерела не чіпає інші: кожен колектор запускається окремо, решта зберігає дані й свіжий `last_success_at`; у джерела з помилкою `last_success_at` лишається з попереднього успішного запуску.
+- Неоднозначні значення (`0` при авто в черзі, `-`, `—`, `brak danych`, порожні й сірі клітинки, понад `MAX_WAIT_MIN` = 30 діб) не стають «0 хв»: або `wait_kind: unknown`, або значення відкидається. Покрито тестами.
+- `scripts/fixtures/echerha_v5_sample.json` — знеособлена відповідь єЧерги v5 (вантажні / автобуси / легкові); в офлайн-режимі використовується, якщо немає окремих `echerha_workload_{1,2,3}.json`.
+- **Контракт форматів.** `tests/fixtures/live_status_contract.json` — рівно те, що пише колектор для фікстур (перевіряє `ContractTest` у Python); той самий файл Vitest (`tests/unit/contract.test.ts`) проганяє через Zod (`liveStatusSchema`) і браузерний `sanitizeLiveData` без жодної втрати записів. `tests/fixtures/live_status_cases.json` — спільні кейси «прийняти / відхилити» для всіх трьох валідаторів. Після свідомої зміни формату: `UPDATE_CONTRACT=1 python3 -m unittest scripts/test_fetch_queues.py` і оновити TS-валідатори.
 
 ### GitHub Actions
 
@@ -296,8 +317,44 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 
    Секрет `ECHERHA_X_USER_AGENT` задається **не у Vercel**, а в GitHub (Settings → Secrets and variables → Actions): його використовує лише `scripts/fetch_queues.py`.
 3. **Web Analytics.** Project → Analytics → Enable. Компонент `<Analytics />` з `@vercel/analytics/astro` у `BaseLayout` додає невеликий відкладений скрипт `/_vercel/insights/script.js`, який не блокує рендер і не ставить cookies. Поза Vercel (локально, `astro preview`) він нічого не надсилає. Змінних середовища аналітика не потребує.
-4. **Домен.** Settings → Domains → додайте домен. Якщо він відрізняється від `https://kordon.live`, змініть `site` в `astro.config.mjs`: від нього залежать canonical, `og:url`, `og:image` і `sitemap.xml`.
+4. **Домен.** Settings → Domains → додайте домен. Origin сайту задається в одному місці: змінна `PUBLIC_SITE_URL` (Vercel → Environment Variables) або `DEFAULT_SITE_URL` у `src/lib/site.ts`. Від нього залежать canonical, `og:url`, `og:image`, JSON-LD, `sitemap.xml` і `robots.txt`. Покроково — «Вихід на власний домен» нижче.
 5. **Пропуск збірок для оновлень черг.** `vercel.json` містить `ignoreCommand`: збірка скасовується, якщо останній коміт містить `[skip ci]` (автоматичні оновлення черг з GitHub Actions), і запускається для всіх інших комітів.
 6. **Кеш.** `/data/live_status.json` віддається з `Cache-Control: public, max-age=60, s-maxage=300` (`vercel.json` → `headers`).
 7. **Заголовки безпеки** (`vercel.json` → `headers`, для всіх маршрутів): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(self)` і `Content-Security-Policy`. CSP дозволяє лише власні скрипти (`'self'`, без `'unsafe-inline'`), OpenFreeMap (тайли, гліфи, спрайти), GitHub Raw, Web3Forms, Vercel Analytics і домени Google AdSense / Analytics; воркери MapLibre — `'self' blob:`. Тому в `astro.config.mjs` стоїть `vite.build.assetsInlineLimit: 0` (Astro не вбудовує скрипти в HTML), а inline-обробники (`onclick="…"`) у розмітці заборонені. Новий сторонній сервіс → спершу додайте його домен у CSP.
 8. **Тихий режим до власного домену.** Для хостів `*.vercel.app` додається `X-Robots-Tag: noindex`, тож технічні адреси Vercel (прод і превʼю) не індексуються. Власний домен цей заголовок не отримує.
+
+## Тести
+
+| Що | Команда | Де |
+| --- | --- | --- |
+| Колектор черг (Python, stdlib) | `python3 -m unittest scripts/test_fetch_queues.py` | парсери всіх джерел, неоднозначні значення, частковий збій, ETL-метрики, алерти, `SUMMARY`, контракт формату |
+| Колектор офлайн | `python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run` | усі активні адаптери на фікстурах, без мережі й без запису файлів |
+| Юніт-тести TS | `npm test` | `tests/unit`: статуси, `sanitizeLiveData`, контракт Python ↔ Zod ↔ браузер, `liveStatus` (монотонність, ручне оновлення), SEO, JSON-LD, geo, site, партнери (UTM, `rel`, розклад, «засновник»), консистентність `ECHERHA_CHECKPOINTS` |
+| E2E (Playwright) | `npm run build && npm run test:e2e` | `tests/e2e/smoke.spec.ts` на двох вʼюпортах: 1440×900 і 390×844. Без горизонтального скролу, один `h1`, `main`, canonical, підписані елементи, нуль JS-винятків і CSP-помилок, мобільна шапка й bottom sheet фільтрів, Drawer і повернення фокусу, сторінки коридору й КПП, форма `/advertise`, axe (без critical) |
+
+Playwright запускає `astro preview` на `dist/` сам (`playwright.config.ts`). Тайли, GitHub Raw і аналітика в тестах блокуються навмисно: перевіряються офлайн-fallback-и, мережа не потрібна. Перший запуск на новій машині: `npx playwright install chromium`. Скриншоти й звіти (`test-results/`, `playwright-report/`) у `.gitignore`.
+
+CI (`.github/workflows/ci.yml`): на кожен push у `main`, крім комітів `[skip ci]` і змін лише в `public/data/**` / `data/**`, та вручну. Джоба `test`: Python-тести, офлайн dry-run, `npm ci`, `npm test`, `validate`, `check`, `build`; джоба `e2e`: Playwright на зібраному `dist/`.
+
+## Мобільна версія (< 768 px)
+
+- **Шапка:** логотип, «Меню» (коридори PL / SK / HU / RO / MD і довідник) та «+ Бізнес». Ряд швидких посилань коридорів — лише з 768 px. Без перекриттів і горизонтального скролу від 320 px.
+- **Головна:** над картою лише рядок 48 px — «Фільтри» з бейджем активного стану («Усі · Легкові · UA → EU») і «ТОП-3». «Фільтри» відкриває bottom sheet (пошук, кордони, транспорт, напрямок, лічильники, легенда, «Оновити дані», «Застосувати»): модальний діалог, фокус усередині, Escape / фон / ✕ закривають, фокус повертається на кнопку. Тап по кордону або «Застосувати» закриває панель і плавно наводить карту. Карта займає ≥ 75 % першого екрана; відступи `fitBounds` на мобільному 72 / 72 / 20 / 20 px, тож західний кордон від Польщі до Молдови по центру.
+- **Сірі КПП пояснюються:** якщо всі видимі КПП сірі через старий файл — «Останнє оновлення: ДД.ММ.РРРР о ГГ:ХХ (Київ) — дані застаріли понад N хв»; якщо для обраних «тип + напрямок» на якихось кордонах немає відкритого офіційного джерела (напр., легкові UA → EU на PL / SK) — чесна підказка й кнопки «Показати EU → UA» / «Усі напрямки». «Оновити дані» робить ручний рефреш (новіший файл ніколи не замінюється старішим; 30 с cooldown).
+- **Таблиця всіх КПП** на мобільному — картки (назва, країна · транспорт · графік, статус, «На карті»).
+
+## Змінні середовища
+
+Повний перелік — у [`.env.example`](./.env.example). Публічні (`PUBLIC_*`) вбудовуються під час збірки: `PUBLIC_SITE_URL`, `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_LIVE_STATUS_URL`. Секрети лише для GitHub Actions: `ECHERHA_X_USER_AGENT`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (див. «GitHub Actions»). Справжні значення ніколи не комітяться (`.env` у `.gitignore`).
+
+## Вихід на власний домен — чекліст
+
+1. **Рішення про бренд і домен** (див. `docs/ROADMAP.md` → «Рішення власника»). Робоча назва «Kordon Live» і поточний домен у коді поки не змінюються.
+2. **Хостинг для комерційного сайту:** Vercel Pro (Hobby — лише некомерційний) або Cloudflare Pages (статичний `dist/`, `npm run build`; заголовки з `vercel.json` перенести у `_headers`).
+3. **Видалити дублікат проєкту у Vercel**, щоб репозиторій деплоївся лише в один проєкт.
+4. **Домен:** Vercel → Settings → Domains; задати `PUBLIC_SITE_URL=https://<домен>` (Production) або змінити `DEFAULT_SITE_URL` у `src/lib/site.ts`; Redeploy. Перевірити `https://<домен>/robots.txt`, `/sitemap.xml`, canonical на сторінці КПП. `X-Robots-Tag: noindex` лишається тільки для `*.vercel.app`.
+5. **Google Search Console:** підтвердити домен (DNS TXT), надіслати `https://<домен>/sitemap.xml`, перевірити індексацію головної, одного коридору й одного КПП.
+6. **Web3Forms:** ключ на web3forms.com → `PUBLIC_WEB3FORMS_KEY` у Vercel → Redeploy; надіслати тестову заявку з `/advertise`.
+7. **Партнерки:** реальні CPA-посилання в `src/data/partners.json` (`is_affiliate: true`, `subid_param`), `npm run validate`.
+8. **AdSense + CMP:** спершу сертифікована CMP (згода за IAB TCF для ЄС), лише потім `enabled: true` у `src/data/ads.json` і рядок у `public/ads.txt`; домени CMP — у CSP `vercel.json`.
+9. **Перевірка після запуску:** Vercel Analytics увімкнено; на смартфоні — головна, коридор, КПП; Actions → «Update border queues» відпрацьовує щопівгодини (або зовнішній cron, «Підстраховка розкладу»).

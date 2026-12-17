@@ -108,4 +108,5 @@ npm run check      # перевірка типів Astro/TS
 npm test           # юніт-тести TS (Vitest, tests/unit)
 python3 -m unittest scripts/test_fetch_queues.py   # тести колектора черг
 npm run build      # validate + astro build → dist/
+npm run test:e2e   # Playwright E2E (desktop + mobile) на dist/
 ```
