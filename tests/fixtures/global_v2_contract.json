@@ -149,7 +149,7 @@
     },
     {
       "id": "ro-bg-giurgiu",
-      "region": "eu",
+      "region": "eu_external",
       "country_a": "RO",
       "country_b": "BG",
       "name": "Giurgiu",
@@ -170,7 +170,7 @@
     },
     {
       "id": "ro-rs-jimbolia",
-      "region": "eu",
+      "region": "eu_external",
       "country_a": "RO",
       "country_b": "RS",
       "name": "Jimbolia",
@@ -191,7 +191,7 @@
     },
     {
       "id": "ro-hu-bors",
-      "region": "eu",
+      "region": "eu_external",
       "country_a": "RO",
       "country_b": "HU",
       "name": "Borș",
@@ -212,7 +212,7 @@
     },
     {
       "id": "ro-md-sculeni",
-      "region": "eu",
+      "region": "eu_external",
       "country_a": "RO",
       "country_b": "MD",
       "name": "Sculeni",
@@ -233,7 +233,7 @@
     },
     {
       "id": "ro-md-albita",
-      "region": "eu",
+      "region": "eu_external",
       "country_a": "RO",
       "country_b": "MD",
       "name": "Albița",

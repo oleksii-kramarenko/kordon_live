@@ -103,7 +103,7 @@ def parse(pages: dict[tuple[int, int], bytes], now: datetime, log=lambda s: prin
             cid = f"ro-{country.lower()}-{slugify(mk['name'])}"
             c = crossings.get(cid)
             if not c:
-                c = crossings[cid] = crossing(cid, "eu", "RO", country, mk["name"], anchor=mk["anchor"],
+                c = crossings[cid] = crossing(cid, "eu_external", "RO", country, mk["name"], anchor=mk["anchor"],
                                               source_id=SOURCE_ID, vehicle_classes=[], local_names={"RO": mk["name"]})
             elif c["anchor"] is None and mk["anchor"]:
                 c["anchor"] = mk["anchor"]

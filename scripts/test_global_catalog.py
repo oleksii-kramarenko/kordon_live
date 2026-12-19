@@ -191,3 +191,53 @@ class CliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegionReportTest(unittest.TestCase):
+    """--report: per region / pair, which launch criteria are met (no network, writes nothing)."""
+
+    def setUp(self):
+        self.registry = json.loads(gc.REGISTRY.read_text(encoding="utf-8"))
+        self.regions = json.loads(gc.REGIONS.read_text(encoding="utf-8"))
+        self.doc = json.loads(gc.OUT.read_text(encoding="utf-8"))
+        self.rep = gc.region_report(self.doc, self.registry, self.regions)
+
+    def test_every_planned_pair_is_reported_and_none_is_ready(self):
+        self.assertEqual(set(self.rep["regions"]), {"eu_external", "na"})
+        for rid, r in self.rep["regions"].items():
+            self.assertEqual([p["pair"] for p in r["pairs"]], self.regions["regions"][rid]["pairs"])
+            self.assertFalse(r["ready"], rid)  # adapters are only offline-tested: nothing may switch on yet
+            for p in r["pairs"]:
+                self.assertEqual(p["crossings"], self.doc["pairs"][p["pair"]]["crossings"])
+                self.assertEqual(p["with_both_sides"], self.doc["pairs"][p["pair"]]["with_both_sides"])
+
+    def test_adapters_and_gaps(self):
+        pairs = {p["pair"]: p for r in self.rep["regions"].values() for p in r["pairs"]}
+        self.assertEqual(pairs["US-CA"]["adapters"], ["cbp_bwt", "cbsa_bwt"])
+        self.assertEqual(pairs["RO-MD"]["adapters"], ["ro_extended"])
+        self.assertIn("немає відкритого джерела черг", pairs["BG-TR"]["gaps"])
+        self.assertTrue(pairs["US-MX"]["criteria"]["licence_clear"])        # public domain
+        self.assertFalse(pairs["RO-BG"]["criteria"]["licence_clear"])       # public_page → legal review
+        self.assertFalse(pairs["US-MX"]["criteria"]["adapter_scheduled"])   # offline_tested only
+
+    def test_a_pair_meets_every_criterion_only_with_sides_a_scheduled_adapter_and_a_clear_licence(self):
+        doc = json.loads(json.dumps(self.doc))
+        reg = json.loads(json.dumps(self.registry))
+        side = {"country": "US", "name": "x", "lat": 1.0, "lon": 1.0, "coord_precision": "exact_osm",
+                "side_verified": False, "source": "osm_odbl"}
+        for c in doc["crossings"]:
+            if c["catalog"]["pair"] == "US-MX":
+                c["side_a"], c["side_b"] = dict(side), dict(side, country="MX")
+        next(s for s in reg["sources"] if s["id"] == "us_cbp_bwt")["adapter_status"] = "production"
+        rep = gc.region_report(doc, reg, self.regions)
+        usmx = next(p for p in rep["regions"]["na"]["pairs"] if p["pair"] == "US-MX")
+        self.assertTrue(usmx["ready"], usmx)
+        self.assertFalse(rep["regions"]["na"]["ready"])  # US-CA still lacks sides
+
+    def test_cli_report_writes_nothing(self):
+        before = gc.OUT.read_bytes()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(gc.main(["--report"]), 0)
+        self.assertIn("| US-MX |", out.getvalue())
+        self.assertEqual(gc.OUT.read_bytes(), before)

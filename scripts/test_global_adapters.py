@@ -135,6 +135,43 @@ class RoExtendedTest(unittest.TestCase):
         self.assertTrue(all(o["observed_at"] is None for o in self.obs))
 
 
+class RoExtendedSeparationTest(unittest.TestCase):
+    """ro_extended reads the same page as the production RO–UA collector: it must never produce a Ukrainian crossing,
+    a UA direction or an id of the 43 checkpoints, and its region / names must line up with the global catalog."""
+
+    @classmethod
+    def setUpClass(cls):
+        pages = {(vt, dt): (FX / f"ro_traficonline_vt{vt}_dt{dt}.html").read_bytes() for vt in (1, 2) for dt in (1, 2)}
+        cls.crossings, cls.obs = ro_extended.parse(pages, NOW, log=lambda _s: None)
+        cls.cps = json.loads((ROOT / "src" / "data" / "checkpoints.json").read_text(encoding="utf-8"))
+
+    def test_every_ua_ro_checkpoint_is_in_the_skip_list(self):
+        ua_ro = [c for c in self.cps if c["corridor_slug"] == "ua-ro"]
+        self.assertEqual(len(ua_ro), 5)
+        for c in ua_ro:
+            self.assertIn(ro_extended.key_of(c["name_neighbor"]), ro_extended.UKRAINE, c["slug"])
+        self.assertEqual(set(ro_extended.NEIGHBOUR) & ro_extended.UKRAINE, set())
+        self.assertNotIn("UA", set(ro_extended.NEIGHBOUR.values()))
+
+    def test_fixture_has_ukrainian_markers_and_none_comes_out(self):
+        raw = (FX / "ro_traficonline_vt1_dt1.html").read_text(encoding="utf-8")
+        self.assertTrue("Siret" in raw or "Halmeu" in raw)  # the skip is really exercised
+        ids = {c["id"] for c in self.cps} | {c["slug"] for c in self.cps}
+        for c in self.crossings:
+            self.assertTrue(c["id"].startswith("ro-") and c["id"] not in ids, c["id"])
+            self.assertEqual(c["region"], "eu_external")  # same id as src/data/regions.json
+            self.assertNotEqual(c["country_b"], "UA")
+        self.assertFalse([o for o in self.obs if "UA" in (o["from_country"], o["to_country"])])
+
+    def test_catalog_match_names_are_known_to_the_adapter(self):
+        catalog = json.loads((ROOT / "data" / "global" / "crossings_catalog.json").read_text(encoding="utf-8"))
+        for c in catalog["crossings"]:
+            for q in c["catalog"]["queue_sources"]:
+                if q["id"] != ro_extended.SOURCE_ID:
+                    continue
+                self.assertEqual(ro_extended.NEIGHBOUR.get(ro_extended.key_of(q["match_name"])), c["country_b"], c["id"])
+
+
 class ValidatorTest(unittest.TestCase):
     def test_shared_cases(self):
         cases = json.loads((ROOT / "tests" / "fixtures" / "global_v2_cases.json").read_text(encoding="utf-8"))

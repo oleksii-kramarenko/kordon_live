@@ -133,6 +133,118 @@ export const globalDocumentSchema = z
     }
   });
 
+// ---------- data/global/sources_registry.json ----------
+
+export const ADAPTER_STATUS = ['production', 'offline_tested', 'planned', 'not_integrated'] as const;
+const direction = z.string().regex(/^([A-Z]{2}|neighbour)->([A-Z]{2}|neighbour)$/, '«PL->UA», «RO->neighbour» …');
+
+export const queueSourceSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]{2,40}$/),
+    name: z.string().min(2).max(200),
+    countries: z.array(iso2).min(1),
+    url: z.string().url().startsWith('https://'),
+    alt_urls: z.array(z.string().url().startsWith('https://')).optional(),
+    format: z.enum(['json', 'html', 'xml', 'csv', 'datex2_xml']),
+    metrics: z.array(z.enum(METRIC_TYPES)),
+    supports_sublanes: z.boolean(),
+    sublane_categories: z.array(z.enum(LANE_CATEGORIES_V2)),
+    supports_lanes_open: z.boolean(),
+    directions: z.array(direction),
+    freshness_ttl_min: z.number().int().min(5).max(1440),
+    license_status: z.enum(LICENSE_STATUS),
+    licence: z.string().min(2).max(120).optional(),
+    adapter_status: z.enum(ADAPTER_STATUS),
+    adapter: z.string().min(2).max(160).nullable(),
+    reason: z.string().min(2).max(400).optional(),
+  })
+  .superRefine((s, ctx) => {
+    const issue = (message: string) => ctx.addIssue({ code: 'custom', message: `${s.id}: ${message}` });
+    const working = s.adapter_status === 'production' || s.adapter_status === 'offline_tested';
+    if (working && !s.adapter) issue(`${s.adapter_status} needs an adapter path`);
+    if (!working && s.adapter) issue(`${s.adapter_status} must not name an adapter`);
+    if (!working && !s.reason) issue(`${s.adapter_status} needs a reason`);
+    if (s.supports_sublanes && s.sublane_categories.length === 0) issue('supports_sublanes without sublane_categories');
+  });
+
+export const sourcesRegistrySchema = z
+  .object({ schema_version: z.literal(SCHEMA_VERSION), updated: z.iso.date(), note: z.string(), sources: z.array(queueSourceSchema).min(1) })
+  .superRefine((r, ctx) => {
+    const ids = new Set<string>();
+    for (const s of r.sources) {
+      if (ids.has(s.id)) ctx.addIssue({ code: 'custom', message: `duplicate source id ${s.id}` });
+      ids.add(s.id);
+    }
+  });
+export type QueueSource = z.infer<typeof queueSourceSchema>;
+
+type CatalogLike = {
+  regions?: Record<string, { enabled: boolean; status: string; pairs: string[] }>;
+  pairs?: Record<string, { region: string; crossings: number; with_both_sides: number; with_open_queue_source: number }>;
+  crossings: (Crossing & {
+    catalog?: { pair: string; live_queue: boolean; queue_sources: { id: string; adapter_status: string; license_status: string; open: boolean }[] };
+  })[];
+  observations: { source_id: string }[];
+};
+type PlannedLike = Record<string, { enabled: boolean; status: string; pairs: string[]; queue_source_ids?: string[] }>;
+
+/**
+ * Cross-file consistency of data/global/ (what the Zod schemas alone cannot see): every source id of the catalog
+ * exists in the registry with the same adapter / licence state; regions and pairs of the catalog match regions.json;
+ * the per-pair stats match the crossings; no live queue and no observation while a region is off. → list of problems.
+ */
+export function checkGlobalConsistency(catalog: CatalogLike, registry: { sources: QueueSource[] }, regions: PlannedLike): string[] {
+  const out: string[] = [];
+  const src = new Map(registry.sources.map((s) => [s.id, s]));
+  const planned = Object.entries(regions).filter(([, r]) => !r.enabled);
+  for (const [id, r] of planned) {
+    const c = catalog.regions?.[id];
+    if (!c) out.push(`catalog: region ${id} missing (python3 scripts/build_global_catalog.py)`);
+    else {
+      if (c.enabled !== r.enabled || c.status !== r.status) out.push(`catalog: region ${id} is ${c.status}/${c.enabled}, regions.json says ${r.status}/${r.enabled}`);
+      if ([...c.pairs].sort().join() !== [...r.pairs].sort().join()) out.push(`catalog: region ${id} pairs differ from regions.json`);
+    }
+    for (const q of r.queue_source_ids ?? []) if (!src.has(q)) out.push(`regions.json: ${id} queue source ${q} is not in sources_registry.json`);
+  }
+  for (const id of Object.keys(catalog.regions ?? {})) if (!regions[id]) out.push(`catalog: region ${id} is not in regions.json`);
+  const perPair = new Map<string, { n: number; sides: number; open: number }>();
+  for (const c of catalog.crossings) {
+    for (const s of c.source_ids) if (!src.has(s)) out.push(`${c.id}: source_ids ${s} is not in sources_registry.json`);
+    const cat = c.catalog;
+    if (!cat) {
+      out.push(`${c.id}: no catalog block`);
+      continue;
+    }
+    if (cat.live_queue) out.push(`${c.id}: live_queue must stay false while the region is off`);
+    const region = regions[c.region];
+    if (!region) out.push(`${c.id}: region ${c.region} is not in regions.json`);
+    else if (!region.pairs.includes(cat.pair)) out.push(`${c.id}: pair ${cat.pair} is not a pair of region ${c.region}`);
+    if (cat.pair !== `${c.country_a}-${c.country_b}`) out.push(`${c.id}: pair ${cat.pair} ≠ ${c.country_a}-${c.country_b}`);
+    for (const q of cat.queue_sources) {
+      const s = src.get(q.id);
+      if (!s) out.push(`${c.id}: queue source ${q.id} is not in sources_registry.json`);
+      else {
+        if (s.adapter_status !== q.adapter_status) out.push(`${c.id}: ${q.id} adapter_status ${q.adapter_status} ≠ registry ${s.adapter_status}`);
+        if (s.license_status !== q.license_status) out.push(`${c.id}: ${q.id} license_status ${q.license_status} ≠ registry ${s.license_status}`);
+        if (!s.countries.includes(c.country_a) && !s.countries.includes(c.country_b)) out.push(`${c.id}: ${q.id} does not cover ${cat.pair}`);
+      }
+    }
+    const p = perPair.get(cat.pair) ?? { n: 0, sides: 0, open: 0 };
+    p.n++;
+    if (c.side_a && c.side_b) p.sides++;
+    if (cat.queue_sources.some((q) => q.open)) p.open++;
+    perPair.set(cat.pair, p);
+  }
+  for (const [pair, st] of Object.entries(catalog.pairs ?? {})) {
+    const p = perPair.get(pair) ?? { n: 0, sides: 0, open: 0 };
+    if (st.crossings !== p.n || st.with_both_sides !== p.sides || st.with_open_queue_source !== p.open)
+      out.push(`catalog: stats of ${pair} (${st.crossings}/${st.with_both_sides}/${st.with_open_queue_source}) ≠ crossings (${p.n}/${p.sides}/${p.open})`);
+  }
+  if (planned.length && catalog.observations.length) out.push('catalog: observations must stay empty while every global region is off');
+  for (const o of catalog.observations) if (!src.has(o.source_id)) out.push(`observation source ${o.source_id} is not in sources_registry.json`);
+  return out;
+}
+
 export type SideV2 = z.infer<typeof sideV2Schema>;
 export type AmenityV2 = z.infer<typeof amenityV2Schema>;
 export type Crossing = z.infer<typeof crossingSchema>;

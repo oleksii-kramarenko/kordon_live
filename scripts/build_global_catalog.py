@@ -4,6 +4,7 @@
     python3 scripts/build_global_catalog.py            # validate drafts, write the catalog
     python3 scripts/build_global_catalog.py --check    # validate and fail if the committed catalog is out of date
     python3 scripts/build_global_catalog.py --adapter-doc out/ro.json   # + anchors from a LIVE adapter run
+    python3 scripts/build_global_catalog.py --report   # Markdown report per region / pair, writes nothing
 
 Inputs (nothing else, nothing «from memory»):
   * data/global/drafts/<PAIR>.json — one file per border pair (RO-MD, RO-BG, HU-RS, HR-BA, HR-RS, BG-TR, US-MX,
@@ -328,6 +329,84 @@ def build(drafts: dict[str, dict], registry: dict, regions: dict, osm_doc: dict 
     }
 
 
+# --------------------------------------------------------------------------------------------------
+# Report per region / pair (what is missing before a region may be switched on)
+# --------------------------------------------------------------------------------------------------
+
+# Launch thresholds, the same as docs/GLOBAL_DATA_SOURCES_AUDIT.md → «Критерії вмикання регіонів».
+LAUNCH_MIN_BOTH_SIDES = 1.0     # every crossing of a pair has both sides from OSM or verified by hand
+LAUNCH_SOURCE_STATUS = "production"  # the queue adapter runs on the schedule (offline tests alone are not enough)
+
+
+def adapter_name(source: dict) -> str | None:
+    """«scripts/adapters_global/cbp_bwt.py» → «cbp_bwt»; None for sources without an adapter."""
+    path = source.get("adapter") or ""
+    m = re.search(r"adapters_global/([a-z0-9_]+)\.py", path)
+    return m.group(1) if m else None
+
+
+def region_report(doc: dict, registry: dict, regions: dict) -> dict:
+    """Per planned region and pair: crossings, coordinates, both sides, queue sources with a ready adapter, gaps, and
+    which launch criteria are met. Built from the catalog only (no network)."""
+    sources = {s["id"]: s for s in registry["sources"]}
+    out: dict = {"regions": {}}
+    for rid, r in regions["regions"].items():
+        if r.get("enabled"):
+            continue
+        rows = []
+        for pair in r.get("pairs", []):
+            cs = [c for c in doc["crossings"] if c["catalog"]["pair"] == pair]
+            src_ids = sorted({q["id"] for c in cs for q in c["catalog"]["queue_sources"]})
+            adapters = sorted({adapter_name(sources[s]) for s in src_ids if s in sources and adapter_name(sources[s])})
+            ready = [s for s in src_ids if sources.get(s, {}).get("adapter_status") in ADAPTER_READY
+                     and sources[s].get("license_status") in OPEN_LICENCES]
+            n = len(cs)
+            both = sum(1 for c in cs if c.get("side_a") and c.get("side_b"))
+            coords = sum(1 for c in cs if c["catalog"]["verification"]["coordinates"] != "none")
+            with_src = sum(1 for c in cs if any(q["open"] for q in c["catalog"]["queue_sources"]))
+            criteria = {
+                "both_sides": bool(n) and both / n >= LAUNCH_MIN_BOTH_SIDES,
+                "open_source": bool(ready) and with_src == n,
+                "adapter_scheduled": bool(ready) and all(sources[s]["adapter_status"] == LAUNCH_SOURCE_STATUS for s in ready),
+                "licence_clear": bool(ready) and all(sources[s]["license_status"] in ("open_licence", "public_domain") for s in ready),
+            }
+            gaps = []
+            if n - both:
+                gaps.append(f"{n - both} без координат обох сторін")
+            if not src_ids:
+                gaps.append("немає відкритого джерела черг")
+            elif n - with_src:
+                gaps.append(f"{n - with_src} без джерела черг")
+            if ready and not criteria["adapter_scheduled"]:
+                gaps.append("адаптер лише офлайн-перевірений")
+            if ready and not criteria["licence_clear"]:
+                gaps.append("потрібна юридична перевірка public_page")
+            rows.append({"pair": pair, "crossings": n, "with_coordinates": coords, "with_both_sides": both,
+                         "with_open_queue_source": with_src, "sources": src_ids, "adapters": adapters,
+                         "criteria": criteria, "gaps": gaps, "ready": all(criteria.values())})
+        out["regions"][rid] = {"label_ua": r.get("label_ua"), "status": r.get("status"), "enabled": False,
+                               "pairs": rows, "ready": bool(rows) and all(x["ready"] for x in rows)}
+    return out
+
+
+def report_markdown(rep: dict) -> str:
+    yes = lambda v: "так" if v else "ні"  # noqa: E731
+    lines = []
+    for rid, r in rep["regions"].items():
+        lines += [f"### `{rid}` — {r['label_ua']} ({r['status']}, enabled: false)", "",
+                  "| Пара | Переходів | З координатами | Обидві сторони | З відкритим джерелом | Адаптери | "
+                  "Обидві сторони ✓ | Джерело ✓ | За розкладом ✓ | Ліцензія ✓ | Чого бракує |",
+                  "| --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- |"]
+        for p in r["pairs"]:
+            c = p["criteria"]
+            lines.append(f"| {p['pair']} | {p['crossings']} | {p['with_coordinates']} | {p['with_both_sides']} | "
+                         f"{p['with_open_queue_source']} | {', '.join(f'`{a}`' for a in p['adapters']) or '—'} | "
+                         f"{yes(c['both_sides'])} | {yes(c['open_source'])} | {yes(c['adapter_scheduled'])} | "
+                         f"{yes(c['licence_clear'])} | {'; '.join(p['gaps']) or '—'} |")
+        lines += ["", f"Готовий до вмикання: **{yes(r['ready'])}**", ""]
+    return "\n".join(lines)
+
+
 def load_drafts(folder: Path, known_sources: set[str], region_ids: set[str]) -> tuple[dict[str, dict], list[str]]:
     drafts: dict[str, dict] = {}
     errors: list[str] = []
@@ -353,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--now", help="generated_at (default: the newest «updated» date of the drafts, for stable output)")
     ap.add_argument("--check", action="store_true", help="fail if --out differs from what would be written")
+    ap.add_argument("--report", action="store_true", help="print a Markdown report per region / pair; writes nothing")
     a = ap.parse_args(argv)
 
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -376,6 +456,9 @@ def main(argv: list[str] | None = None) -> int:
     generated = a.now or (max(d["updated"] for d in drafts.values()) + "T00:00:00Z")
     doc = build(drafts, registry, regions, osm_doc, adapter_docs, generated)
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    if a.report:
+        print(report_markdown(region_report(doc, registry, regions)))
+        return 0
     s = doc["stats"]
     summary = (f"catalog: {s['crossings']} crossings in {s['pairs']} pairs; coordinates {s['with_coordinates']}, "
                f"both sides {s['with_both_sides']}, open queue source {s['with_open_queue_source']}; "

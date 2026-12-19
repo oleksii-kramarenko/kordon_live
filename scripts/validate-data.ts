@@ -18,6 +18,7 @@ import { distanceKm } from '../src/lib/geo.ts';
 import { GUIDES } from '../src/lib/guides.ts';
 import { founderConflicts } from '../src/lib/founders.ts';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from '../src/lib/seo.ts';
+import { checkGlobalConsistency, globalDocumentSchema, sourcesRegistrySchema } from '../src/lib/schema-v2.ts';
 
 const EXPECTED_CHECKPOINTS = 43;
 const EXPECTED_BY_CORRIDOR = { 'ua-pl': 9, 'ua-sk': 2, 'ua-hu': 6, 'ua-ro': 5, 'ua-md': 21 };
@@ -167,6 +168,13 @@ if (regions) {
     if (!catalog) fail(`regions.json: ${id} is planned but data/global/crossings_catalog.json is missing (python3 scripts/build_global_catalog.py)`);
     else for (const p of r.pairs) if (!catalog.pairs?.[p]) fail(`regions.json: ${id} pair ${p} is not in data/global/crossings_catalog.json`);
     for (const c of r.countries) if (c === 'UA') fail(`regions.json: planned region ${id} must not include UA (production)`);
+  }
+  // data/global/: the registry against schema-v2, the catalog against the registry and regions.json.
+  const registryPath = new URL('../data/global/sources_registry.json', import.meta.url);
+  const registry = existsSync(registryPath) ? parse(sourcesRegistrySchema, JSON.parse(readFileSync(registryPath, 'utf8')), 'sources_registry.json') : null;
+  if (catalog && registry) {
+    const g = parse(globalDocumentSchema, catalog, 'crossings_catalog.json');
+    if (g) for (const m of checkGlobalConsistency(catalog as never, registry, regions.regions as never)) fail(`data/global: ${m}`);
   }
 }
 
