@@ -632,7 +632,26 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Чоп (Тиса)",
+      "lat": 48.4179764,
+      "lon": 22.1711917,
+      "osm_id": "node/10308736033",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_b": {
+      "name": "Záhony",
+      "lat": 48.4114092,
+      "lon": 22.1716547,
+      "osm_id": "node/2051644423",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl"
+    },
+    "side_pair_distance_m": 731
   },
   {
     "id": "ua-hu-02",
@@ -1429,7 +1448,28 @@
       "status_date": "2026-06-10",
       "vehicles_verified": false,
       "hours_verified": false
-    }
+    },
+    "side_a": {
+      "name": "Кельменці",
+      "lat": 48.4152994,
+      "lon": 26.8421526,
+      "osm_id": "node/3895734128",
+      "coord_precision": "exact_osm",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Ларга"
+    },
+    "side_b": {
+      "name": "Larga",
+      "lat": 48.4138846,
+      "lon": 26.8429795,
+      "osm_id": "relation/12854577",
+      "coord_precision": "terminal_center",
+      "side_verified": false,
+      "source": "osm_odbl",
+      "local_name": "Punctul de trecere a frontierei „Larga - Kelmențî“ (Rutier, Internațional)"
+    },
+    "side_pair_distance_m": 169
   },
   {
     "id": "ua-md-05",
