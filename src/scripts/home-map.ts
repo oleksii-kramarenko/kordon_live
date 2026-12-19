@@ -628,7 +628,7 @@ export function initHome(): void {
       dfSlugs = new Set(list.map((a) => a.slug));
       if (dfNote) dfNote.textContent = list.length ? `Зон з OpenStreetMap: ${list.length}` : 'Зон Duty Free з OpenStreetMap поки немає';
       if (map?.isStyleLoaded()) {
-        addDutyFreeLayers(map, dutyFreeGeoJSON(list, sidesOf) as never, state.dutyFree, 'kpp-pill');
+        addDutyFreeLayers(map, dutyFreeGeoJSON(list, sidesOf) as never, state.dutyFree);
         refresh(false);
       }
       if (state.selected && drawerOpen()) rerenderDrawer();
@@ -884,7 +884,7 @@ export function initHome(): void {
         paint: { 'text-color': '#0F172A' },
       });
       addSidesLayers(m, sidesGeoJSON(visible(), sideStatus, sideSub) as never);
-      if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities, sidesOf) as never, state.dutyFree, 'kpp-pill');
+      if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities, sidesOf) as never, state.dutyFree);
       requestAmenities();
 
       // Generous hit area: a 44 px box around the tap point.

@@ -204,7 +204,7 @@ export function initMapPreview(root: HTMLElement): void {
         if (current) {
           void loadAmenities().then((list) => {
             const mine = amenitiesFor(list, current.slug);
-            if (mine.length) addDutyFreeLayers(map, dutyFreeGeoJSON(mine, () => current.sides) as never, true, 'pts-pill-current');
+            if (mine.length) addDutyFreeLayers(map, dutyFreeGeoJSON(mine, () => current.sides) as never, true);
           });
         }
         const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });

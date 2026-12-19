@@ -5,7 +5,8 @@
 //    crossing's status colour, the post name under it, joined by a cased dashed connector with the queue on it
 //    (zoom ≥ 13.5); a Duty Free icon right next to a post steps off its badge (dfNudge);
 //  • one real point only: a two-part «UA | PL» badge at the point with the pill (both names + queue) above it;
-//  • Duty Free zones from OpenStreetMap: icon from zoom 9.5, real outlines (fill + line) from zoom 11.5;
+//  • Duty Free zones from OpenStreetMap: icon from zoom 9.5, real outlines (fill + white casing + line) from zoom 11,
+//    stacked above the whole basemap and below every checkpoint symbol (DF_BEFORE);
 //  • popups built from DOM nodes with textContent (no HTML from data).
 import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import { OSM_NOTE, SIDE_LABEL, distanceText, sideText, type AmenityLite } from '../lib/amenities.ts';
@@ -15,7 +16,7 @@ import { STATUS, type StatusKey } from '../lib/status.ts';
 /** Zoom levels of the three render levels. */
 // sides: the two exact posts are typically 200–1500 m apart; below zoom 13.5 their pins would sit on top of each other,
 // so until then the crossing keeps its pill.
-export const ZOOM = { pills: 8.5, crossing: 11, sides: 13.5, dfIcon: 9.5, dfOutline: 11.5 } as const;
+export const ZOOM = { pills: 8.5, crossing: 11, sides: 13.5, dfIcon: 9.5, dfOutline: 11 } as const;
 /** Indigo / violet palette for Duty Free: distinct from the green / amber / red / grey queue statuses. */
 export const DF_COLOR = { fill: '#7C3AED', line: '#5B21B6', icon: '#4338CA' } as const;
 
@@ -473,39 +474,60 @@ export function dutyFreeGeoJSON(list: AmenityLite[], sidesOf?: (slug: string) =>
   return { type: 'FeatureCollection', features };
 }
 
-export const DF_LAYERS = ['df-fill', 'df-outline', 'df-icon', 'df-label'] as const;
+export const DF_LAYERS = ['df-fill', 'df-outline-casing', 'df-outline', 'df-icon', 'df-label'] as const;
 /** «Duty Free» text next to the icon from this zoom (closer than the crossing zoom, where pills already sit). */
 export const DF_LABEL_ZOOM = 12.5;
 
 /**
- * `beforeId`: the lowest checkpoint pill layer. Symbols of higher layers are placed first, so the pills keep their
- * place and a DF icon that would cover a pill is left out at that zoom (the pill itself says «· DF»).
+ * Where the Duty Free layers go in the layer stack: right below the lowest checkpoint symbol that exists (the pill on
+ * the home map, the «UA | PL» badge in the page preview), i.e.
+ * - above every basemap layer — roads, the state border, POIs and minor street / village labels — and above the
+ *   overview markers; the fill is translucent and the outline has a white casing, so the border line and the roads
+ *   underneath stay readable;
+ * - below the checkpoint pills, badges and side-post pins, so a zone never tints or covers a checkpoint. Symbols of
+ *   higher layers are placed first: the pills keep their place and a DF icon that would cover one is left out at that
+ *   zoom (the pill itself says «· DF»). Basemap labels are placed after the DF icon / name, so DF wins against them.
  */
-export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId?: string): void {
+export const DF_BEFORE = ['kpp-pill', 'pts-dual', 'pts-pill-current', 'side-line-casing', 'side-pin', 'side-mid'] as const;
+export const firstLayer = (map: Pick<MLMap, 'getLayer'>, ids: readonly string[]): string | undefined => ids.find((id) => !!map.getLayer(id));
+
+export function addDutyFreeLayers(map: MLMap, data: FC, visible = true): void {
   if (map.getSource('df')) {
     (map.getSource('df') as GeoJSONSource).setData(data as never);
     return;
   }
   map.addSource('df', { type: 'geojson', data: data as never });
   const visibility = visible ? 'visible' : 'none';
+  const before = firstLayer(map, DF_BEFORE);
+  const area = ['==', ['get', 'kind'], 'area'];
   map.addLayer({
     id: 'df-fill',
     type: 'fill',
     source: 'df',
     minzoom: ZOOM.dfOutline,
-    filter: ['==', ['get', 'kind'], 'area'],
+    filter: area as never,
     layout: { visibility },
-    paint: { 'fill-color': DF_COLOR.fill, 'fill-opacity': 0.18 },
-  }, beforeId);
+    paint: { 'fill-color': DF_COLOR.fill, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], ZOOM.dfOutline, 0.22, 15, 0.3] as never },
+  }, before);
+  // White casing under the outline: the zone edge stays readable over roads, fields and the border line.
+  map.addLayer({
+    id: 'df-outline-casing',
+    type: 'line',
+    source: 'df',
+    minzoom: ZOOM.dfOutline,
+    filter: area as never,
+    layout: { visibility, 'line-join': 'round' },
+    paint: { 'line-color': '#FFFFFF', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], ZOOM.dfOutline, 3, 16, 5] as never },
+  }, before);
   map.addLayer({
     id: 'df-outline',
     type: 'line',
     source: 'df',
     minzoom: ZOOM.dfOutline,
-    filter: ['==', ['get', 'kind'], 'area'],
-    layout: { visibility },
-    paint: { 'line-color': DF_COLOR.line, 'line-width': 1.6 },
-  }, beforeId);
+    filter: area as never,
+    layout: { visibility, 'line-join': 'round' },
+    paint: { 'line-color': DF_COLOR.line, 'line-width': ['interpolate', ['linear'], ['zoom'], ZOOM.dfOutline, 1.6, 16, 2.6] as never },
+  }, before);
   map.addLayer({
     id: 'df-icon',
     type: 'symbol',
@@ -514,10 +536,10 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
     maxzoom: DF_LABEL_ZOOM,
     filter: ['==', ['get', 'kind'], 'point'],
     // Never hides a checkpoint pill or label (ignored by the collision placement) and never covers one either.
-    layout: { visibility, 'icon-image': 'df-icon', 'icon-allow-overlap': false, 'icon-ignore-placement': true, 'icon-size': 1 },
-  }, beforeId);
+    layout: { visibility, 'icon-image': 'df-icon', 'icon-allow-overlap': false, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], ZOOM.dfIcon, 0.9, 12, 1.05] as never },
+  }, before);
   // Street zoom: the icon always (at its real position, even right next to a post badge) + the zone name, which is
-  // optional and placed below the pills (beforeId), so it never pushes a checkpoint name out.
+  // optional and placed below the pills, so it never pushes a checkpoint name out.
   map.addLayer({
     id: 'df-label',
     type: 'symbol',
@@ -529,18 +551,19 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
       'icon-image': 'df-icon',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
+      'icon-size': 1.1,
       // Next to a side post the icon (and its name) step off the post's badge (dfNudge); elsewhere they stay put.
       'icon-offset': nudgeByZoom((v) => v) as never,
       'text-field': ['get', 'name'],
-      'text-font': ['Noto Sans Regular'],
-      'text-size': 11,
+      'text-font': ['Noto Sans Bold'],
+      'text-size': ['interpolate', ['linear'], ['zoom'], DF_LABEL_ZOOM, 11, 16, 13] as never,
       'text-anchor': 'left',
-      'text-offset': nudgeByZoom(([x, y]) => [1.2 + x / 11, y / 11]) as never,
+      'text-offset': nudgeByZoom(([x, y]) => [1.3 + x / 11, y / 11]) as never,
       'text-optional': true,
       'text-max-width': 10,
     },
-    paint: { 'text-color': DF_COLOR.line, 'text-halo-color': '#FFFFFF', 'text-halo-width': 1.6 },
-  }, beforeId);
+    paint: { 'text-color': DF_COLOR.line, 'text-halo-color': '#FFFFFF', 'text-halo-width': 2, 'text-halo-blur': 0.5 },
+  }, before);
 }
 
 export function setDutyFreeVisible(map: MLMap, visible: boolean): void {
