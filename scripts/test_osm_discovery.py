@@ -420,3 +420,95 @@ class GlobalTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+BOTH_DOC = json.loads((FIX / "overpass_both_areas_sample.json").read_text(encoding="utf-8"))
+
+
+class BothCountryAreasTest(unittest.TestCase):
+    """Posts inside both admin areas (overlapping polygons along the line): decided only by strong name evidence."""
+
+    def setUp(self):
+        self.cands = osm.parse_elements(BOTH_DOC)
+        self.by = {c.osm_id: c for c in self.cands}
+
+    def test_romanian_wording_decides_a_post_inside_both_areas(self):
+        c = self.by["relation/900000502"]
+        self.assertEqual(c.countries, {"UA", "MD"})
+        side, why = osm.side_country(c, "UA", "MD", osm.checkpoint_places(BY["kelmentsi-larga"]))
+        self.assertEqual(side, "MD")
+        self.assertTrue(why.startswith("inside both country areas; name"), why)
+
+    def test_kelmentsi_larga_pairs_with_the_moldovan_relation(self):
+        pair, review = osm.match_checkpoint(BY["kelmentsi-larga"], self.cands)
+        self.assertIsNone(review)
+        self.assertEqual(pair["side_a"]["osm_id"], "node/900000501")
+        self.assertEqual(pair["side_b"]["osm_id"], "relation/900000502")
+        self.assertEqual(pair["side_b"]["coord_precision"], "terminal_center")
+        self.assertIn("inside both country areas", pair["evidence"]["side_b"])
+
+    def test_unnamed_post_inside_both_areas_stays_unknown(self):
+        self.assertEqual(osm.side_country(self.by["node/900000503"], "UA", "PL"), (None, "inside both country areas"))
+        pair, review = osm.match_checkpoint(BY["hrushiv-budomierz"], self.cands)
+        self.assertIsNone(pair)
+        self.assertIn("certain country UA (1 without country evidence)", review["reason"])
+
+    def test_weak_hints_never_decide_inside_both_areas(self):
+        # Cyrillic alone (MD side: Russian names occur) and the neighbour's place name in Cyrillic: the place name
+        # is strong evidence and decides; script alone would not.
+        c = self.by["node/900000506"]
+        places = osm.checkpoint_places(BY["starokozache-tudora"])
+        self.assertEqual(osm.side_country(c, "UA", "MD", places)[0], "MD")
+        self.assertEqual(osm.side_country(c, "UA", "MD", None), (None, "inside both country areas"))
+
+    def test_outside_areas_keep_the_old_order(self):
+        # No area: Cyrillic script still means UA next to a Latin-script neighbour, Latin script the neighbour.
+        cyr = osm.Candidate("node/1", "post", {"name": "Медика"}, 0, 0, "exact_osm")
+        self.assertEqual(osm.side_country(cyr, "UA", "PL"), ("UA", "name script (Cyrillic)"))
+        lat = osm.Candidate("node/2", "post", {"name": "Hrebenne"}, 0, 0, "exact_osm")
+        self.assertEqual(osm.side_country(lat, "UA", "PL"), ("PL", "name script (Latin)"))
+        both = osm.Candidate("node/3", "post", {"name": "Hrebenne"}, 0, 0, "exact_osm", countries={"UA", "PL"})
+        self.assertEqual(osm.side_country(both, "UA", "PL"), (None, "inside both country areas"))
+
+
+class RecheckReviewTest(unittest.TestCase):
+    """--recheck-review: the review file through today's matcher, offline, as a projection (nothing is applied)."""
+
+    REVIEW = {
+        "review": [
+            {"slug": "kelmentsi-larga", "reason": "no post with certain country MD (1 without country evidence)", "candidates": [
+                {"osm_id": "node/900000601", "kind": "post", "name": "Ларга", "country": "UA", "evidence": "osm_area",
+                 "lat": BY["kelmentsi-larga"]["lat"] + 0.0001, "lon": BY["kelmentsi-larga"]["lon"]},
+                {"osm_id": "relation/900000602", "kind": "post", "name": "Punctul de trecere a frontierei „Larga - Kelmențî“",
+                 "country": None, "evidence": "inside both country areas",
+                 "lat": BY["kelmentsi-larga"]["lat"] - 0.0014, "lon": BY["kelmentsi-larga"]["lon"] + 0.0007}]},
+            {"slug": "chop-zahony", "reason": "Overpass batch failed; run again", "candidates": []},
+            {"slug": "zelena-medveja", "reason": "no border_control / customs element in OSM near the checkpoint", "candidates": []},
+            {"slug": "rava-ruska-hrebenne", "reason": "no post with certain country UA", "candidates": [
+                {"osm_id": "node/900000603", "kind": "post", "name": None, "country": "PL", "evidence": "osm_area",
+                 "lat": BY["rava-ruska-hrebenne"]["lat"] + 0.001, "lon": BY["rava-ruska-hrebenne"]["lon"]}]},
+        ],
+        "missing": ["chop-zahony"],
+    }
+
+    def test_outcomes(self):
+        rows = {r["slug"]: r for r in osm.recheck_review(self.REVIEW, CPS)}
+        self.assertEqual(rows["kelmentsi-larga"]["outcome"], "would_pair")
+        self.assertEqual(rows["kelmentsi-larga"]["side_b"], "relation/900000602")
+        self.assertIn("--only kelmentsi-larga", rows["kelmentsi-larga"]["next_step"])
+        self.assertEqual(rows["chop-zahony"]["outcome"], "refetch")
+        self.assertEqual(rows["zelena-medveja"]["outcome"], "no_posts")
+        self.assertEqual(rows["rava-ruska-hrebenne"]["outcome"], "one_side")
+        self.assertIn("UA post", rows["rava-ruska-hrebenne"]["next_step"])
+
+    def test_cli_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            rev = Path(d) / "review.json"
+            rev.write_text(json.dumps(self.REVIEW, ensure_ascii=False), encoding="utf-8")
+            before = osm.CHECKPOINTS.read_bytes()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(osm.main(["--recheck-review", "--review-out", str(rev)]), 0)
+            self.assertTrue(json.loads(out.getvalue())["projection_only"])
+            self.assertEqual(osm.CHECKPOINTS.read_bytes(), before)
+            self.assertEqual(json.loads(rev.read_text(encoding="utf-8")), self.REVIEW)

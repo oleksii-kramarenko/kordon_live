@@ -9,6 +9,7 @@ Usage:
     python3 scripts/discover_osm_data.py --offline scripts/fixtures/osm/overpass_ua_sample.json   # no network
     python3 scripts/discover_osm_data.py --fetch-ua                # 43 UA checkpoints: pairs → review file, Duty Free
     python3 scripts/discover_osm_data.py --fetch-ua --apply-ua     # …and write side_a / side_b into checkpoints.json
+    python3 scripts/discover_osm_data.py --recheck-review          # no network: the review file through today's matcher
     python3 scripts/discover_osm_data.py --fetch-global            # RO-BG, RO-MD, RO-RS, HU-RS, HR-BA, HR-RS, BG-TR,
                                                                    # US-MX, US-CA → data/global/osm_crossings_draft.json
 The normal way to run it is GitHub Actions → «Discover OSM border posts» → Run workflow (.github/workflows/discover-osm.yml).
@@ -555,13 +556,46 @@ def side_country(c: Candidate, home: str, neighbor: str,
     Evidence, strongest first: the OSM country area that contains it; explicit country tags; the script / letters /
     border-post words of its name (Ukrainian letters → UA, Polish ł/ż, Slovak ľ/ť, Hungarian ő/ű, Romanian ș/ț → that
     neighbour); the place name of exactly one side in its names (transliteration-tolerant: «Krakovets» = «Краківець»);
-    finally a name:<lang> tag of one side only. Conflicting signals → no answer."""
+    finally a name:<lang> tag of one side only. Conflicting signals → no answer.
+
+    An element inside BOTH country areas (the admin polygons overlap along the line, common at UA-MD / UA-PL) is decided
+    only by the strong evidence — country tags, letters / border-post words of its name, the place name of one side
+    (review of 17.12.2026: «Punctul de trecere a frontierei „Larga - Kelmențî“» is the Moldovan post); the weak hints
+    (script alone, a lone name:<lang> tag) never decide it, and an unnamed one stays unknown."""
     pair = {home, neighbor}
     hits = c.countries & pair
     if len(hits) == 1:
         return next(iter(hits)), "osm_area"
     if len(hits) == 2:
-        return None, "inside both country areas"
+        side, why = _strong_evidence(c, home, neighbor, places)
+        return (side, f"inside both country areas; {why}") if side else (None, "inside both country areas")
+    # Same order as before the «both areas» rule: tags, name letters / words, Cyrillic script, place name, Latin script.
+    side, why = _strong_evidence(c, home, neighbor, None)
+    if side:
+        return side, why
+    conflict = why == "conflicting name evidence"
+    t = c.tags
+    name = t.get("name", "")
+    # Cyrillic without Ukrainian-only letters: UA for Latin-script neighbours; not for MD, where Russian names occur.
+    if home == "UA" and not conflict and CYRILLIC.search(name) and neighbor != "MD":
+        return "UA", "name script (Cyrillic)"
+    place = name_place_side(c, home, neighbor, places)
+    if place:
+        return place, "place name"
+    if home == "UA" and not conflict and name and not CYRILLIC.search(name) and neighbor in ("PL", "SK", "HU", "RO", "MD"):
+        return neighbor, "name script (Latin)"
+    lang_home, lang_nb = f"name:{NAME_LANG.get(home, '')}", f"name:{NAME_LANG.get(neighbor, '')}"
+    if lang_home in t and lang_nb not in t:
+        return home, f"tag {lang_home} only"
+    if lang_nb in t and lang_home not in t:
+        return neighbor, f"tag {lang_nb} only"
+    return None, why
+
+
+def _strong_evidence(c: Candidate, home: str, neighbor: str,
+                     places: dict[str, list[str]] | None) -> tuple[str | None, str]:
+    """Country tags, then letters / border-post words of the name, then (with `places`) the place name of one side."""
+    pair = {home, neighbor}
     t = c.tags
     for key in ("addr:country", "is_in:country_code", "ISO3166-1"):
         v = t.get(key, "").upper()
@@ -583,21 +617,12 @@ def side_country(c: Candidate, home: str, neighbor: str,
     if len(votes) == 1:
         side, why = next(iter(votes.items()))
         return side, why
-    if home == "UA" and not votes:
-        # Cyrillic without Ukrainian-only letters: UA for Latin-script neighbours; not for MD, where Russian names occur.
-        if CYRILLIC.search(name) and neighbor != "MD":
-            return "UA", "name script (Cyrillic)"
+    if len(votes) > 1:
+        return None, "conflicting name evidence"
     place = name_place_side(c, home, neighbor, places)
     if place:
         return place, "place name"
-    if home == "UA" and not votes and name and not CYRILLIC.search(name) and neighbor in ("PL", "SK", "HU", "RO", "MD"):
-        return neighbor, "name script (Latin)"
-    lang_home, lang_nb = f"name:{NAME_LANG.get(home, '')}", f"name:{NAME_LANG.get(neighbor, '')}"
-    if lang_home in t and lang_nb not in t:
-        return home, f"tag {lang_home} only"
-    if lang_nb in t and lang_home not in t:
-        return neighbor, f"tag {lang_nb} only"
-    return None, "no country evidence" if len(votes) < 2 else "conflicting name evidence"
+    return None, "no country evidence"
 
 
 def checkpoint_places(cp: dict) -> dict[str, list[str]]:
@@ -872,6 +897,74 @@ def write_checkpoints(path: Path, checkpoints: list[dict], backup: Path) -> None
 
 
 # --------------------------------------------------------------------------------------------------
+# Offline re-check of the review file
+# --------------------------------------------------------------------------------------------------
+
+
+def candidates_from_review(entry: dict, neighbor: str) -> list[Candidate]:
+    """Candidates of one review entry, rebuilt from what the file keeps (OSM id, name, coordinates, country evidence).
+
+    Only real OSM coordinates from the earlier run; the full tags are not stored, so this is a projection of what the
+    current heuristics would do, never something to apply: the result goes to a report, a real `--only` run decides."""
+    out: list[Candidate] = []
+    for c in entry.get("candidates") or []:
+        if not isinstance(c, dict) or not isinstance(c.get("lat"), (int, float)) or not isinstance(c.get("lon"), (int, float)):
+            continue
+        ev = str(c.get("evidence") or "")
+        if ev.startswith("osm_area") and c.get("country") in ("UA", neighbor):
+            countries = {c["country"]}
+        elif ev.startswith("inside both country areas"):
+            countries = {"UA", neighbor}
+        else:
+            countries = set()
+        tags = {"barrier": "border_control"}
+        if c.get("name"):
+            tags["name"] = str(c["name"])
+        if c.get("skipped"):
+            tags["railway"] = "yes"  # kept out of the road posts, as in the original run
+        oid = str(c.get("osm_id") or "")
+        out.append(Candidate(osm_id=oid, kind=str(c.get("kind") or "post"), tags=tags, lat=float(c["lat"]),
+                             lon=float(c["lon"]), precision="exact_osm" if oid.startswith("node/") else "terminal_center",
+                             countries=countries))
+    return out
+
+
+def recheck_review(review_doc: dict, checkpoints: list[dict]) -> list[dict]:
+    """Every review entry through the current matcher, offline. → [{slug, outcome, reason, next_step}], where
+    outcome is «would_pair» (the heuristics now split the sides: confirm with `--only <slug>` on Overpass),
+    «refetch» (no data from the last run: the batch failed), «one_side» / «no_posts» / «ambiguous»."""
+    by_slug = {c["slug"]: c for c in checkpoints}
+    missing = set(review_doc.get("missing") or [])
+    rows: list[dict] = []
+    for entry in review_doc.get("review") or []:
+        slug = entry.get("slug")
+        cp = by_slug.get(slug)
+        if not cp:
+            continue
+        nb = COUNTRY_OF_CORRIDOR[cp["corridor_slug"]]
+        if slug in missing or "batch failed" in str(entry.get("reason", "")):
+            rows.append({"slug": slug, "outcome": "refetch", "reason": entry.get("reason"),
+                         "next_step": f"--fetch-ua --only {slug} --apply-ua"})
+            continue
+        pair, rev = match_checkpoint(cp, candidates_from_review(entry, nb))
+        if pair:
+            rows.append({"slug": slug, "outcome": "would_pair", "reason": f"{pair['evidence']['side_a']} / {pair['evidence']['side_b']}",
+                         "side_a": pair["side_a"]["osm_id"], "side_b": pair["side_b"]["osm_id"],
+                         "side_pair_distance_m": pair["side_pair_distance_m"],
+                         "next_step": f"--fetch-ua --only {slug} --apply-ua"})
+            continue
+        reason = rev["reason"] if rev else "unknown"
+        if reason.startswith("no border_control"):
+            outcome, step = "no_posts", "map the posts in OSM (or verify by hand), then --only"
+        elif reason.startswith("no post with certain country"):
+            outcome, step = "one_side", f"add the {reason.split('country ')[1].split(' ')[0]} post in OSM (or verify by hand), then --only"
+        else:
+            outcome, step = "ambiguous", "human review"
+        rows.append({"slug": slug, "outcome": outcome, "reason": reason, "next_step": step})
+    return sorted(rows, key=lambda r: (r["outcome"], r["slug"]))
+
+
+# --------------------------------------------------------------------------------------------------
 # Modes
 # --------------------------------------------------------------------------------------------------
 
@@ -987,6 +1080,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--offline", type=Path, help="Overpass JSON fixture instead of the network (UA mode unless --global)")
     mode.add_argument("--fetch-ua", action="store_true", help="query Overpass for the 43 UA checkpoints")
     mode.add_argument("--fetch-global", action="store_true", help="query Overpass for the international pairs")
+    mode.add_argument("--recheck-review", action="store_true",
+                      help="no network: run the review file through the current matcher and print what would change")
     ap.add_argument("--global", dest="global_mode", action="store_true", help="with --offline: run the global matcher")
     ap.add_argument("--apply-ua", action="store_true", help="write unambiguous pairs into src/data/checkpoints.json")
     ap.add_argument("--only", help="comma-separated checkpoint slugs (UA) or pairs like RO-MD (global)")
@@ -1000,6 +1095,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache-dir", type=Path, default=CACHE_DIR)
     ap.add_argument("--backup", type=Path, default=BACKUP)
     args = ap.parse_args(argv)
+
+    if args.recheck_review:
+        rows = recheck_review(json.loads(args.review_out.read_text(encoding="utf-8")),
+                              json.loads(args.checkpoints.read_text(encoding="utf-8")))
+        print(json.dumps({"generated_from": args.review_out.name, "projection_only": True, "rows": rows},
+                         ensure_ascii=False, indent=2))
+        return 0
 
     offline_doc = None
     if args.offline:

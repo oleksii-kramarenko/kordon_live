@@ -1,0 +1,155 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API (test fixture)",
+ "_comment": "SYNTHETIC test fixture: posts inside both country areas (overlapping admin polygons along the UA-MD / UA-PL line). IDs 9000005xx are NOT real OSM objects and the coordinates are small offsets from the registry anchors: scripts/test_osm_discovery.py only, never applied to production data.",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-19T00:00:00Z"
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 900000501,
+   "lat": 48.415351,
+   "lon": 26.842213,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Пункт пропуску Кельменці"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 900000502,
+   "center": {
+    "lat": 48.413851,
+    "lon": 26.843013
+   },
+   "tags": {
+    "barrier": "border_control",
+    "type": "multipolygon",
+    "name": "Punctul de trecere a frontierei „Larga - Kelmențî“"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600058974,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "MD",
+    "name": "Moldova"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000503,
+   "lat": 50.09691,
+   "lon": 23.279222,
+   "tags": {
+    "barrier": "border_control"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600049715,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "PL",
+    "name": "Polska"
+   }
+  },
+  {
+   "type": "way",
+   "id": 900000504,
+   "center": {
+    "lat": 50.09591,
+    "lon": 23.277222
+   },
+   "tags": {
+    "barrier": "border_control",
+    "name": "Przejście graniczne Budomierz-Hruszew"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600049715,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "PL",
+    "name": "Polska"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000505,
+   "lat": 46.377288,
+   "lon": 29.987231,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Староказаче"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "node",
+   "id": 900000506,
+   "lat": 46.385988,
+   "lon": 29.980231,
+   "tags": {
+    "barrier": "border_control",
+    "name": "Тудора"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600060199,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "UA",
+    "name": "Україна"
+   }
+  },
+  {
+   "type": "area",
+   "id": 3600058974,
+   "tags": {
+    "admin_level": "2",
+    "ISO3166-1": "MD",
+    "name": "Moldova"
+   }
+  }
+ ]
+}
