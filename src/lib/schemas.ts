@@ -342,15 +342,17 @@ export const regionSchema = z.object({
 });
 
 /**
- * A region prepared but not live (enabled: false): only its scope. Nothing of it renders, nothing of it enters
- * checkpoints.json / live_status.json / ТОП-3; its crossings live in data/global/ until it is switched on (and then
- * it needs the full regionSchema fields).
+ * A region prepared but not live (enabled: false): only its scope. Only a draft preview of its catalog renders (the
+ * «Звідки» switcher on the home page, no queues); nothing of it enters checkpoints.json / live_status.json / ТОП-3;
+ * its crossings live in data/global/ until it is switched on (and then it needs the full regionSchema fields).
  */
 export const plannedRegionSchema = z.object({
   enabled: z.literal(false),
   status: z.enum(['planned', 'beta']),
   ...regionMeta,
   countries: z.array(regionIso2).min(2),
+  /** Short name for the «Звідки» select («ЄС — зовнішні кордони»). */
+  short_ua: z.string().min(2).max(28).optional(),
   catalog: z.literal('data/global/crossings_catalog.json'),
   queue_source_ids: z.array(z.string().regex(/^[a-z0-9_]{2,40}$/)),
   launch_criteria_ua: z.string().min(10).max(400),

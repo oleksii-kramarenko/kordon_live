@@ -44,6 +44,46 @@ test('«Звідки → Куди»: UA preselected, remembered, no /api/geo req
   expect(problems).toEqual([]);
 });
 
+test('«Звідки»: a draft region shows its catalog as a preview, no queues, UA chips and TOP-3 untouched', async ({ page }) => {
+  const { problems } = await watch(page);
+  await page.goto('/', { waitUntil: 'networkidle' });
+  if (isMobile(page)) await page.locator('#filters-open').click();
+  const select = page.locator('#from-country');
+  const panel = page.locator('#region-preview');
+  const chips = page.locator('[data-ua-destinations]');
+  await expect(panel).toBeHidden();
+  const labels = await select.locator('option').allTextContents();
+  expect(labels.some((l) => /чернетка/.test(l))).toBe(true);
+
+  await select.selectOption('region:na');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-preview-badge]')).toHaveText('Чернетка · попередній перегляд');
+  await expect(chips).toBeHidden();
+  await expect(panel.locator('[data-preview-list] li').first()).toContainText('Немає живих даних');
+  // Missing feeds never read as minutes.
+  expect(await panel.innerText()).not.toMatch(/\d\s*хв/);
+  // A pair narrows the list; each chip is a 44 px target.
+  const all = await panel.locator('[data-preview-list] li').count();
+  const pair = panel.locator('label:has(input[name="preview-pair"][value="US-CA"])');
+  expect((await pair.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await pair.click();
+  await expect(panel.locator('input[name="preview-pair"][value="US-CA"]')).toBeChecked();
+  const usca = await panel.locator('[data-preview-list] li').count();
+  expect(usca).toBeGreaterThan(0);
+  expect(usca).toBeLessThan(all);
+  // The Ukrainian list below is not touched by the preview.
+  await expect(page.locator('tr[data-row]:not([hidden])')).toHaveCount(43);
+  expect(await page.evaluate(() => localStorage.getItem('kl:from') ?? '')).not.toMatch(/region/);
+
+  await panel.locator('[data-preview-back]').click();
+  await expect(select).toHaveValue('UA');
+  await expect(panel).toBeHidden();
+  await expect(chips).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  expect(problems).toEqual([]);
+});
+
 for (const slug of ['zelena-kartka-dlya-vyizdu-za-kordon', 'e-vinyetky-platni-dorohy-eu']) {
   test(`guide /guides/${slug}: H1, Article JSON-LD, official partner links, in sitemap`, async ({ page, request }) => {
     const { problems } = await watch(page);

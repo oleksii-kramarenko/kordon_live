@@ -28,6 +28,7 @@ export interface PlannedRegion {
   enabled: false;
   status: 'planned' | 'beta';
   label_ua: string;
+  short_ua?: string;
   pairs: string[];
   countries: string[];
   catalog: string;
@@ -70,3 +71,17 @@ export function regionForCountry(country: string, regions: Record<string, AnyReg
   for (const [id, r] of plannedRegions(regions)) if (r.countries.includes(c)) return { id, enabled: false };
   return null;
 }
+
+/** Prefix of a preview region in the «Звідки» select («region:eu_external»): never an ISO country, never remembered. */
+export const PREVIEW_PREFIX = 'region:';
+/**
+ * Regions the «Звідки» switcher offers as a draft preview (enabled: false): only the catalog of pairs / crossings is
+ * shown, without queues, and the Ukrainian map, list and TOP-3 stay as they are.
+ */
+export const PREVIEW_ORIGINS: { value: string; id: string; label: string; status: PlannedRegion['status'] }[] = plannedRegions().map(([id, r]) => ({
+  value: `${PREVIEW_PREFIX}${id}`,
+  id,
+  label: r.short_ua ?? r.label_ua,
+  status: r.status,
+}));
+export const previewRegionId = (value: string): string | null => (value.startsWith(PREVIEW_PREFIX) ? value.slice(PREVIEW_PREFIX.length) : null);

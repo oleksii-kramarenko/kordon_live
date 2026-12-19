@@ -265,6 +265,7 @@ export function initHome(): void {
   form.addEventListener('change', (e) => {
     if ((e.target as HTMLElement).id === 'kpp-search') return;
     if ((e.target as HTMLElement).id === 'from-country') return; // route-switcher.ts handles it
+    if ((e.target as HTMLElement).closest('#region-preview')) return; // draft region preview (route-switcher.ts)
     if ((e.target as HTMLElement).id === 'df-toggle') return setDutyFree((e.target as HTMLInputElement).checked);
     const fd = new FormData(form);
     const country = (fd.get('country') as State['country']) ?? 'all';

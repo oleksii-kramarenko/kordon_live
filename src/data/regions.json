@@ -65,6 +65,7 @@
       "enabled": false,
       "status": "planned",
       "label_ua": "Зовнішні й транзитні кордони ЄС",
+      "short_ua": "ЄС — зовнішні кордони",
       "countries": [
         "RO",
         "MD",
@@ -93,6 +94,7 @@
       "enabled": false,
       "status": "planned",
       "label_ua": "Північна Америка (США — Мексика, США — Канада)",
+      "short_ua": "Північна Америка",
       "countries": [
         "US",
         "MX",

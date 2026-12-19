@@ -5,7 +5,7 @@ import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
 import { SHARE_BTN_CLS, shareButtonInnerCompact } from '../scripts/share.ts';
 import { hoursLabel, toCorridorLite, toKppLite, type HomeData } from '../lib/home-data.ts';
 import { websiteLd } from '../lib/ld.ts';
-import { ORIGINS, REGION } from '../lib/regions.ts';
+import { ORIGINS, PREVIEW_ORIGINS, REGION } from '../lib/regions.ts';
 
 const checkpoints = (await getCollection('checkpoints')).map((e) => e.data).sort((a, b) => a.id.localeCompare(b.id));
 const corridors = (await getCollection('corridors'))
@@ -109,7 +109,7 @@ const chip =
       id="filters"
       data-sheet="closed"
       aria-label="Фільтри карти"
-      class="z-50 bg-white max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[88dvh] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-t-2xl max-md:px-3 max-md:pt-1 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_30px_rgba(15,23,42,0.25)] max-md:data-[sheet=closed]:hidden md:absolute md:top-3 md:left-3 md:z-10 md:w-auto md:max-w-[calc(100%-24px)] md:rounded-xl md:bg-white/95 md:p-3 md:shadow-md md:backdrop-blur-md"
+      class="z-50 bg-white max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[88dvh] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-t-2xl max-md:px-3 max-md:pt-1 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_30px_rgba(15,23,42,0.25)] max-md:data-[sheet=closed]:hidden md:absolute md:top-3 md:left-3 md:z-10 md:max-h-[calc(100%-168px)] md:w-auto md:max-w-[calc(100%-24px)] md:overflow-y-auto md:overscroll-contain md:rounded-xl md:bg-white/95 md:p-3 md:shadow-md md:backdrop-blur-md"
     >
       <div class="sticky top-0 z-10 -mx-3 mb-2 flex items-center gap-2 border-b border-line bg-white px-3 pt-2 pb-1.5 md:hidden">
         <h2 id="filters-title" class="flex-1 pt-1 text-base font-bold text-brand">Фільтри</h2>
@@ -160,23 +160,37 @@ const chip =
         >
         </ul>
       </div>
-      <!-- «Звідки → Куди»: origin country (one today, UA; preselected by src/lib/geoCountry.ts, never redirects) and the
-           destination = the border chips below. Same height as the old legend row plus the 44 px select. -->
+      <!-- «Звідки → Куди»: origin country (live: UA; preselected by src/lib/geoCountry.ts, never redirects) and the
+           destination = the border chips below. Regions prepared in data/global/ (regions.json → enabled: false) are
+           offered as a draft preview: their pairs and crossings, never queues (src/scripts/route-switcher.ts). -->
       <div class="mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase" data-route-switcher>
         <label for="from-country">Звідки:</label>
         <select
           id="from-country"
           name="from"
-          class="tap rounded-lg border border-line bg-white py-0 pr-7 pl-2 text-sm font-semibold tracking-normal text-ink normal-case focus-visible:outline-2 focus-visible:outline-accent"
+          aria-describedby="region-preview-note"
+          class="tap max-w-[270px] min-w-0 rounded-lg border border-line bg-white py-0 pr-7 pl-2 text-sm font-semibold tracking-normal text-ink normal-case focus-visible:outline-2 focus-visible:outline-accent"
         >
-          {ORIGINS.map((o) => <option value={o.code} selected={o.code === REGION.country}>{o.code} · {o.name}</option>)}
+          <optgroup label="Живі черги">
+            {ORIGINS.map((o) => <option value={o.code} selected={o.code === REGION.country}>{o.code} · {o.name}</option>)}
+          </optgroup>
+          {
+            PREVIEW_ORIGINS.length > 0 && (
+              <optgroup label="Чернетки — без живих черг">
+                {PREVIEW_ORIGINS.map((o) => <option value={o.value}>{o.label} · чернетка</option>)}
+              </optgroup>
+            )
+          }
         </select>
-        <span aria-hidden="true" class="num">→</span>
-        <span aria-hidden="true">Куди:</span>
+        <span aria-hidden="true" class="num" data-route-to>→</span>
+        <span aria-hidden="true" data-route-to>Куди:</span>
       </div>
+      <p id="region-preview-note" class="sr-only">Регіони з позначкою «чернетка» — попередній перегляд каталогу без живих черг.</p>
+      <!-- Draft region preview: filled by route-switcher.ts from /data/global-preview.json (no queue values). -->
+      <section id="region-preview" hidden aria-live="polite" aria-label="Попередній перегляд регіону" class="mb-2 max-w-[400px] rounded-lg border border-dashed border-slate-300 bg-slate-50 p-2.5 text-xs text-ink"></section>
       <!-- Native ad block per corridor: hook only, off while regions.json → native_corridor_ads is false. -->
       <div id="corridor-native-ad" hidden data-enabled={REGION.native_corridor_ads ? '1' : '0'}></div>
-      <fieldset class="min-w-0">
+      <fieldset class="min-w-0" data-ua-destinations>
         <legend class="sr-only">Куди: кордон / коридор</legend>
         <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] max-md:flex-wrap">
           {
