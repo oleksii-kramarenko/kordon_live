@@ -194,6 +194,36 @@ test.describe('home map and filters', () => {
   });
 });
 
+test.describe('search clear button', () => {
+  test('«×» in the search clears the field, refocuses it and resets the map / list / counters', async ({ page }) => {
+    const problems = await watch(page);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    if (isMobile(page)) await page.locator('#filters-open').click();
+    const input = page.locator('#kpp-search');
+    const clear = page.locator('#kpp-search-clear');
+    const total = await page.locator('tr[data-row]').count();
+    await expect(clear).toBeHidden();
+    await input.fill('Шегин');
+    await expect(clear).toBeVisible();
+    const box = (await clear.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    // The query narrows the counter and the list without a reload.
+    await expect(page.locator('#shown-count')).toHaveText('1');
+    await expect(page.locator('tr[data-row]:not([hidden])')).toHaveCount(1);
+    if (isMobile(page)) await expect(page.locator('#filters-summary')).toContainText('«Шегин»');
+    await clear.click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+    await expect(clear).toBeHidden();
+    await expect(page.locator('#kpp-search-list')).toBeHidden();
+    await expect(page.locator('#shown-count')).toHaveText(String(total));
+    await expect(page.locator('tr[data-row]:not([hidden])')).toHaveCount(total);
+    expect(await page.evaluate(() => performance.getEntriesByType('navigation').length)).toBe(1);
+    expect(problems).toEqual([]);
+  });
+});
+
 test.describe('corridor and checkpoint pages', () => {
   test('corridor hub: transport / direction switches re-render the statuses', async ({ page }) => {
     await watch(page);

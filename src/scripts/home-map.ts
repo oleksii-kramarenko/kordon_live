@@ -2,7 +2,7 @@
 // MapLibre is imported dynamically so the static HTML paints first (see CLAUDE.md → «Продуктивність»).
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature } from 'maplibre-gl';
 import type { HomeData, KppLite, TransportFilter } from '../lib/home-data.ts';
-import { servesTransport } from '../lib/home-data.ts';
+import { fold, matchesQuery, servesTransport } from '../lib/home-data.ts';
 import { REGION } from '../lib/regions.ts';
 import { renderDrawer, type AlternativesInput } from './drawer.ts';
 import { servedTypes } from './queue-render.ts';
@@ -68,7 +68,10 @@ interface State {
   selected: string | null;
   /** «Duty Free» layer switch (filters panel / mobile bottom sheet). */
   dutyFree: boolean;
+  /** Text of the checkpoint search, folded (see `fold`): narrows the map, the list and the counters; «×» clears it. */
+  query: string;
 }
+
 
 export function initHome(): void {
   const dataEl = document.getElementById('home-data');
@@ -76,7 +79,10 @@ export function initHome(): void {
   const data = JSON.parse(dataEl.textContent) as HomeData;
   const bySlug = new Map(data.checkpoints.map((c) => [c.slug, c]));
 
-  const state: State = { country: 'all', transport: 'all', direction: 'all', selected: null, dutyFree: true };
+  const state: State = { country: 'all', transport: 'all', direction: 'all', selected: null, dutyFree: true, query: '' };
+  const haystack = new Map(
+    data.checkpoints.map((c) => [c.slug, ` ${fold([c.name_ua, c.name_neighbor, c.name_neighbor_ua, c.title, c.slug].join(' '))}`]),
+  );
   let live: LiveData | null = null;
   let liveFailed = false;
   let map: MLMap | null = null;
@@ -237,7 +243,10 @@ export function initHome(): void {
 
   const visible = () =>
     data.checkpoints.filter(
-      (c) => (state.country === 'all' || c.country === state.country) && servesTransport(c.vehicles, state.transport),
+      (c) =>
+        (state.country === 'all' || c.country === state.country) &&
+        servesTransport(c.vehicles, state.transport) &&
+        matchesQuery(haystack.get(c.slug)!, state.query),
     );
 
   // A click on the chip that is already selected does not fire `change`: re-center on that country anyway
@@ -350,7 +359,9 @@ export function initHome(): void {
   function renderSummary() {
     const el = document.getElementById('filters-summary');
     if (!el) return;
+    const raw = (document.getElementById('kpp-search') as HTMLInputElement | null)?.value.trim() ?? '';
     el.textContent = [
+      state.query && raw ? `«${raw}»` : '',
       COUNTRY_SHORT[state.country] ?? state.country,
       TRANSPORT_SHORT[state.transport],
       state.direction === 'all' ? 'усі напрямки' : DIRECTION[state.direction].arrow,
@@ -447,6 +458,7 @@ export function initHome(): void {
     const c = bySlug.get(slug);
     if (!c) return;
     if (!visible().includes(c)) {
+      if (state.query && !matchesQuery(haystack.get(c.slug)!, state.query)) clearSearch(false);
       state.country = 'all';
       state.transport = 'all';
       state.direction = 'all';
@@ -457,18 +469,6 @@ export function initHome(): void {
   }
 
   // ---------- quick search ----------
-  const fold = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/ł/g, 'l')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/['’ʼ`]/g, '')
-      .replace(/[^\p{L}\p{N}]+/gu, ' ')
-      .trim();
-  const haystack = new Map(
-    data.checkpoints.map((c) => [c.slug, ` ${fold([c.name_ua, c.name_neighbor, c.name_neighbor_ua, c.title, c.slug].join(' '))}`]),
-  );
   const searchInput = document.getElementById('kpp-search') as HTMLInputElement | null;
   const searchList = document.getElementById('kpp-search-list');
   let matches: KppLite[] = [];
@@ -480,7 +480,7 @@ export function initHome(): void {
     matches = q
       ? data.checkpoints
           .map((c) => ({ c, h: haystack.get(c.slug)! }))
-          .filter(({ h }) => q.split(' ').every((w) => h.includes(w)))
+          .filter(({ h }) => matchesQuery(h, q))
           // Word-start matches first, then by name.
           .sort((a, b) => Number(!b.h.includes(` ${q}`)) - Number(!a.h.includes(` ${q}`)) || a.c.title.localeCompare(b.c.title, 'uk'))
           .map(({ c }) => c)
@@ -513,9 +513,33 @@ export function initHome(): void {
     searchList.querySelector(`#kpp-opt-${active}`)?.scrollIntoView({ block: 'nearest' });
   }
 
+  const clearBtn = document.getElementById('kpp-search-clear') as HTMLButtonElement | null;
+  /** The search narrows the map, the list, the counters and the TOP-3 (not the open card). */
+  function setQuery(raw: string) {
+    if (clearBtn) clearBtn.hidden = raw.length === 0;
+    const q = fold(raw);
+    if (q === state.query) return;
+    state.query = q;
+    refresh(false);
+  }
+  /** «×»: empty field, no search filter, suggestions closed; `refocus` puts the caret back into the field. */
+  function clearSearch(refocus: boolean) {
+    if (!searchInput) return;
+    searchInput.value = '';
+    matches = [];
+    active = -1;
+    if (searchList) searchList.hidden = true;
+    searchInput.setAttribute('aria-expanded', 'false');
+    searchInput.setAttribute('aria-activedescendant', '');
+    setQuery('');
+    if (refocus) searchInput.focus({ preventScroll: true });
+  }
+  clearBtn?.addEventListener('click', () => clearSearch(true));
+
   function pickSearch(c: KppLite | undefined) {
     if (!c || !searchInput || !searchList) return;
     searchInput.value = c.title;
+    setQuery(c.title);
     searchList.hidden = true;
     searchInput.setAttribute('aria-expanded', 'false');
     searchInput.blur(); // hide the mobile keyboard so the card is visible
@@ -524,7 +548,12 @@ export function initHome(): void {
   }
 
   if (searchInput && searchList) {
-    searchInput.addEventListener('input', renderSearch);
+    searchInput.addEventListener('input', () => {
+      renderSearch();
+      setQuery(searchInput.value);
+    });
+    // A value restored by the browser (back / forward cache) still filters.
+    if (searchInput.value) setQuery(searchInput.value);
     searchInput.addEventListener('focus', () => searchInput.value && renderSearch());
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') (e.preventDefault(), setActive(active + 1));

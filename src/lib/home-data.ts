@@ -93,3 +93,17 @@ export function servesTransport(v: Checkpoint['vehicles'], t: TransportFilter): 
 }
 
 export const hoursLabel = (h: string) => (h === '24/7' ? 'Цілодобово' : h);
+
+/** Search normalisation: case, diacritics, «ł», apostrophes and punctuation do not matter. */
+export const fold = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’ʼ`]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/** Every word of the folded query occurs in the folded haystack (which starts with a space). */
+export const matchesQuery = (haystack: string, q: string): boolean => !q || q.split(' ').every((w) => haystack.includes(w));
