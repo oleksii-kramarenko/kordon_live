@@ -312,7 +312,7 @@ export function initHome(): void {
 
     if (!map) return;
     (map.getSource(SRC) as GeoJSONSource | undefined)?.setData(toGeoJSON(list));
-    (map.getSource('sides') as GeoJSONSource | undefined)?.setData(sidesGeoJSON(list, sideStatus) as never);
+    (map.getSource('sides') as GeoJSONSource | undefined)?.setData(sidesGeoJSON(list, sideStatus, sideSub) as never);
     if (fit) fitCountry(state.country);
   }
 
@@ -550,6 +550,14 @@ export function initHome(): void {
     const c = bySlug.get(slug);
     return c ? basisFor(c).status : 'gray';
   };
+  /** Queue text on the connector of the side pins: the same value as the crossing's pill. */
+  const sideSub = (slug: string) => {
+    const c = bySlug.get(slug);
+    if (!c) return '';
+    const { item, kind } = basisFor(c);
+    return item && isUsableKind(kind) ? formatWaitFor(item, kind) : live ? 'немає свіжих даних' : '';
+  };
+  const sidesOf = (slug: string) => bySlug.get(slug)?.sides;
 
   function toGeoJSON(list: KppLite[]): KppFeatureCollection {
     return {
@@ -591,7 +599,7 @@ export function initHome(): void {
       dfSlugs = new Set(list.map((a) => a.slug));
       if (dfNote) dfNote.textContent = list.length ? `Зон з OpenStreetMap: ${list.length}` : 'Зон Duty Free з OpenStreetMap поки немає';
       if (map?.isStyleLoaded()) {
-        addDutyFreeLayers(map, dutyFreeGeoJSON(list) as never, state.dutyFree, 'kpp-pill');
+        addDutyFreeLayers(map, dutyFreeGeoJSON(list, sidesOf) as never, state.dutyFree, 'kpp-pill');
         refresh(false);
       }
       if (state.selected && drawerOpen()) rerenderDrawer();
@@ -846,12 +854,12 @@ export function initHome(): void {
         layout: pillLayout(['step', ['zoom'], pillText('pill_title'), ZOOM.crossing, pillText('pill_both')]) as never,
         paint: { 'text-color': '#0F172A' },
       });
-      addSidesLayers(m, sidesGeoJSON(visible(), sideStatus) as never);
-      if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities) as never, state.dutyFree, 'kpp-pill');
+      addSidesLayers(m, sidesGeoJSON(visible(), sideStatus, sideSub) as never);
+      if (amenitiesRequested && amenities.length) addDutyFreeLayers(m, dutyFreeGeoJSON(amenities, sidesOf) as never, state.dutyFree, 'kpp-pill');
       requestAmenities();
 
       // Generous hit area: a 44 px box around the tap point.
-      const KPP_LAYERS = ['kpp', 'clusters', 'kpp-pill', 'kpp-pill-dual', 'kpp-dual', 'kpp-pill-sided'];
+      const KPP_LAYERS = ['kpp', 'clusters', 'kpp-pill', 'kpp-pill-dual', 'kpp-dual', 'kpp-pill-sided', 'side-mid'];
       const popup = new ml.Popup({ closeButton: true, maxWidth: '260px', offset: 12 });
       m.on('click', (e) => {
         const box: [[number, number], [number, number]] = [

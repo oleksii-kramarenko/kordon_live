@@ -97,10 +97,12 @@ export function laneLabel(l: Pick<LiveLane, 'category'>, type?: VehicleType): st
   return LANE_LABEL[l.category];
 }
 
-/** «14 год», «< 1 год», «0 хв», «—» for one lane (never «0 хв» for an unconfirmed zero). */
+/**
+ * «14 год», «< 1 год», «0 хв», «—» for one lane (never «0 хв» for an unconfirmed zero). A paused lane keeps its
+ * published figure (the flag is shown as a separate tag, see lanesHtml); «Призупинено» only when it has no figure.
+ */
 export function laneWait(l: LiveLane): string {
-  if (l.paused) return 'Призупинено';
-  if (l.wait_min === null) return '—';
+  if (l.wait_min === null) return l.paused ? 'Призупинено' : '—';
   if (l.wait_kind === 'under_one_hour') return '&lt; 1 год';
   if (l.wait_min === 0 && l.wait_kind !== 'confirmed_zero') return '—';
   return formatWaitCompact(l.wait_min);
@@ -114,20 +116,40 @@ export const sortLanes = (lanes: LiveLane[]): LiveLane[] =>
  * Compact block «Черги по категоріях / смугах» for one item: a badge per lane (category), its waiting time and vehicles,
  * and the exact lane name of the source in small print. '' when the source publishes no lanes for this item.
  */
-export function lanesHtml(item: Pick<LiveItem, 'lanes'> | undefined, type?: VehicleType): string {
+const PAUSED_TAG =
+  '<span class="ml-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 ring-inset" data-lane-paused>призупинено</span>';
+
+export function lanesHtml(item: Pick<LiveItem, 'lanes' | 'official_wait_min' | 'official_vehicles_cnt'> | undefined, type?: VehicleType): string {
   const lanes = item?.lanes;
   if (!lanes?.length) return '';
+  // One lane that only repeats the figures above (granica.gov.pl, the police sites): its exact name in one line
+  // instead of a block with the same numbers again.
+  const [only] = lanes;
+  if (
+    lanes.length === 1 &&
+    !only.paused &&
+    !only.note &&
+    only.wait_min === (item?.official_wait_min ?? null) &&
+    (only.vehicles === null || only.vehicles === (item?.official_vehicles_cnt ?? null))
+  ) {
+    return `<p class="mt-2 text-xs break-words text-ink-muted" data-lanes="single">Смуга джерела: ${esc(only.name)}</p>`;
+  }
+  // The same flag on every lane is said once, above the list.
+  const allPaused = lanes.length > 1 && lanes.every((l) => l.paused);
   const rows = sortLanes(lanes)
     .map((l) => {
       const cnt = l.vehicles === null ? '' : `<span class="block text-xs font-normal text-ink-muted">${l.vehicles} авто</span>`;
       const note = l.note ? ` · ${esc(l.note)}` : '';
       return `<li class="flex items-start justify-between gap-2 py-1.5" data-lane="${l.category}">
-        <span class="min-w-0"><span class="inline-block rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${LANE_BADGE[l.category]}">${laneLabel(l, type)}</span>
+        <span class="min-w-0"><span class="inline-block rounded-md px-1.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${LANE_BADGE[l.category]}">${laneLabel(l, type)}</span>${l.paused && !allPaused && l.wait_min !== null ? PAUSED_TAG : ''}
           <span class="mt-0.5 block text-xs break-words text-ink-muted">${esc(l.name)}${note}</span></span>
         <span class="num shrink-0 text-right text-sm font-bold text-ink">${laneWait(l)}${cnt}</span></li>`;
     })
     .join('');
+  const pausedNote = allPaused
+    ? '<p class="mt-1 text-xs text-amber-900" data-lanes-paused>Джерело позначає всі смуги як «призупинено»; показано останні опубліковані значення.</p>'
+    : '';
   return `<div class="mt-2.5 rounded-lg border border-line px-2.5 py-1" data-lanes>
-    <p class="pt-1 text-xs font-semibold text-ink-muted">Черги по категоріях / смугах</p>
+    <p class="pt-1 text-xs font-semibold text-ink-muted">Черги по категоріях / смугах</p>${pausedNote}
     <ul class="divide-y divide-line">${rows}</ul></div>`;
 }

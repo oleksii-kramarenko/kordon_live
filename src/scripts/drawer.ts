@@ -111,9 +111,13 @@ export function echerhaButtonHtml(slug: string, cls: string): string {
 export function sideRoutesHtml(k: Pick<KppLite, 'sides' | 'country'>, cls: string): string {
   const s = k.sides;
   if (!s) return '';
+  // Google Maps (with the post's name and coordinates) + a Waze button of its own for each side: a driver heading to
+  // the far post can start the right navigator in one tap.
   const btnFor = (side: NonNullable<KppLite['sides']>['a'], code: string) =>
-    `<a href="https://www.google.com/maps/dir/?api=1&destination=${side.lat},${side.lon}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${cls}">
-      <span class="min-w-0 text-left"><span class="block">Маршрут на бік ${code}</span><span class="num block text-xs font-normal text-ink-muted">${esc(side.local ?? side.name)} · ${side.lat.toFixed(5)}, ${side.lon.toFixed(5)}</span></span></a>`;
+    `<div class="flex gap-2" data-side="${code}"><a href="https://www.google.com/maps/dir/?api=1&destination=${side.lat},${side.lon}" target="_blank" rel="noopener noreferrer" data-event="click_route" class="${cls} min-w-0 flex-1 py-2">
+      <span class="min-w-0 flex-1 text-left"><span class="block">Маршрут на бік ${code} <span aria-hidden="true" class="text-ink-muted">↗</span></span><span class="block truncate text-xs font-normal text-ink-muted">${esc(side.local ?? side.name)}</span><span class="num block text-xs font-normal text-ink-muted">${side.lat.toFixed(5)}, ${side.lon.toFixed(5)}</span></span></a>
+      <a href="https://waze.com/ul?ll=${side.lat},${side.lon}&navigate=yes" target="_blank" rel="noopener noreferrer" data-event="click_route" aria-label="Waze: бік ${code}"
+        class="tap inline-flex shrink-0 items-center justify-center rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-accent hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Waze</a></div>`;
   return `<div class="mt-2 grid gap-2 sm:grid-cols-2" data-side-routes>${btnFor(s.a, 'UA')}${btnFor(s.b, k.country)}</div>
     <p class="mt-1 text-xs text-ink-muted">Точні пости обох боків: ${OSM_ATTRIBUTION}${s.m ? `, між ними ≈ <span class="num">${s.m} м</span>` : ''}. Уточнюйте на місці.</p>`;
 }

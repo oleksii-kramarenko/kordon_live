@@ -127,3 +127,28 @@ test('cross-corridor alternatives on a Zakarpattia checkpoint are labelled', asy
   await expect(across).toContainText('інша країна');
   await expect(across).toContainText('перевірте документи');
 });
+
+test('card of a two-sided crossing: Google Maps + Waze per side, tappable, paused lanes keep their figures', async ({ page }) => {
+  const problems = await watch(page);
+  await freshLive(page);
+  await page.goto('/?kpp=yahodyn-dorohusk', { waitUntil: 'networkidle' });
+  const drawer = page.locator('#drawer');
+  await expect(drawer).toHaveAttribute('data-state', 'open');
+  const routes = drawer.locator('[data-side-routes]');
+  for (const code of ['UA', 'PL']) {
+    const side = routes.locator(`[data-side="${code}"]`);
+    await expect(side.locator('a[href*="google.com/maps/dir"]')).toContainText(`Маршрут на бік ${code}`);
+    const waze = side.locator('a[href*="waze.com/ul"]');
+    await expect(waze).toHaveAttribute('rel', 'noopener noreferrer');
+    await waze.scrollIntoViewIfNeeded();
+    const box = (await waze.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  // A paused lane is never shown as «Призупинено» instead of the number the source publishes.
+  const lanes = drawer.locator('[data-lanes]').first();
+  if (await lanes.locator('[data-lane]').count()) await expect(lanes).toContainText(/\d+ авто/);
+  const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(sw).toBeLessThanOrEqual(iw);
+  expect(problems).toEqual([]);
+});

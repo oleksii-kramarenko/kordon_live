@@ -64,6 +64,7 @@ import sys
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -92,7 +93,8 @@ KEEP_LAST_KNOWN_HOURS = 6
 HTTP_TIMEOUT_S = 20
 # Retries for transient network failures (RemoteDisconnected, connection reset, timeouts, HTTP 429/5xx).
 HTTP_RETRY_STATUS = (429, 500, 502, 503, 504)
-HTTP_RETRY_DELAY_S = (2.0, 3.0)  # random pause between attempts, seconds
+HTTP_RETRY_DELAY_S = (2.0, 3.0)  # random pause before the 2nd attempt, seconds; doubled for every next one
+HTTP_RETRY_MAX_DELAY_S = 8.0     # cap of one pause (exponential backoff with jitter)
 # Sanity limits for a single observation (anything outside is treated as an anomalous response).
 MAX_VEHICLES = 50000
 MAX_WAIT_MIN = 43200  # 30 days: truck queues on some crossings reach several days
@@ -312,11 +314,17 @@ class Context:
     matcher: "CheckpointMatcher"
     # Partial failures of the collector that is running (some sub-requests failed, others gave data).
     warnings: list[str] = field(default_factory=list)
+    # Hosts that failed hard earlier in this run (network error after all attempts, or HTTP 401/403), with the reason.
+    # Further requests to such a host fail at once: one unreachable server (politiadefrontiera.ro timing out on all
+    # four views, 19.12.2026: 80 s) or a refusing API (back.echerha.gov.ua HTTP 403 on all three types, 18.12.2026)
+    # costs one request, not one per view.
+    failed_hosts: dict[str, str] = field(default_factory=dict)
 
     def http_get(self, url: str, headers: dict[str, str] | None = None, offline_name: str | None = None,
-                 attempts: int = 1) -> bytes:
+                 attempts: int = 1, timeout: float | None = None) -> bytes:
         """GET `url`. With attempts > 1, transient failures (RemoteDisconnected, connection reset, timeout,
-        HTTP 429/5xx) are retried after a 2–3 s pause; other HTTP errors (403, 404, …) fail at once."""
+        HTTP 429/5xx) are retried with exponential backoff (2–3 s, then 4–6 s, …, at most 8 s); other HTTP errors
+        (403, 404, …) fail at once. `timeout` (seconds, per connect / read) defaults to HTTP_TIMEOUT_S."""
         if self.offline_dir is not None:
             if not offline_name:
                 raise SourceUnavailable(f"offline mode: no saved response for {url}")
@@ -324,11 +332,14 @@ class Context:
             if not p.exists():
                 raise SourceUnavailable(f"offline mode: {p} not found")
             return p.read_bytes()
+        host = urllib.parse.urlsplit(url).hostname or url
+        if host in self.failed_hosts:
+            raise SourceUnavailable(f"skipped {url}: {self.failed_hosts[host]} earlier in this run")
         attempts = max(1, attempts)
         for attempt in range(1, attempts + 1):
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
             try:
-                with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as r:
+                with urllib.request.urlopen(req, timeout=timeout or HTTP_TIMEOUT_S) as r:
                     return r.read()
             except urllib.error.HTTPError as e:
                 # The response body goes to the Actions log only, never into live_status.json.
@@ -337,15 +348,52 @@ class Context:
                 if e.code in HTTP_RETRY_STATUS and attempt < attempts:
                     _retry_pause(url, attempt, attempts, f"HTTP {e.code}")
                     continue
+                if e.code in (401, 403):
+                    # Access refused: no retry and no workaround (no other headers, proxies or user agents). The
+                    # diagnostics go to the Actions log; the last valid values stay in live_status.json.
+                    log(f"  access refused by {host}: {http_refusal_diagnostics(e)}")
+                    self.failed_hosts[host] = f"HTTP {e.code}"
+                    raise SourceUnavailable(f"HTTP {e.code} {'Forbidden' if e.code == 403 else 'Unauthorized'} "
+                                            f"from {url} (access refused; last values kept)") from e
                 raise SourceUnavailable(f"HTTP {e.code} from {url}") from e
             except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
                 # RemoteDisconnected is both an http.client.HTTPException and a ConnectionResetError (OSError).
+                why = _network_reason(e)
                 if attempt < attempts:
-                    _retry_pause(url, attempt, attempts, type(e).__name__)
+                    _retry_pause(url, attempt, attempts, why)
                     continue
-                raise SourceUnavailable(f"network error for {url}: {type(e).__name__}"
+                self.failed_hosts[host] = f"network error ({why})"
+                raise SourceUnavailable(f"network error for {url}: {why}"
                                         + (f" after {attempts} attempts" if attempts > 1 else "")) from e
         raise SourceUnavailable(f"network error for {url}")  # not reached
+
+
+def _network_reason(e: BaseException) -> str:
+    """«URLError (timeout)», «TimeoutError», «RemoteDisconnected»: the class plus the reason class of a URLError, so
+    the log tells a timeout from a refused connection or a DNS failure."""
+    name = type(e).__name__
+    reason = getattr(e, "reason", None) if isinstance(e, urllib.error.URLError) else None
+    if isinstance(reason, BaseException):
+        return f"{name} ({type(reason).__name__})"
+    if isinstance(reason, str) and reason:
+        return f"{name} ({clean_text(reason, 40)})"
+    return name
+
+
+def http_refusal_diagnostics(e: urllib.error.HTTPError) -> str:
+    """One log line on who refused a request: the server, CDN / WAF markers and Retry-After, never cookies or
+    tokens. Helps to tell an expired ECHERHA_X_USER_AGENT (the API itself answers) from an IP / WAF block."""
+    h = e.headers or {}
+    get = (lambda k: h.get(k)) if hasattr(h, "get") else (lambda k: None)
+    parts = []
+    for key in ("Server", "Content-Type", "Retry-After", "CF-RAY", "X-Cache", "Via"):
+        v = get(key)
+        if v:
+            parts.append(f"{key}={clean_text(v, 60)}")
+    waf = any(get(k) for k in ("CF-RAY", "X-Sucuri-ID", "X-Iinfo")) or "cloudflare" in str(get("Server") or "").lower()
+    parts.append("likely CDN/WAF block (runner IP or bot rules)" if waf
+                 else "answered by the origin (credentials/headers rejected, or IP block)")
+    return "; ".join(parts)
 
 
 def _sleep(seconds: float) -> None:
@@ -354,7 +402,7 @@ def _sleep(seconds: float) -> None:
 
 
 def _retry_pause(url: str, attempt: int, attempts: int, why: str) -> None:
-    delay = random.uniform(*HTTP_RETRY_DELAY_S)
+    delay = min(HTTP_RETRY_MAX_DELAY_S, random.uniform(*HTTP_RETRY_DELAY_S) * 2 ** (attempt - 1))
     log(f"  {why} from {url} (attempt {attempt}/{attempts}), retrying in {delay:.1f} s")
     _sleep(delay)
 
@@ -604,6 +652,17 @@ def collect_echerha(ctx: Context) -> list[Observation]:
                 payload = json.loads(raw)
         except (SourceUnavailable, json.JSONDecodeError) as e:
             errors.append(f"{vtype}: {e}")
+            host = urllib.parse.urlsplit(ECHERHA_API).hostname or ""
+            refusal = ctx.failed_hosts.get(host, "")
+            if refusal:
+                # One refused or unreachable request stands for all three types: no repeated hits on the API.
+                skipped = [t for t in ECHERHA_TYPES.values() if t != vtype and not any(x.startswith(f"{t}:") for x in errors)]
+                if refusal.startswith("HTTP 40"):
+                    errors.append("the API refuses access: check the ECHERHA_X_USER_AGENT secret (README → єЧерга); "
+                                  "an IP / WAF block of the runner also answers 403")
+                if skipped:
+                    log(f"  echerha: {', '.join(skipped)} skipped after {refusal}")
+                break
             continue
 
         rows = _echerha_rows(payload)
@@ -895,6 +954,11 @@ def _split_directions(per_dir: dict[str, dict[tuple[str, str], list[Lane]]],
 # bridges of the one Solotvyno crossing. The Isaccea ferry is not one of the 43 road checkpoints.
 
 RO_URL = os.environ.get("RO_TRAFIC_URL", "https://www.politiadefrontiera.ro/ro/traficonline/?vt={vt}&dt={dt}")
+# The page answers in 0.5–1.5 s when healthy. On 19.12.2026 08:43 UTC every view hung until the 20 s timeout
+# (4 × 20 s = 80 s of an 85 s run). Now: 10 s per connect / read, one retry after 2–3 s, and once the host has failed
+# after both attempts the remaining views are skipped (Context.failed_hosts): at most ≈ 23 s for an unreachable server.
+RO_TIMEOUT_S = 10
+RO_ATTEMPTS = 2
 RO_SOURCE = "Poliția de Frontieră Română (виїзд з Румунії)"
 RO_SOURCE_IN = "Poliția de Frontieră Română (вʼїзд до Румунії)"
 RO_VTYPES = {1: "car", 2: "truck"}
@@ -926,7 +990,8 @@ def collect_ro(ctx: Context) -> list[Observation]:
         for dt_id, dir_label in RO_DIRS.items():
             try:
                 raw = ctx.http_get(RO_URL.format(vt=vt_id, dt=dt_id), headers={"Accept": "text/html"},
-                                   offline_name=f"ro_traficonline_vt{vt_id}_dt{dt_id}.html")
+                                   offline_name=f"ro_traficonline_vt{vt_id}_dt{dt_id}.html",
+                                   attempts=RO_ATTEMPTS, timeout=RO_TIMEOUT_S)
                 markers = parse_ro_markers(raw)
             except SourceUnavailable as e:
                 errors.append(f"vt={vt_id} dt={dt_id}: {e}")

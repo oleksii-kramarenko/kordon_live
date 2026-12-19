@@ -209,7 +209,9 @@ class RetryTest(unittest.TestCase):
         self.assertEqual(body, b"ok")
         self.assertEqual(len(calls), 3)
         self.assertEqual(len(self.sleeps), 2)
-        self.assertTrue(all(2.0 <= s <= 3.0 for s in self.sleeps))
+        # Exponential backoff with jitter: 2–3 s, then 4–6 s.
+        self.assertTrue(2.0 <= self.sleeps[0] <= 3.0)
+        self.assertTrue(4.0 <= self.sleeps[1] <= 6.0)
         h = {k.lower(): v for k, v in calls[0].header_items()}
         self.assertIn("text/html", h["accept"])
         self.assertIn("pl", h["accept-language"])
@@ -250,6 +252,95 @@ class RetryTest(unittest.TestCase):
         with unittest.mock.patch.object(fq.urllib.request, "urlopen", fake), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(self.ctx.http_get("https://granica.gov.pl/x", attempts=3), b"ok")
         self.assertEqual(len(calls), 2)
+
+
+class HostFailureTest(unittest.TestCase):
+    """Incidents of 18–19.12.2026: echerha HTTP 403 on every type, politiadefrontiera.ro timing out on every view."""
+
+    def setUp(self):
+        self.ctx = fq.Context(CPS, NOW, None, M)
+        self.sleeps: list[float] = []
+        p = unittest.mock.patch.object(fq, "_sleep", self.sleeps.append)
+        p.start()
+        self.addCleanup(p.stop)
+        self.calls: list[tuple[str, float]] = []
+
+    def _patch(self, fake):
+        return unittest.mock.patch.object(fq.urllib.request, "urlopen", fake)
+
+    def test_backoff_is_capped(self):
+        with unittest.mock.patch.object(fq.random, "uniform", lambda a, b: b):
+            for attempt in range(1, 6):
+                fq._retry_pause("https://x", attempt, 9, "t")
+        self.assertEqual(self.sleeps, [3.0, 6.0, 8.0, 8.0, 8.0])
+
+    def test_ro_timeouts_skip_the_remaining_views(self):
+        def fake(req, timeout):
+            self.calls.append((req.full_url, timeout))
+            raise fq.urllib.error.URLError(TimeoutError("timed out"))
+
+        with self._patch(fake), contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(fq.SourceUnavailable) as cm:
+                fq.collect_ro(self.ctx)
+        # Two attempts of the first view with the short timeout, then the other three views are skipped.
+        self.assertEqual(len(self.calls), fq.RO_ATTEMPTS)
+        self.assertTrue(all(t == fq.RO_TIMEOUT_S for _, t in self.calls))
+        self.assertEqual(len(self.sleeps), 1)
+        msg = str(cm.exception)
+        self.assertIn("URLError (TimeoutError) after 2 attempts", msg)
+        self.assertEqual(msg.count("skipped"), 3)
+        self.assertIn("retrying", err.getvalue())
+
+    def test_ro_transient_timeout_recovers(self):
+        ok = (FIXTURES / "ro_traficonline_vt1_dt2.html").read_bytes()
+
+        def fake(req, timeout):
+            self.calls.append((req.full_url, timeout))
+            if len(self.calls) == 1:
+                raise TimeoutError("timed out")
+            return _Resp(ok)
+
+        with self._patch(fake), contextlib.redirect_stderr(io.StringIO()):
+            obs = fq.collect_ro(self.ctx)
+        self.assertEqual(len(self.calls), 5)  # 1 retry + 4 views
+        self.assertTrue(obs)
+        self.assertEqual(self.ctx.failed_hosts, {})
+
+    def test_echerha_403_stops_after_one_request_and_explains(self):
+        def fake(req, timeout):
+            self.calls.append((req.full_url, timeout))
+            raise fq.urllib.error.HTTPError(req.full_url, 403, "Forbidden", {"Server": "nginx"}, io.BytesIO(b"denied"))
+
+        with unittest.mock.patch.dict(fq.os.environ, {"ECHERHA_X_USER_AGENT": "test"}), self._patch(fake), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(fq.SourceUnavailable) as cm:
+                fq.collect_echerha(self.ctx)
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.sleeps, [])  # a refusal is never retried
+        msg = str(cm.exception)
+        self.assertIn("HTTP 403 Forbidden", msg)
+        self.assertIn("ECHERHA_X_USER_AGENT", msg)
+        self.assertNotIn("denied", fq.public_error(cm.exception))
+        log = err.getvalue()
+        self.assertIn("Server=nginx", log)
+        self.assertIn("answered by the origin", log)
+        self.assertNotIn("test", log.replace("test_", ""))  # the secret value never reaches the log
+
+    def test_cloudflare_refusal_is_recognised(self):
+        e = fq.urllib.error.HTTPError("https://x", 403, "Forbidden", {"Server": "cloudflare", "CF-RAY": "abc"}, io.BytesIO(b""))
+        self.assertIn("CDN/WAF", fq.http_refusal_diagnostics(e))
+
+    def test_403_keeps_last_known_values(self):
+        def fake(req, timeout):
+            raise fq.urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b""))
+
+        prev = {"id": "echerha", "status": "ok", "items_count": 31, "last_success_at": "2026-06-10T09:00:00Z"}
+        with unittest.mock.patch.dict(fq.os.environ, {"ECHERHA_X_USER_AGENT": "x"}), self._patch(fake), \
+                contextlib.redirect_stderr(io.StringIO()):
+            good, status = fq.run_collector("echerha", "єЧерга", fq.collect_echerha, self.ctx, {c["slug"] for c in CPS}, prev)
+        self.assertEqual(good, [])
+        self.assertEqual(status["status"], "error")
+        self.assertEqual(status["last_success_at"], "2026-06-10T09:00:00Z")
 
 
 class NeighborWaitTest(unittest.TestCase):

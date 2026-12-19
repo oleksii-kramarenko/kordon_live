@@ -316,12 +316,12 @@ export function splitWait(min: number): { h: number; m: number } {
 }
 
 /**
- * Compact waiting time for map pins and short lists: 30 → «30 хв», 360 → «6 год», 1008 → «16.8 год»,
- * 7980 → «5.5 дн». Detailed «год + хв» stays in the checkpoint card (drawer / checkpoint page).
+ * Compact waiting time for map pins and short lists: 30 → «30 хв», 360 → «6 год», 1008 → «16,8 год»,
+ * 7980 → «5,5 дн» (Ukrainian decimal comma). Detailed «год + хв» stays in the checkpoint card (drawer / checkpoint page).
  */
 export function formatWaitCompact(min: number): string {
   const m = Math.max(0, Math.round(min));
-  const one = (x: number) => String(Math.round(x * 10) / 10);
+  const one = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
   if (m < 60) return `${m} хв`;
   if (m <= 48 * 60) return `${one(m / 60)} год`;
   return `${one(m / 1440)} дн`;

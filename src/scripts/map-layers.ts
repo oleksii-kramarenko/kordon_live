@@ -2,7 +2,8 @@
 //  • runtime images drawn on a canvas (addImage): the status «pill» background and the «DF» icon — no external PNG,
 //    nothing inline in the HTML, so the CSP stays strict;
 //  • exact posts of both sides (side_a / side_b) as two badge pins with the country code (UA / PL / …), a ring in the
-//    crossing's status colour, the post name under it, joined by a cased dashed connector (zoom ≥ 11);
+//    crossing's status colour, the post name under it, joined by a cased dashed connector with the queue on it
+//    (zoom ≥ 13.5); a Duty Free icon right next to a post steps off its badge (dfNudge);
 //  • one real point only: a two-part «UA | PL» badge at the point with the pill (both names + queue) above it;
 //  • Duty Free zones from OpenStreetMap: icon from zoom 9.5, real outlines (fill + line) from zoom 11.5;
 //  • popups built from DOM nodes with textContent (no HTML from data).
@@ -251,6 +252,8 @@ type FC = { type: 'FeatureCollection'; features: Feature[] };
 export function sidesGeoJSON(
   list: Pick<KppLite, 'slug' | 'country' | 'sides'>[],
   statusOf: (slug: string) => string = () => 'neutral',
+  /** Queue text («4 год 30 хв», «немає свіжих даних») for a small pill on the connector; '' / absent → no pill. */
+  subOf?: (slug: string) => string,
 ): FC {
   const features: Feature[] = [];
   for (const k of list) {
@@ -285,6 +288,16 @@ export function sidesGeoJSON(
       geometry: { type: 'LineString', coordinates: [[s.a.lon, s.a.lat], [s.b.lon, s.b.lat]] },
       properties: { slug: k.slug, which: 'line', status },
     });
+    // At the posts zoom the crossing's pill is gone: the queue text moves onto the connector, so the ring colour is
+    // never the only signal. Dropped by the collision placement when the posts are too close on screen.
+    const sub = subOf?.(k.slug);
+    if (sub) {
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [(s.a.lon + s.b.lon) / 2, (s.a.lat + s.b.lat) / 2] },
+        properties: { slug: k.slug, which: 'mid', status, sub },
+      });
+    }
   }
   return { type: 'FeatureCollection', features };
 }
@@ -298,7 +311,7 @@ export const SIDE_LAYERS = ['side-pin'] as const;
 export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
   map.addSource('sides', { type: 'geojson', data: data as never });
   const line = ['==', ['geometry-type'], 'LineString'];
-  const point = ['==', ['geometry-type'], 'Point'];
+  const point = ['all', ['==', ['geometry-type'], 'Point'], ['!=', ['get', 'which'], 'mid']];
   // White casing under the connector, so it reads on any basemap colour (fields, forest, roads).
   map.addLayer(
     {
@@ -340,6 +353,24 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
     },
     beforeId,
   );
+  // Queue pill on the connector (home map only). Added below the badges and labels, so it is placed after them and
+  // gives way to both instead of pushing a post name out.
+  map.addLayer({
+    id: 'side-mid',
+    type: 'symbol',
+    source: 'sides',
+    minzoom: ZOOM.sides,
+    filter: ['==', ['get', 'which'], 'mid'] as never,
+    layout: {
+      'icon-image': ['concat', 'pill-', ['get', 'status']],
+      'icon-text-fit': 'both',
+      'text-field': ['get', 'sub'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 12,
+      'text-max-width': 14,
+    },
+    paint: { 'text-color': '#0F172A' },
+  });
   map.addLayer({
     id: 'side-badge',
     type: 'symbol',
@@ -375,7 +406,51 @@ export function addSidesLayers(map: MLMap, data: FC, beforeId?: string): void {
 }
 
 // ---------- Duty Free ----------
-export function dutyFreeGeoJSON(list: AmenityLite[]): FC {
+/** A Duty Free point closer than this to a side post is nudged off the post's badge at the posts zoom. */
+export const DF_NUDGE_RADIUS_M = 250;
+/** Nudge of the DF icon, px (at icon-size 1), per compass direction from the nearest post. */
+const NUDGE_PX = 20;
+const DIRS8 = ['e', 'ne', 'n', 'nw', 'w', 'sw', 's', 'se'] as const;
+export type NudgeDir = (typeof DIRS8)[number] | '';
+const NUDGE_VEC: Record<(typeof DIRS8)[number], [number, number]> = Object.fromEntries(
+  DIRS8.map((d, i) => {
+    const a = (i * Math.PI) / 4;
+    return [d, [Math.round(Math.cos(a) * NUDGE_PX), Math.round(-Math.sin(a) * NUDGE_PX)]];
+  }),
+) as never;
+
+/**
+ * Compass direction (from the nearest side post to the zone) in which the DF icon moves at the posts zoom, so it does
+ * not sit under the post's badge; '' when no post is within DF_NUDGE_RADIUS_M (the icon stays exactly on the zone).
+ */
+export function dfNudge(a: Pick<AmenityLite, 'lat' | 'lon'>, sides: KppLite['sides'] | undefined): NudgeDir {
+  if (!sides) return '';
+  const k = Math.cos((a.lat * Math.PI) / 180);
+  let best: { d: number; dx: number; dy: number } | null = null;
+  for (const p of [sides.a, sides.b]) {
+    const dx = (a.lon - p.lon) * k * 111_320;
+    const dy = (a.lat - p.lat) * 110_574;
+    const d = Math.hypot(dx, dy);
+    if (!best || d < best.d) best = { d, dx, dy };
+  }
+  if (!best || best.d > DF_NUDGE_RADIUS_M) return '';
+  if (best.d < 1) return 'ne';
+  const i = Math.round(Math.atan2(best.dy, best.dx) / (Math.PI / 4));
+  return DIRS8[((i % 8) + 8) % 8];
+}
+
+const nudgeMatch = (scale: (v: [number, number]) => [number, number]) =>
+  ['match', ['get', 'nudge'], ...DIRS8.flatMap((d) => [d, ['literal', scale(NUDGE_VEC[d])]]), ['literal', scale([0, 0])]];
+/** icon-offset / text-offset by zoom: none before the posts zoom, nudged while badge and zone overlap, none at 16.5. */
+const nudgeByZoom = (scale: (v: [number, number]) => [number, number]) => [
+  'interpolate', ['linear'], ['zoom'],
+  ZOOM.sides - 0.01, ['literal', scale([0, 0])],
+  ZOOM.sides, nudgeMatch(scale),
+  15.5, nudgeMatch(scale),
+  16.5, ['literal', scale([0, 0])],
+];
+
+export function dutyFreeGeoJSON(list: AmenityLite[], sidesOf?: (slug: string) => KppLite['sides'] | undefined): FC {
   const features: Feature[] = [];
   for (const a of list) {
     const props = {
@@ -390,6 +465,7 @@ export function dutyFreeGeoJSON(list: AmenityLite[]): FC {
       osm: a.osm_id,
       lat: a.lat,
       lon: a.lon,
+      nudge: dfNudge(a, sidesOf?.(a.slug)),
     };
     features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [a.lon, a.lat] }, properties: { ...props, kind: 'point' } });
     if (a.geometry) features.push({ type: 'Feature', geometry: a.geometry, properties: { ...props, kind: 'area' } });
@@ -453,11 +529,13 @@ export function addDutyFreeLayers(map: MLMap, data: FC, visible = true, beforeId
       'icon-image': 'df-icon',
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
+      // Next to a side post the icon (and its name) step off the post's badge (dfNudge); elsewhere they stay put.
+      'icon-offset': nudgeByZoom((v) => v) as never,
       'text-field': ['get', 'name'],
       'text-font': ['Noto Sans Regular'],
       'text-size': 11,
       'text-anchor': 'left',
-      'text-offset': [1.2, 0],
+      'text-offset': nudgeByZoom(([x, y]) => [1.2 + x / 11, y / 11]) as never,
       'text-optional': true,
       'text-max-width': 10,
     },

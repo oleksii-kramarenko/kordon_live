@@ -37,3 +37,6 @@ blob-report/
 # OSM discovery: per-batch Overpass cache and the checkpoints.json backup of --apply-ua (scripts/discover_osm_data.py)
 data/drafts/osm_cache/
 data/drafts/*.backup.json
+
+# stray Python wheels (nothing in the repo installs from a local wheel)
+*.whl
