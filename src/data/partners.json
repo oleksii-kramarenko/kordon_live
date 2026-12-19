@@ -36,6 +36,11 @@
         "href": "https://evinieta.gov.md/",
         "is_affiliate": false
       }
+    },
+    "travel_insurance": {
+      "label": "Туристична медична страховка",
+      "href": "",
+      "is_affiliate": true
     }
   },
   "checkpoint_ads": []

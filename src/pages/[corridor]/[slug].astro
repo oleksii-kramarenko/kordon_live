@@ -11,7 +11,10 @@ import { nearestAcrossCorridors, nearestInCorridor, CROSS_CORRIDOR_RADIUS_KM } f
 import { CROSS_BORDER_NOTE, sideRoutesHtml } from '../../scripts/drawer.ts';
 import { breadcrumbLd, faqLd, placeLd } from '../../lib/ld.ts';
 import { jsonForScript, pickDescription, pickTitle } from '../../lib/seo.ts';
-import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaLinkProps, partnerSlotHtml } from '../../lib/partners.ts';
+import { beforeTripHtml, partnerSlotHtml } from '../../lib/partners.ts';
+import { checkpointExtraFaq, dutyFreeBySlug, hasVerifiedDutyFree } from '../../lib/faq.ts';
+import { TRIP_GUIDES, WITH_COUNTRY, joinUa, vehicleWords, vehicleWordsGen } from '../../lib/trip.ts';
+import { guideBySlug, guidePath } from '../../lib/guides.ts';
 import { copyButtonHtml } from '../../scripts/copy-coords.ts';
 import { SHARE_BTN_CLS, shareButtonInner } from '../../scripts/share.ts';
 import { ECHERHA_URL, echerhaFor } from '../../lib/echerha.ts';
@@ -42,14 +45,20 @@ interface Props {
 const { kpp, corridor, nearest, across, corridors } = Astro.props;
 const countryOf = (slug: string) => corridors.find((c) => c.slug === slug)?.country_to_ua ?? '';
 
-// Genitive/instrumental forms for "на кордоні з …".
-const WITH: Record<Corridor['country_to'], string> = { PL: 'Польщею', SK: 'Словаччиною', HU: 'Угорщиною', RO: 'Румунією', MD: 'Молдовою' };
-const withCountry = WITH[kpp.country_to];
+const withCountry = WITH_COUNTRY[kpp.country_to];
+const dutyFree = dutyFreeBySlug()[kpp.slug] ?? [];
+const dfVerified = hasVerifiedDutyFree(dutyFree);
+const cats = vehicleWords(kpp.vehicles);
+const catsGen = joinUa(vehicleWordsGen(kpp.vehicles), 'і');
 const pagePath = `/${kpp.corridor_slug}/${kpp.slug}`;
 const hours = hoursLabel(kpp.working_hours);
 const hoursLower = kpp.working_hours === '24/7' ? 'цілодобово' : `з ${kpp.working_hours.replace('–', ' до ')}`;
 
+// Title: both names (title_ua = «Шегині — Медика»), the vehicle types when they fit, Duty Free only once confirmed.
 const title = pickTitle([
+  ...(dfVerified ? [`КПП ${kpp.title_ua}: черга онлайн, Duty Free`] : []),
+  `КПП ${kpp.title_ua}: черга онлайн — ${cats.join(', ')}`,
+  `КПП ${kpp.title_ua}: черга на кордоні онлайн сьогодні`,
   `КПП ${kpp.title_ua}: черга на кордоні онлайн`,
   `КПП ${kpp.title_ua}: черга онлайн`,
   `${kpp.title_ua}: черга на КПП`,
@@ -57,14 +66,22 @@ const title = pickTitle([
 ]);
 const description = pickDescription(
   [
-    `Черга на КПП ${kpp.title_ua} на кордоні з ${withCountry} онлайн: час очікування, кількість авто, тренд, графік роботи, транспорт і маршрут.`,
-    `КПП ${kpp.title_ua}: черга онлайн, час очікування й кількість авто, графік (${hoursLower}), дозволений транспорт, маршрут і FAQ.`,
-    `Черга на КПП ${kpp.title_ua}: час очікування, авто в черзі, графік і маршрут.`,
+    `Черга на КПП ${kpp.title_ua} (кордон ${withCountry}) онлайн сьогодні: час очікування для ${catsGen}, ${hoursLower}${dfVerified ? ', Duty Free' : ''}, маршрут.`,
+    `КПП ${kpp.title_ua}: черга онлайн для ${catsGen}, час очікування й кількість авто, графік (${hoursLower}), маршрут і FAQ.`,
+    `Черга на КПП ${kpp.title_ua} сьогодні: час очікування для ${catsGen}, графік і маршрут.`,
   ],
   ['Дані єЧерги й прикордонних служб.', 'Маршрут у Google Maps і Waze.', 'Відповіді на часті питання.', 'Оновлюється.'],
 );
+const faq = [...kpp.faq, ...checkpointExtraFaq(kpp, dutyFree)];
+const relatedGuides = [
+  TRIP_GUIDES.documents,
+  TRIP_GUIDES.greenCard,
+  TRIP_GUIDES.vignettes,
+  ...(echerhaFor(kpp.slug) ? [TRIP_GUIDES.echerha] : []),
+  TRIP_GUIDES.avoidQueues,
+].map(guideBySlug);
 
-const h1 = `КПП ${kpp.title_ua}`;
+const h1 = `КПП ${kpp.title_ua}: черга онлайн`;
 const crumbs = [
   { name: 'Головна', href: '/' },
   { name: corridor.name_ua, href: `/${corridor.slug}` },
@@ -85,7 +102,6 @@ const no = allowed.filter(([ok]) => !ok).map(([, l]) => l.toLowerCase());
 const coords = `${kpp.lat.toFixed(5)}, ${kpp.lon.toFixed(5)}`;
 const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${kpp.lat},${kpp.lon}`;
 const waze = `https://waze.com/ul?ll=${kpp.lat},${kpp.lon}&navigate=yes`;
-const vignette = VIGNETTE[kpp.country_to];
 const echerhaTypes = echerhaFor(kpp.slug);
 
 const pageData = {
@@ -128,7 +144,7 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
 <BaseLayout
   title={title}
   description={description}
-  jsonLd={[breadcrumbLd(Astro.site, crumbs), placeLd(Astro.site, kpp, corridor), faqLd(kpp.faq)]}
+  jsonLd={[breadcrumbLd(Astro.site, crumbs), placeLd(Astro.site, kpp, corridor), faqLd(faq)]}
 >
   <Breadcrumbs items={crumbs} />
 
@@ -138,6 +154,7 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
     <p class="mt-2 text-ink-muted">
       {kpp.name_ua} (Україна) — {kpp.name_neighbor} ({corridor.country_to_ua}) · <span class="num">{hours}</span>
     </p>
+    <p class="mt-1 text-sm text-ink-muted">Час очікування для {catsGen}: офіційні дані, тренд і сусідні КПП.</p>
     <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
       <p id="kpp-summary" class="min-h-[32px]" aria-live="polite"></p>
       <button
@@ -146,8 +163,8 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
         data-share
         data-event="share_kpp"
         data-share-url={new URL(`/${corridor.slug}/${kpp.slug}`, Astro.site).href}
-        data-share-title={`${h1} — черга онлайн · Kordon Live`}
-        data-share-text={`Черга на ${h1} онлайн — Kordon Live.`}
+        data-share-title={`КПП ${kpp.title_ua} — черга онлайн · Kordon Live`}
+        data-share-text={`🚗 КПП ${kpp.title_ua} (Україна — ${corridor.country_to_ua})\nАктуальна черга онлайн — Kordon Live.`}
         class={`${SHARE_BTN_CLS} shrink-0`}
         aria-label="Поділитися статусом КПП"
         set:html={shareButtonInner}
@@ -239,18 +256,7 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
       <!-- 4. Сервіси та реклама поруч -->
       <section class={cardCls} aria-labelledby="b4">
         <h2 id="b4" class={h2Cls}>Корисні сервіси та реклама поруч</h2>
-        <h3 class="mt-3 text-sm font-semibold text-ink">Перед поїздкою</h3>
-        <div class="mt-2 grid gap-2 sm:grid-cols-2">
-          <a {...cpaLinkProps(GREEN_CARD, 'green_card', kpp.slug)} class={partnerBtn}>
-            <span aria-hidden="true" class="text-lg">🛡️</span><span class="flex-1 text-left">{GREEN_CARD.label}</span><span aria-hidden="true" class="text-ink-muted">↗</span>
-          </a>
-          <a {...cpaLinkProps(vignette, `vignette_${kpp.country_to}`, kpp.slug)} class={partnerBtn}>
-            <span aria-hidden="true" class="text-lg">🎫</span><span class="flex-1 text-left">{vignette.label}</span><span aria-hidden="true" class="text-ink-muted">↗</span>
-          </a>
-        </div>
-        <p class="mt-2 text-xs text-ink-muted">
-          <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> {CPA_DISCLOSURE}
-        </p>
+        <Fragment set:html={beforeTripHtml(kpp.country_to, kpp.slug, partnerBtn)} />
 
         <h3 class="mt-5 text-sm font-semibold text-ink">Черга та офіційна інформація</h3>
         <ul class="mt-1 grid gap-x-4 sm:grid-cols-2">
@@ -279,7 +285,8 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
       </section>
 
       <section class={cardCls} aria-labelledby="alt-h">
-        <h2 id="alt-h" class={h2Cls}>Найближчі альтернативні КПП у цьому напрямку</h2>
+        <h2 id="alt-h" class={h2Cls}>Сусідні КПП та швидші альтернативи</h2>
+        <p class="mt-1 text-xs text-ink-muted">Найближчі переходи на кордоні {withCountry}: статус черги підтягується з тих самих джерел.</p>
         <ul class="mt-2 divide-y divide-line">
           {
             nearest.map(({ kpp: n, km: d }) => (
@@ -338,7 +345,7 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
     <h2 id="faq-h" class="text-xl font-bold text-brand">Часті питання про КПП {kpp.title_ua}</h2>
     <div class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
       {
-        kpp.faq.map((f, i) => (
+        faq.map((f, i) => (
           <details class="group" open={i === 0}>
             <summary class="flex min-h-[44px] cursor-pointer list-none items-center gap-3 px-4 py-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
               <span class="flex-1">{f.q}</span>
@@ -349,6 +356,25 @@ const partnerBtn = `${btn} w-full justify-start border border-line bg-white text
         ))
       }
     </div>
+  </section>
+
+  <section class="mt-6" aria-labelledby="guides-h">
+    <h2 id="guides-h" class="text-xl font-bold text-brand">Корисне перед поїздкою через КПП {kpp.title_ua}</h2>
+    <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        relatedGuides.map((g) => (
+          <li>
+            <a href={guidePath(g)} class="flex h-full min-h-[44px] items-start gap-3 rounded-xl border border-line bg-surface p-3 hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">
+              <span aria-hidden="true" class="text-xl">{g.icon}</span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-accent">{g.title}</span>
+                <span class="mt-0.5 block text-xs text-ink-muted">{g.teaser}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <p class="mt-6 text-xs text-ink-muted">

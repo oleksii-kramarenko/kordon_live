@@ -1,0 +1,27 @@
+{
+  "name": "Kordon Live — черги на кордоні онлайн",
+  "short_name": "Kordon Live",
+  "description": "Черги на 43 автомобільних КПП України з Польщею, Словаччиною, Угорщиною, Румунією та Молдовою: карта, час очікування, маршрут.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "uk",
+  "dir": "ltr",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0369A1",
+  "categories": ["travel", "navigation", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Кордон з Польщею", "short_name": "Польща", "url": "/ua-pl", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Кордон з Угорщиною", "short_name": "Угорщина", "url": "/ua-hu", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Кордон з Румунією", "short_name": "Румунія", "url": "/ua-ro", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Кордон з Молдовою", "short_name": "Молдова", "url": "/ua-md", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

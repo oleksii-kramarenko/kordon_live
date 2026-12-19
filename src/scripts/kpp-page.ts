@@ -57,7 +57,7 @@ export function initKppPage(): void {
         shareBtn,
         kppUrl(data.kpp.corridor, data.kpp.slug),
         `КПП ${data.kpp.title} — черга онлайн · Kordon Live`,
-        shareText(data.kpp.title, servedTypes(data.kpp), live ? items : null, staleAfterMin),
+        shareText(data.kpp.title, servedTypes(data.kpp), live ? items : null, staleAfterMin, { countryUa: data.corridor.country_ua }),
       );
     }
 

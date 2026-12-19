@@ -1,9 +1,9 @@
-// «Поділитися» button for a checkpoint (home drawer and checkpoint page).
-// Mobile (touch screen with the Web Share API): the system share sheet (Telegram, Viber, …).
-// Elsewhere, or if the share sheet fails: the direct link to the checkpoint page is copied, with «Посилання скопійовано ✓».
+// «Поділитися» button for a checkpoint (home drawer and checkpoint page). A click opens the share card (<dialog>):
+// a preview of the ready message (status, both names, update time, direct link) and one-tap buttons for Telegram,
+// Viber and WhatsApp, «Копіювати текст», and the system share sheet where the Web Share API exists.
 import type { LiveRow } from '../lib/live.ts';
 import { itemsFor } from '../lib/queue.ts';
-import { DIRECTION, STATUS, VEHICLE_LABEL, classifyWait, splitWait, statusOfKind, type VehicleType } from '../lib/status.ts';
+import { DIRECTION, STATUS, VEHICLE_LABEL, classifyWait, formatKyivTime, splitWait, statusOfKind, type VehicleType } from '../lib/status.ts';
 import { writeClipboard } from './copy-coords.ts';
 
 const SHARE_ICON =
@@ -24,21 +24,54 @@ function waitText(min: number): string {
   return m ? `${h} год ${m} хв` : `${h} год`;
 }
 
-/** «Черга на КПП Ягодин — Дорогуськ: Легкові EU → UA 45 хв (мала черга), Вантажні — немає свіжих даних.» */
-export function shareText(title: string, types: VehicleType[], items: LiveRow | null, staleMin: number): string {
-  if (!items) return `Черга на КПП ${title} онлайн — Kordon Live.`;
-  const parts = types.flatMap((t) => {
+export interface ShareOpts {
+  /** «Польща»: shown as «(Україна — Польща)». */
+  countryUa?: string;
+  now?: number;
+}
+
+/**
+ * Ready-to-send message for Telegram / Viber / WhatsApp (without the link, which goes separately):
+ *   🚗 КПП Шегині — Медика (Україна — Польща)
+ *   • Легкові UA → PL: 45 хв (мала черга)
+ *   • Вантажні: немає свіжих даних
+ *   🕒 Оновлено 14:20 (Київ) · єЧерга
+ * Only fresh, unambiguous values are quoted (same rules as the page); stale ones say «немає свіжих даних».
+ */
+export function shareText(title: string, types: VehicleType[], items: LiveRow | null, staleMin: number, opts: ShareOpts = {}): string {
+  const head = `🚗 КПП ${title}${opts.countryUa ? ` (Україна — ${opts.countryUa})` : ''}`;
+  if (!items) return `${head}\nАктуальна черга онлайн — Kordon Live.`;
+  const sources = new Set<string>();
+  let latest = '';
+  const lines = types.flatMap((t) => {
     const list = itemsFor(items, t, 'all')
       .map((item) => ({ item, kind: classifyWait(item, { staleAfterMin: staleMin }) }))
       .filter(({ kind }) => kind === 'measured' || kind === 'under_one_hour' || kind === 'confirmed_zero');
-    if (!list.length) return [`${VEHICLE_LABEL[t]} — немає свіжих даних`];
+    if (!list.length) return [`• ${VEHICLE_LABEL[t]}: немає свіжих даних`];
     return list.map(({ item, kind }) => {
+      sources.add(item.source_name);
+      if (item.updated_at > latest) latest = item.updated_at;
       const s = statusOfKind(item, kind);
       const wait = kind === 'under_one_hour' ? 'менше 1 год' : waitText(item.official_wait_min!);
-      return `${VEHICLE_LABEL[t]} ${DIRECTION[item.direction].arrow} ${wait} (${STATUS[s].label.toLowerCase()})`;
+      const cnt = item.official_vehicles_cnt ? `, ${item.official_vehicles_cnt} авто` : '';
+      return `• ${VEHICLE_LABEL[t]} ${DIRECTION[item.direction].arrow}: ${wait}${cnt} (${STATUS[s].label.toLowerCase()})`;
     });
   });
-  return `Черга на КПП ${title}: ${parts.join(', ')}.`;
+  const updated = latest ? `🕒 Оновлено ${formatKyivTime(latest, opts.now)} (Київ) · ${[...sources].join(', ')}` : '🕒 Свіжих офіційних даних зараз немає';
+  return [head, ...lines, updated].join('\n');
+}
+
+/** Text + link as one message (WhatsApp, Viber and «Копіювати текст» take a single text field). */
+export const shareMessage = (text: string, url: string) => `${text}\n👉 ${url}`;
+
+/** Direct links of the share card. Telegram takes the link and the text separately. */
+export function shareLinks(text: string, url: string): { key: string; label: string; href: string }[] {
+  const msg = encodeURIComponent(shareMessage(text, url));
+  return [
+    { key: 'telegram', label: 'Telegram', href: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}` },
+    { key: 'viber', label: 'Viber', href: `viber://forward?text=${msg}` },
+    { key: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${msg}` },
+  ];
 }
 
 /** Sets what a share button shares (called again when live data arrives). */
@@ -78,25 +111,79 @@ function flash(btn: HTMLElement, ok: boolean): void {
   );
 }
 
-const useShareSheet = () =>
-  typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
+let dialog: HTMLDialogElement | null = null;
 
-async function share(btn: HTMLElement): Promise<void> {
+function shareDialog(): HTMLDialogElement {
+  if (dialog) return dialog;
+  dialog = document.createElement('dialog');
+  dialog.id = 'share-card';
+  dialog.setAttribute('aria-labelledby', 'share-card-title');
+  dialog.className =
+    'm-auto w-[min(26rem,calc(100vw-1.5rem))] rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl backdrop:bg-slate-900/50 max-sm:mb-2';
+  dialog.innerHTML = `<div class="p-4">
+    <div class="flex items-center gap-2"><h2 id="share-card-title" class="flex-1 text-base font-bold text-brand">Поділитися статусом КПП</h2>
+      <button type="button" data-share-close class="tap flex items-center justify-center rounded-lg text-xl text-ink-muted hover:bg-slate-100" aria-label="Закрити">×</button></div>
+    <p id="share-card-text" class="mt-2 max-h-48 overflow-auto rounded-lg bg-page p-3 text-sm whitespace-pre-line num"></p>
+    <div id="share-card-links" class="mt-3 grid grid-cols-3 gap-2"></div>
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <button type="button" data-share-copy class="${SHARE_BTN_CLS}">Копіювати текст</button>
+      <button type="button" data-share-native class="${SHARE_BTN_CLS}">Інші додатки…</button>
+    </div>
+  </div>`;
+  document.body.append(dialog);
+  dialog.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === dialog || t.closest('[data-share-close]')) dialog!.close();
+  });
+  return dialog;
+}
+
+const BRAND_BTN: Record<string, string> = {
+  telegram: 'bg-[#229ED9] text-white hover:brightness-95',
+  viber: 'bg-[#7360F2] text-white hover:brightness-95',
+  whatsapp: 'bg-[#1F8F4E] text-white hover:brightness-95',
+};
+
+function share(btn: HTMLElement): void {
   const url = btn.dataset.shareUrl || location.href;
   const title = btn.dataset.shareTitle || document.title;
-  const text = btn.dataset.shareText || '';
-  if (useShareSheet()) {
+  const text = btn.dataset.shareText || title;
+  const message = shareMessage(text, url);
+  const d = shareDialog();
+  d.querySelector('#share-card-text')!.textContent = message;
+  const kpp = btn.closest<HTMLElement>('[data-kpp]')?.dataset.kpp ?? '';
+  const links = d.querySelector('#share-card-links')!;
+  links.replaceChildren(
+    ...shareLinks(text, url).map((l) => {
+      const a = document.createElement('a');
+      a.href = l.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.dataset.event = `share_${l.key}`;
+      if (kpp) a.dataset.kpp = kpp;
+      a.className = `tap flex items-center justify-center rounded-lg px-2 text-sm font-semibold ${BRAND_BTN[l.key]}`;
+      a.textContent = l.label;
+      return a;
+    }),
+  );
+  const copyBtn = d.querySelector<HTMLButtonElement>('[data-share-copy]')!;
+  copyBtn.onclick = async () => {
+    const ok = await writeClipboard(message);
+    flash(btn, ok);
+    toast(ok ? 'Текст і посилання скопійовано ✓' : 'Не вдалося скопіювати');
+    if (ok) d.close();
+  };
+  const nativeBtn = d.querySelector<HTMLButtonElement>('[data-share-native]')!;
+  nativeBtn.hidden = typeof navigator.share !== 'function';
+  nativeBtn.onclick = async () => {
     try {
       await navigator.share({ title, text, url });
-      return;
-    } catch (e) {
-      if ((e as DOMException)?.name === 'AbortError') return; // the user closed the share sheet
-      // Otherwise (NotAllowedError, unsupported data in an in-app WebView) fall back to copying the link.
+      d.close();
+    } catch {
+      // AbortError (sheet closed) or unsupported data in an in-app WebView: the card stays open with the other options.
     }
-  }
-  const ok = await writeClipboard(url);
-  flash(btn, ok);
-  toast(ok ? 'Посилання скопійовано ✓' : 'Не вдалося скопіювати посилання');
+  };
+  if (!d.open) d.showModal();
 }
 
 let bound = false;
@@ -106,7 +193,7 @@ export function initShare(): void {
   bound = true;
   document.addEventListener('click', (e) => {
     const btn = (e.target as Element | null)?.closest<HTMLElement>('[data-share]');
-    if (btn) void share(btn);
+    if (btn) share(btn);
   });
 }
 

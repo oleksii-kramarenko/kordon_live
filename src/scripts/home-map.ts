@@ -1020,7 +1020,7 @@ export function initHome(): void {
       drawerShare,
       kppUrl(c.corridor, c.slug),
       `КПП ${c.title} — черга онлайн · Kordon Live`,
-      shareText(c.title, servedTypes(c), live ? itemsFor(slug) : null, staleMin()),
+      shareText(c.title, servedTypes(c), live ? itemsFor(slug) : null, staleMin(), { countryUa: corridor.country_ua }),
     );
 
     if (!wasOpen) {

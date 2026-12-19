@@ -244,6 +244,10 @@ const cpaLink = z.object({
   /** CPA network parameter that also receives the checkpoint slug, e.g. "sub_id", "subid", "aff_sub". */
   subid_param: z.string().regex(/^[A-Za-z0-9_]{2,30}$/).optional(),
 });
+/** Optional partner button: an empty href keeps it hidden until the owner pastes a referral URL. */
+const optionalCpaLink = cpaLink.extend({
+  href: z.union([z.literal(''), z.url().refine((u) => u.startsWith('https://'), 'partner links must use https')]),
+});
 const utmValue = z.string().regex(/^[a-z0-9_-]{2,40}$/);
 
 export const checkpointAdSchema = z
@@ -283,6 +287,8 @@ export const partnersSchema = z.object({
     tracking: z.object({ utm_source: utmValue, utm_medium: utmValue }),
     green_card: cpaLink,
     vignette: z.object({ PL: cpaLink, SK: cpaLink, HU: cpaLink, RO: cpaLink, MD: cpaLink }),
+    /** Travel medical insurance (hidden while href is empty). */
+    travel_insurance: optionalCpaLink.optional(),
   }),
   checkpoint_ads: z.array(checkpointAdSchema),
 });
@@ -297,7 +303,7 @@ export const adsConfigSchema = z
     /** AdSense publisher id, «ca-pub-» + 16 digits (also goes into public/ads.txt as «pub-…»). */
     publisher_id: z.string().regex(/^(ca-pub-\d{16})?$/, 'publisher_id must look like ca-pub-0000000000000000'),
     /** Ad unit ids per placement; an empty id hides that placement. */
-    slots: z.object({ checkpoint: adUnitId, guide: adUnitId }),
+    slots: z.object({ checkpoint: adUnitId, guide: adUnitId, corridor: adUnitId.optional() }),
   })
   .refine((a) => !a.enabled || a.publisher_id !== '', { message: 'enabled: true needs publisher_id' });
 

@@ -53,6 +53,7 @@ python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run  # коле
 | `/` | `src/pages/index.astro` + `src/scripts/home-map.ts` | карта з фільтрами (кордон, транспорт, напрямок), ТОП-3, Drawer КПП із 4 блоками, таблиця всіх 43 КПП (на мобільному — картки) |
 | `/{corridor}` (5) | `src/pages/[corridor]/index.astro` | хаб коридору: `/ua-pl`, `/ua-sk`, `/ua-hu`, `/ua-ro`, `/ua-md` |
 | `/{corridor}/{slug}` (43) | `src/pages/[corridor]/[slug].astro` + `src/scripts/kpp-page.ts` | сторінка КПП: паспорт, офіційна черга, тренд, сервіси, FAQ, сусідні КПП |
+| `/business` | `src/pages/business.astro` + `src/scripts/lead-form.ts` | посадкова для рекламодавців (кнопка «+ Бізнес» у шапці): аудиторія, 3 формати (банер у коридорі, закріплений блок біля КПП, партнерство в гайдах), заявка (Web3Forms); `?format=corridor_banner \| checkpoint_pin \| guide_partner` обирає формат |
 | `/advertise` | `src/pages/advertise.astro` | тариф «Партнер-засновник КПП», прев'ю картки, заявка рекламодавця (Web3Forms); `?checkpoint=<slug>` підставляє КПП |
 | `/privacy`, `/terms` | `src/pages/*.astro` | політика конфіденційності, умови |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | пререндериться у файл; на нього посилається `/robots.txt` (`src/pages/robots.txt.ts`) |
@@ -86,7 +87,7 @@ python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run  # коле
 
 Усі монетизаційні посилання та картки рекламодавців живуть в одному файлі. Схема — `partnersSchema` у `src/lib/schemas.ts`, перевірка — `npm run validate` (запускається перед кожною збіркою). Код відображення — `src/lib/partners.ts`, спільний для сторінки КПП і Drawer на головній.
 
-- `global_cpa` — кнопки «Перед поїздкою» на всіх КПП: `green_card` (Зелена картка) і `vignette` за країною (`PL`, `SK`, `HU`, `RO`, `MD`). Поля: `label`, `href` (лише `https://`), `is_affiliate`, необовʼязковий `subid_param`. Щоб підключити партнерську програму, замініть `href` на реферальне посилання, поставте `is_affiliate: true` і, якщо CPA-мережа приймає саб-айді, вкажіть його назву в `subid_param` (напр. `"sub_id"`). `disclosure` — текст примітки «Партнерський сервіс».
+- `global_cpa` — блок «Перед поїздкою в <країну>» на всіх КПП (`beforeTripHtml` у `src/lib/partners.ts`: сторінка КПП і Drawer): `green_card` (Зелена картка), `vignette` за країною напрямку (`PL`, `SK`, `HU`, `RO`, `MD`) і необовʼязковий `travel_insurance` (туристична страховка) — поки його `href` порожній (`""`), кнопка не показується; вставте реферальне `https://`-посилання одним рядком, і вона зʼявиться на всіх 43 КПП. Поля: `label`, `href` (лише `https://`), `is_affiliate`, необовʼязковий `subid_param`. Щоб підключити партнерську програму, замініть `href` на реферальне посилання, поставте `is_affiliate: true` і, якщо CPA-мережа приймає саб-айді, вкажіть його назву в `subid_param` (напр. `"sub_id"`). `disclosure` — текст примітки «Партнерський сервіс».
   - `tracking` — `utm_source` / `utm_medium`. До кожної CPA-кнопки автоматично додаються `utm_source`, `utm_medium`, `utm_campaign=<slug КПП>` (на гайдах — `guide-…`), `utm_content=<green_card | vignette_XX>` і, якщо задано, `<subid_param>=<slug КПП>` (`cpaHref` у `src/lib/partners.ts`). Наявні параметри партнерського URL зберігаються.
   - Усі партнерські й рекламні посилання мають `rel="nofollow sponsored noopener noreferrer"`. Клік надсилає подію Vercel Analytics (`click_affiliate` / `click_partner` з полями `kpp` і `partner`) через `src/scripts/track-clicks.ts`; так само відстежуються всі елементи з `data-event`. Власні події Vercel Analytics доступні на тарифі Pro.
 - `checkpoint_ads` — картки бізнесів у блоці «Сервіси поруч із КПП». Якщо для КПП немає активної картки, показується слот «Вільне місце для бізнесу біля цього КПП» з переходом на `/advertise?checkpoint=<slug>` (КПП підставляється у форму).
@@ -127,15 +128,28 @@ python3 scripts/fetch_queues.py --offline scripts/fixtures --dry-run  # коле
 
 ### Google AdSense (`src/data/ads.json`, `public/ads.txt`)
 
-Зарезервовані слоти: сторінка КПП (після чотирьох блоків, перед FAQ) і гайди (після тексту). На головній слотів немає, щоб нічого не перекривало карту. Поки `"enabled": false`, слоти не рендеряться зовсім: ні рамки, ні напису «Реклама», ні скрипта.
+Зарезервовані слоти: сторінка КПП (після чотирьох блоків, перед FAQ), хаб коридору (`slots.corridor`, під картою, перед FAQ) і гайди (після тексту). Висота блоку фіксована до й після завантаження (280 px на мобільному, 120 px від 768 px; `.ad-box` у `global.css`), тож CLS = 0. На головній слотів немає, щоб нічого не перекривало карту. Поки `"enabled": false`, слоти не рендеряться зовсім: ні рамки, ні напису «Реклама», ні скрипта.
 
 Після схвалення AdSense:
 
 1. `public/ads.txt` — розкоментуйте рядок `google.com, pub-…, DIRECT, f08c47fec0942fa0` зі своїм Publisher ID.
-2. `src/data/ads.json` — `"publisher_id": "ca-pub-…"`, ID рекламних блоків у `slots.checkpoint` / `slots.guide`, `"enabled": true`. `npm run validate` не пропустить увімкнену рекламу без відповідного рядка в `ads.txt`.
+2. `src/data/ads.json` — `"publisher_id": "ca-pub-…"`, ID рекламних блоків у `slots.checkpoint` / `slots.guide` / `slots.corridor`, `"enabled": true`. `npm run validate` не пропустить увімкнену рекламу без відповідного рядка в `ads.txt`.
 3. Для відвідувачів з ЄС/ЄЕЗ/Великої Британії увімкніть вікно згоди (AdSense → Privacy & messaging, сертифікована CMP Google). Домени Google для реклами й аналітики вже дозволені в CSP (`vercel.json`).
 
-Скрипт `adsbygoogle.js` підвантажується лише на сторінках зі слотом і лише коли слот наближається до видимої зони (`src/scripts/adsense.ts`); незаповнений слот згортається.
+Скрипт `adsbygoogle.js` підвантажується лише на сторінках зі слотом і лише коли слот наближається до видимої зони (`src/scripts/adsense.ts`); незаповнений слот не згортається (це зсунуло б сторінку), а показує в тій самій рамці картку «Тут може бути ваша реклама» → `/business`.
+
+### SEO-шаблони, FAQ і перелінковка
+
+- Title / Description / H1 будуються з даних: КПП — обидві назви (`title_ua`), категорії транспорту, графік; Duty Free потрапляє в title / description лише коли в `public/data/osm_amenities.json` є запис із `verified: true` (`hasVerifiedDutyFree`). Коридори — «Черги на кордоні з … онлайн: N КПП сьогодні». Ліміти (≤ 60 / 140–155) тримають `pickTitle` / `pickDescription`.
+- FAQ (`src/lib/faq.ts`): до 3 питань КПП із `checkpoints.json` додаються згенеровані — як дізнатися чергу, чи діє єЧерга (з `src/lib/echerha.ts`), Duty Free (лише з OSM, з приміткою «уточнюйте на місці») і документи + платні дороги країни. На хабах коридорів — окремий FAQ (цілодобові КПП, єЧерга, вантажівки понад 7,5 т, Duty Free, документи). Видимий список і `FAQPage` JSON-LD — один і той самий масив.
+- Перелінковка: «Сусідні КПП та швидші альтернативи» (звичайні `<a href>`), «Корисне перед поїздкою» з гайдами на сторінці КПП і коридору, «Перед поїздкою в <країну>» з посиланнями на гайди Зеленої картки та віньєток.
+- `WebSite` без `SearchAction`: Google вимкнув sitelinks search box (листопад 2024), а пошук КПП працює в браузері без URL.
+
+### PWA і «Поділитися»
+
+- `public/manifest.webmanifest` (`theme_color` `#0369A1`, `display: standalone`, іконки 192/512, maskable 512, ярлики коридорів), `apple-touch-icon`, `<meta name="theme-color">`. Service worker навмисно немає: живі дані не кешуються.
+- `src/scripts/install-hint.ts` — ненавʼязлива підказка «Kordon Live на головному екрані»: лише на телефоні, з другого візиту, не на карті головної, не в установленому застосунку; «×» ховає на 30 днів. Android/Chrome — кнопка «Встановити» (`beforeinstallprompt`), iPhone — «Поділитися → На екран Додому». `?install-hint=1` показує примусово (QA, E2E).
+- «Поділитися» (`src/scripts/share.ts`) відкриває картку з готовим текстом: обидві назви КПП, статус і час очікування за типами транспорту й напрямками (лише свіжі значення), час оновлення (Київ) і джерело, пряме посилання. Кнопки Telegram / Viber / WhatsApp, «Копіювати текст», «Інші додатки…» (Web Share API).
 
 ### Соціальні превʼю (Telegram, Viber, Facebook, X)
 
@@ -359,7 +373,7 @@ python3 -m unittest scripts/test_fetch_queues.py   # офлайн-тести п�
 
    | Змінна | Обовʼязкова | Призначення |
    | --- | --- | --- |
-   | `PUBLIC_WEB3FORMS_KEY` | для форми заявок | Ключ [Web3Forms](https://web3forms.com) для форми на `/advertise`. Отримайте ключ на web3forms.com (вкажіть пошту, на яку мають приходити заявки). Ключ публічний за задумом Web3Forms. Без ключа форма показує повідомлення, що приймання заявок налаштовується. |
+   | `PUBLIC_WEB3FORMS_KEY` | для форми заявок | Ключ [Web3Forms](https://web3forms.com) для форм на `/business` і `/advertise`. Отримайте ключ на web3forms.com (вкажіть пошту, на яку мають приходити заявки). Ключ публічний за задумом Web3Forms. Без ключа форма показує повідомлення, що приймання заявок налаштовується. |
    | `PUBLIC_LIVE_STATUS_URL` | ні | Інша адреса `live_status.json` замість GitHub Raw цього репозиторію (наприклад, для форку або приватного репозиторію з публічним дзеркалом даних). |
 
    Секрет `ECHERHA_X_USER_AGENT` задається **не у Vercel**, а в GitHub (Settings → Secrets and variables → Actions): його використовує лише `scripts/fetch_queues.py`.
@@ -401,7 +415,7 @@ CI (`.github/workflows/ci.yml`): на кожен push у `main`, крім ком
 3. **Видалити дублікат проєкту у Vercel**, щоб репозиторій деплоївся лише в один проєкт.
 4. **Домен:** Vercel → Settings → Domains; задати `PUBLIC_SITE_URL=https://<домен>` (Production) або змінити `DEFAULT_SITE_URL` у `src/lib/site.ts`; Redeploy. Перевірити `https://<домен>/robots.txt`, `/sitemap.xml`, canonical на сторінці КПП. `X-Robots-Tag: noindex` лишається тільки для `*.vercel.app`.
 5. **Google Search Console:** підтвердити домен (DNS TXT), надіслати `https://<домен>/sitemap.xml`, перевірити індексацію головної, одного коридору й одного КПП.
-6. **Web3Forms:** ключ на web3forms.com → `PUBLIC_WEB3FORMS_KEY` у Vercel → Redeploy; надіслати тестову заявку з `/advertise`.
+6. **Web3Forms:** ключ на web3forms.com → `PUBLIC_WEB3FORMS_KEY` у Vercel → Redeploy; надіслати тестову заявку з `/business` і `/advertise`.
 7. **Партнерки:** реальні CPA-посилання в `src/data/partners.json` (`is_affiliate: true`, `subid_param`), `npm run validate`.
 8. **AdSense + CMP:** спершу сертифікована CMP (згода за IAB TCF для ЄС), лише потім `enabled: true` у `src/data/ads.json` і рядок у `public/ads.txt`; домени CMP — у CSP `vercel.json`.
 9. **Перевірка після запуску:** Vercel Analytics увімкнено; на смартфоні — головна, коридор, КПП; Actions → «Update border queues» відпрацьовує щопівгодини (або зовнішній cron, «Підстраховка розкладу»).

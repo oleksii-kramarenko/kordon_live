@@ -31,6 +31,7 @@ const link = 'tap inline-flex items-center text-sm text-white/80 hover:text-whit
       <ul class="mt-1">
         <li><a href={GUIDES_PATH} class={link}>{GUIDES_NAME}</a></li>
         {GUIDES.map((g) => <li><a href={guidePath(g)} class={link}>{g.title.split(':')[0]}</a></li>)}
+        <li><a href="/business" class={link}>Реклама для бізнесу</a></li>
         <li><a href="/advertise" class={link}>Реклама біля КПП</a></li>
         <li><a href="/privacy" class={link}>Політика конфіденційності</a></li>
         <li><a href="/terms" class={link}>Умови використання</a></li>

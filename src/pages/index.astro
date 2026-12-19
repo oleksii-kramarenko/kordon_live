@@ -45,8 +45,8 @@ const chip =
 ---
 
 <BaseLayout
-  title="Kordon Live — черги на кордоні України онлайн, карта КПП"
-  description="Карта черг на 43 автомобільних пунктах пропуску України: Польща, Словаччина, Угорщина, Румунія, Молдова. Статус черги, графік роботи і маршрут до КПП."
+  title="Черги на кордоні онлайн: ситуація на КПП сьогодні"
+  description="Черги на кордоні України онлайн: ситуація на 43 КПП сьогодні. Час очікування на кордоні з Польщею, Словаччиною, Угорщиною, Румунією й Молдовою, карта."
   fullBleed
   jsonLd={[websiteLd(Astro.site)]}
 >
@@ -61,7 +61,7 @@ const chip =
       Завантаження карти…
     </p>
 
-    <h1 class="sr-only">Черги на кордоні України: карта 43 автомобільних пунктів пропуску</h1>
+    <h1 class="sr-only">Черги на кордоні України онлайн: ситуація на 43 КПП сьогодні</h1>
 
     <!-- Mobile (< md): compact bar over the map; the filters open as a bottom sheet, TOP-3 as a dropdown. -->
     <div id="mobile-bar" class="absolute inset-x-2 top-2 z-10 flex items-stretch gap-2 md:hidden">
@@ -345,7 +345,7 @@ const chip =
 
   <!-- Static list of all checkpoints: SEO, no-JS and keyboard access to the map -->
   <section id="list" class="mx-auto max-w-6xl scroll-mt-14 px-4 py-8">
-    <h2 class="text-2xl font-bold text-brand">Усі пункти пропуску</h2>
+    <h2 class="text-2xl font-bold text-brand">Час очікування на всіх КПП України</h2>
     <p class="mt-1 text-ink-muted">
       <span class="num font-semibold text-ink">{checkpoints.length}</span> діючих автомобільних КПП на кордонах з Польщею, Словаччиною,
       Угорщиною, Румунією та Молдовою.

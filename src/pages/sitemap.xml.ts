@@ -21,6 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     // «Довідник водія»: every guide registered in src/lib/guides.ts (validate-data checks each page is registered).
     { path: GUIDES_PATH, changefreq: 'monthly', priority: '0.7', lastmod: GUIDES.map((g) => g.updated).sort().at(-1) },
     ...GUIDES.map((g) => ({ path: guidePath(g), changefreq: 'monthly', priority: '0.7', lastmod: g.updated })),
+    { path: '/business', changefreq: 'monthly', priority: '0.5' },
     { path: '/advertise', changefreq: 'monthly', priority: '0.4' },
     { path: '/privacy', changefreq: 'monthly', priority: '0.2' },
     { path: '/terms', changefreq: 'monthly', priority: '0.2' },

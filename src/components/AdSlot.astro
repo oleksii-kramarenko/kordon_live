@@ -1,7 +1,8 @@
 ---
 // Reserved AdSense slot (checkpoint pages, guides). Renders nothing unless src/data/ads.json → enabled is true
 // and the placement has an ad unit id, so no empty frame is ever shown before AdSense is connected.
-// The fixed min-height keeps CLS < 0.05 while the ad loads; an unfilled ad collapses (see global.css).
+// The box has a fixed height (AD_BOX_HEIGHT) before, during and after loading, so the slot never moves the page
+// (CLS = 0). An unfilled ad does not collapse: the same box shows a house card «Тут може бути ваша реклама» → /business.
 import { adUnit, type AdPlacement } from '../lib/ads.ts';
 
 interface Props {
@@ -15,15 +16,19 @@ const unit = adUnit(placement);
 
 {
   unit && (
-    <aside class:list={['ad-slot rounded-xl border border-line bg-surface p-3', cls]} aria-label="Реклама">
-      <p class="text-xs text-ink-muted">Реклама</p>
-      <ins
-        class="adsbygoogle mt-1 block min-h-[100px]"
-        data-ad-client={unit.client}
-        data-ad-slot={unit.slot}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
+    <aside class:list={['ad-slot rounded-xl border border-line bg-surface p-3', cls]} aria-label="Реклама" data-ad-placement={placement}>
+      <p class="text-xs leading-4 text-ink-muted">Реклама</p>
+      <div class="ad-box relative mt-1 overflow-hidden">
+        <ins class="adsbygoogle block h-full w-full" data-ad-client={unit.client} data-ad-slot={unit.slot} data-ad-format="auto" data-full-width-responsive="false" />
+        <a
+          href="/business"
+          data-event="open_business"
+          class="ad-house absolute inset-0 hidden flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 text-center text-sm text-ink-muted hover:border-accent hover:text-ink"
+        >
+          <span class="font-semibold text-ink">Тут може бути ваша реклама</span>
+          <span>Банер для водіїв на кордоні →</span>
+        </a>
+      </div>
     </aside>
   )
 }

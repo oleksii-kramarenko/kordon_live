@@ -38,7 +38,19 @@
   min-height: 44px;
 }
 
-/* AdSense: collapse a slot the network could not fill, so no empty «Реклама» frame stays on the page. */
-.ad-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) {
-  display: none;
+/* AdSense: a fixed-height box reserved before the ad loads, so the slot never shifts the layout (CLS = 0). */
+.ad-box {
+  height: 280px; /* AD_BOX_HEIGHT.mobile in src/lib/ads.ts */
+}
+@media (min-width: 48rem) {
+  .ad-box {
+    height: 120px; /* AD_BOX_HEIGHT.desktop */
+  }
+}
+/* Unfilled ad: keep the reserved box (no layout shift) and show the house card instead. */
+.ad-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) ins.adsbygoogle {
+  visibility: hidden;
+}
+.ad-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) .ad-house {
+  display: flex;
 }

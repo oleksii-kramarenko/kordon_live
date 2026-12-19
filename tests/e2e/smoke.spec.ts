@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 // @axe-core/playwright is typed against its own playwright-core copy; the runtime object is the same Page.
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 
-const PAGES = ['/', '/ua-pl', '/ua-pl/shehyni-medyka', '/guides', '/advertise', '/privacy'];
+const PAGES = ['/', '/ua-pl', '/ua-pl/shehyni-medyka', '/guides', '/business', '/advertise', '/privacy'];
 const BLOCKED = /tiles\.openfreemap\.org|raw\.githubusercontent\.com|_vercel\/insights/;
 
 /** Console errors and uncaught exceptions, minus the failures of the hosts blocked on purpose. */
@@ -59,7 +59,7 @@ test.describe('every page', () => {
 
   test('axe: no critical violations and no serious colour-contrast issues on key pages', async ({ page }) => {
     await watch(page);
-    for (const path of ['/', '/ua-pl', '/ua-pl/shehyni-medyka', '/advertise']) {
+    for (const path of ['/', '/ua-pl', '/ua-pl/shehyni-medyka', '/business', '/advertise']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       // The map canvas is a third-party widget; colour contrast of the tiles is out of our hands.
       const r = await new AxeBuilder({ page: page as unknown as AxePage }).exclude('#map').analyze();
@@ -81,7 +81,7 @@ test.describe('header', () => {
     await watch(page);
     await page.goto('/');
     const header = page.locator('header');
-    const biz = header.locator('a[href="/advertise"]');
+    const biz = header.locator('a[href="/business"]');
     await expect(biz).toBeVisible();
     const box = (await biz.boundingBox())!;
     const width = page.viewportSize()!.width;

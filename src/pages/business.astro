@@ -1,0 +1,254 @@
+---
+// «+ Бізнес»: landing page for advertisers (formats, audience, lead form). The checkpoint founder package with its
+// prices stays on /advertise; this page sells every format and collects a general request (Web3Forms).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { CORRIDOR_SLUGS } from '../lib/schemas.ts';
+import { GUIDES } from '../lib/guides.ts';
+import { breadcrumbLd } from '../lib/ld.ts';
+
+// Same key as /advertise: set PUBLIC_WEB3FORMS_KEY in Vercel → Environment Variables (public by design).
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+
+const checkpoints = (await getCollection('checkpoints')).map((e) => e.data);
+const corridors = (await getCollection('corridors'))
+  .map((e) => e.data)
+  .sort((a, b) => CORRIDOR_SLUGS.indexOf(a.slug) - CORRIDOR_SLUGS.indexOf(b.slug));
+
+const crumbs = [
+  { name: 'Головна', href: '/' },
+  { name: 'Реклама для бізнесу', href: '/business' },
+];
+
+const audiences = [
+  ['🛡️', 'Страхові компанії', 'Зелена картка, туристична й медична страховка — саме перед виїздом.'],
+  ['🚌', 'Перевізники', 'Автобусні рейси й вантажні перевезення через конкретні коридори.'],
+  ['💱', 'Обмінники валют', 'Злоті, форинти, леї, леї Молдови — водії шукають обмін дорогою до кордону.'],
+  ['🅿️', 'Прикордонні сервіси', 'Паркінги, СТО, шиномонтаж, митні брокери, кафе біля КПП.'],
+  ['🛏️', 'Готелі та мотелі', 'Нічліг перед кордоном або після довгої черги.'],
+  ['🛍️', 'Duty Free', 'Магазини біля переходів і в нейтральній зоні.'],
+];
+
+const formats = [
+  {
+    id: 'corridor_banner',
+    icon: '🗺️',
+    title: 'Банер у коридорі',
+    where: `Сторінки коридорів (${corridors.map((c) => c.country_to).join(', ')}): під таблицею порівняння черг усіх КПП напрямку.`,
+    fit: 'Страхові, перевізники, обмінники, готелі на маршруті.',
+  },
+  {
+    id: 'checkpoint_pin',
+    icon: '📌',
+    title: 'Закріплений блок біля конкретного КПП',
+    where: 'Картка в блоці «Сервіси поруч із КПП»: на сторінці переходу та в картці КПП на карті головної, з кнопками дзвінка й маршруту.',
+    fit: 'Паркінги, СТО, брокери, готелі, Duty Free біля переходу.',
+    more: { href: '/advertise', text: 'Тариф «Партнер-засновник КПП»: умови й ціна' },
+  },
+  {
+    id: 'guide_partner',
+    icon: '📘',
+    title: 'Партнерство в гайдах',
+    where: `Нативний партнерський блок у «Довіднику водія» (${GUIDES.length} гайдів: Зелена картка, віньєтки, документи, єЧерга).`,
+    fit: 'Страхові, сервіси віньєток, перевізники.',
+  },
+];
+
+const reasons = [
+  ['Жива, цільова аудиторія', `Водії відкривають сайт, коли їдуть до одного з ${checkpoints.length} КПП і перевіряють чергу, — тобто вже в дорозі й готові діяти.`],
+  ['Смартфон у руці', 'Сайт зроблено mobile-first: кнопки «Подзвонити» й «Маршрут» спрацьовують одним дотиком.'],
+  ['Точний таргетинг', 'Конкретний перехід, коридор країни або тема гайду — без показів людям, яким кордон не потрібен.'],
+  ['Чесне маркування', 'Реклама завжди позначена «Реклама» / «Партнерський сервіс», посилання — rel="sponsored". Це вимога Google і довіра водіїв.'],
+  ['Прозора статистика', 'UTM-мітки й події кліків по вашій картці. Ми не публікуємо вигаданих цифр трафіку: актуальну статистику надамо за запитом.'],
+];
+
+const businessTypes = ['Страхова компанія', 'Перевізник', 'Обмінник валют', 'Паркінг / СТО / брокер', 'Готель / мотель', 'Duty Free', 'Інше'];
+
+const input =
+  'tap w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-slate-400 focus:border-accent focus:outline-2 focus:outline-accent/30';
+const label = 'block text-sm font-semibold text-ink';
+const chip =
+  'tap flex items-center justify-center rounded-lg border border-line bg-white px-3 text-center text-sm font-medium text-ink peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent';
+---
+
+<BaseLayout
+  title="Реклама для водіїв на кордоні — Kordon Live для бізнесу"
+  description="Реклама для водіїв, що їдуть через кордон: банер у коридорі, закріплений блок біля КПП, партнерство в гайдах. Страхові, перевізники, готелі, Duty Free."
+  jsonLd={[breadcrumbLd(Astro.site, crumbs)]}
+>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="mt-1 max-w-3xl">
+    <h1 class="text-2xl font-bold tracking-tight text-brand sm:text-3xl">Реклама для водіїв на кордоні: покажіть свій бізнес тим, хто вже в дорозі</h1>
+    <p class="mt-2 text-ink-muted">
+      Kordon Live — карта черг на <span class="num">{checkpoints.length}</span> автомобільних пунктах пропуску України з Польщею, Словаччиною, Угорщиною,
+      Румунією та Молдовою. Ваша реклама зʼявляється поруч із чергою на конкретному переході — у момент, коли водій вирішує, де стати, обміняти
+      гроші чи оформити страховку.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <a href="#lead-form" class="tap inline-flex items-center rounded-lg bg-accent px-4 font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        Залишити заявку
+      </a>
+      <a href="/advertise" class="tap inline-flex items-center rounded-lg border border-line bg-white px-4 font-semibold text-ink hover:border-accent hover:bg-sky-50">
+        Місце біля КПП від 500 грн/міс →
+      </a>
+    </div>
+  </header>
+
+  <section class="mt-8" aria-labelledby="who-h">
+    <h2 id="who-h" class="text-xl font-bold text-brand">Для кого</h2>
+    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        audiences.map(([icon, title, text]) => (
+          <li class="flex gap-3 rounded-xl border border-line bg-surface p-4">
+            <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-page text-xl">{icon}</span>
+            <span>
+              <span class="block font-semibold text-ink">{title}</span>
+              <span class="block text-sm text-ink-muted">{text}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mt-8" aria-labelledby="formats-h">
+    <h2 id="formats-h" class="text-xl font-bold text-brand">Формати розміщення</h2>
+    <div class="mt-3 grid gap-3 lg:grid-cols-3">
+      {
+        formats.map((f) => (
+          <article class="flex flex-col rounded-xl border border-line bg-surface p-5" id={`format-${f.id}`}>
+            <span aria-hidden="true" class="text-2xl">{f.icon}</span>
+            <h3 class="mt-2 text-lg font-bold text-brand">{f.title}</h3>
+            <p class="mt-1 text-sm text-ink-muted"><b class="text-ink">Де:</b> {f.where}</p>
+            <p class="mt-1 text-sm text-ink-muted"><b class="text-ink">Кому підходить:</b> {f.fit}</p>
+            <div class="mt-auto pt-3">
+              {f.more && (
+                <a href={f.more.href} class="tap inline-flex items-center text-sm font-semibold text-accent hover:underline">{f.more.text} →</a>
+              )}
+              <a href={`/business?format=${f.id}#lead-form`} data-format={f.id} class="tap inline-flex items-center text-sm font-semibold text-accent hover:underline">
+                Обрати цей формат →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mt-8 grid gap-6 lg:grid-cols-[1fr_440px] lg:items-start">
+    <div>
+      <h2 class="text-xl font-bold text-brand">Чому Kordon Live</h2>
+      <ul class="mt-3 space-y-3">
+        {
+          reasons.map(([title, text]) => (
+            <li class="rounded-xl border border-line bg-surface p-4">
+              <p class="font-semibold text-ink">{title}</p>
+              <p class="mt-1 text-sm text-ink-muted">{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 class="mt-8 text-xl font-bold text-brand">Як це працює</h2>
+      <ol class="mt-3 space-y-2 text-sm text-ink-muted">
+        <li><b class="text-ink">1. Заявка.</b> Оберіть формат і залиште контакти — це 1 хвилина.</li>
+        <li><b class="text-ink">2. Узгодження.</b> Протягом робочого дня обговоримо місце, термін, текст і ціну.</li>
+        <li><b class="text-ink">3. Публікація.</b> Розміщення з позначкою «Реклама» та UTM-посиланням для вашої статистики.</li>
+      </ol>
+    </div>
+
+    <section id="lead-form" class="scroll-mt-20 rounded-xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="form-title">
+      <h2 id="form-title" class="text-xl font-bold text-brand">Заявка на рекламу</h2>
+      <p class="mt-1 text-sm text-ink-muted">Ми звʼяжемося з вами протягом робочого дня.</p>
+      {
+        !formKey && (
+          <p id="biz-form-disabled-note" class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200 ring-inset">
+            Онлайн-надсилання заявок ще налаштовується: форма поки не відправляє дані.
+          </p>
+        )
+      }
+      <form id="biz-form" action="https://api.web3forms.com/submit" method="POST" class="mt-5 space-y-4" novalidate data-enabled={formKey ? 'true' : 'false'}>
+        <input type="hidden" name="access_key" value={formKey} />
+        <input type="hidden" name="subject" value="Kordon Live: заявка на рекламу (/business)" />
+        <input type="hidden" name="from_name" value="Kordon Live" />
+        <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <div>
+          <label for="biz-company" class={label}>Компанія <span class="text-red-700" aria-hidden="true">*</span></label>
+          <input id="biz-company" name="company" type="text" required maxlength="120" autocomplete="organization" class:list={[input, 'mt-1.5']} placeholder="Назва компанії або бренду" />
+        </div>
+
+        <div>
+          <label for="biz-type" class={label}>Тип бізнесу <span class="text-red-700" aria-hidden="true">*</span></label>
+          <select id="biz-type" name="business_type" required class:list={[input, 'mt-1.5']}>
+            <option value="">Оберіть зі списку</option>
+            {businessTypes.map((t) => <option value={t}>{t}</option>)}
+          </select>
+        </div>
+
+        <fieldset>
+          <legend class={label}>Формат <span class="text-red-700" aria-hidden="true">*</span></legend>
+          <div class="mt-1.5 grid gap-2">
+            {
+              formats.map((f) => (
+                <label class="relative cursor-pointer">
+                  <input type="radio" name="format" value={f.id} required class="peer sr-only" />
+                  <span class={chip}>{f.title}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="biz-region" class={label}>Коридор або КПП <span class="font-normal text-ink-muted">(необовʼязково)</span></label>
+          <select id="biz-region" name="region" class:list={[input, 'mt-1.5']}>
+            <option value="">Усі напрямки</option>
+            {corridors.map((c) => <option value={c.slug}>Кордон {c.name_ua}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label for="biz-contact" class={label}>Телефон або Telegram <span class="text-red-700" aria-hidden="true">*</span></label>
+          <input
+            id="biz-contact"
+            name="contact"
+            type="text"
+            required
+            maxlength="64"
+            autocomplete="tel"
+            pattern="^(\+?[0-9 \(\)\-]{9,20}|@?[A-Za-z0-9_]{5,32})$"
+            class:list={[input, 'mt-1.5']}
+            placeholder="+380 67 123 45 67 або @username"
+          />
+        </div>
+
+        <div>
+          <label for="biz-email" class={label}>E-mail <span class="font-normal text-ink-muted">(необовʼязково)</span></label>
+          <input id="biz-email" name="email" type="email" maxlength="120" autocomplete="email" class:list={[input, 'mt-1.5']} placeholder="name@company.ua" />
+        </div>
+
+        <div>
+          <label for="biz-comment" class={label}>Коментар <span class="font-normal text-ink-muted">(необовʼязково)</span></label>
+          <textarea id="biz-comment" name="comment" rows="3" maxlength="1000" class:list={[input, 'mt-1.5 py-2']} placeholder="Бюджет, терміни, бажані КПП…"></textarea>
+        </div>
+
+        <p id="biz-form-status" role="status" aria-live="polite" class="hidden rounded-lg px-3 py-2 text-sm"></p>
+
+        <button
+          type="submit"
+          class="tap flex w-full items-center justify-center rounded-lg bg-accent px-4 text-base font-semibold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        >
+          Надіслати заявку
+        </button>
+        <p class="text-xs text-ink-muted">Надсилаючи форму, ви погоджуєтеся, що ми використаємо ці контакти лише для звʼязку щодо реклами.</p>
+      </form>
+    </section>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initLeadForm } from '../scripts/lead-form.ts';
+  initLeadForm('biz-form', 'biz-form-status');
+</script>

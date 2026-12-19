@@ -1,7 +1,7 @@
 // HTML for the checkpoint drawer: four separate cards (CLAUDE.md → «Картка КПП — 4 чітко розділені блоки»).
 import type { CorridorLite, KppLite } from '../lib/home-data.ts';
 import { UNVERIFIED_NOTE, UNVERIFIED_TITLE, hoursLabel } from '../lib/home-data.ts';
-import { CPA_DISCLOSURE, GREEN_CARD, VIGNETTE, cpaLinkAttrs, kyivToday, partnerSlotHtml, type CpaKey } from '../lib/partners.ts';
+import { beforeTripHtml, kyivToday, partnerSlotHtml } from '../lib/partners.ts';
 import { esc } from '../lib/html.ts';
 import { copyButtonHtml } from './copy-coords.ts';
 import { ECHERHA_URL, echerhaFor } from '../lib/echerha.ts';
@@ -332,10 +332,6 @@ const trend = (input: DrawerInput) => card('Тренд зміни черги', t
 // ---------- Block 4 ----------
 function services(input: DrawerInput): string {
   const { kpp, corridor } = input;
-  const vignette = VIGNETTE[corridor.country];
-  const partnerBtn = (link: typeof GREEN_CARD, key: CpaKey, icon: string) =>
-    `<a ${cpaLinkAttrs(link, key, kpp.slug)} class="${btn} justify-start border border-line bg-white text-ink hover:border-accent hover:bg-sky-50">
-      <span aria-hidden="true" class="text-lg">${icon}</span><span class="flex-1 text-left">${esc(link.label)}</span><span aria-hidden="true" class="text-ink-muted">↗</span></a>`;
   const sources = corridor.sources
     .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">${esc(s.name)} ↗</a></li>`)
     .join('');
@@ -343,11 +339,7 @@ function services(input: DrawerInput): string {
   return card(
     'Сервіси поруч та корисне',
     `
-    <div class="mt-3 space-y-2">
-      ${partnerBtn(GREEN_CARD, 'green_card', '🛡️')}
-      ${partnerBtn(vignette, `vignette_${corridor.country}`, '🎫')}
-      <p class="text-xs text-ink-muted"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> ${esc(CPA_DISCLOSURE)}</p>
-    </div>
+    ${beforeTripHtml(corridor.country, kpp.slug, `${btn} justify-start border border-line bg-white py-2 text-ink hover:border-accent hover:bg-sky-50`, { heading: 'h4', twoCols: false })}
 
     <h4 class="mt-5 text-sm font-semibold text-ink">Сервіси поруч із КПП</h4>
     ${partnerSlotHtml(kpp, kyivToday())}

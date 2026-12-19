@@ -52,8 +52,9 @@ Kordon Live — карта та довідник 43 діючих автомоб�
 - `/` — головна: карта MapLibre + фільтри (країна, тип транспорту) + таблиця всіх КПП.
 - `/{corridor_slug}` — хаб коридору, напр. `/ua-pl`.
 - `/{corridor_slug}/{slug}` — сторінка КПП, напр. `/ua-pl/krakivets-korczowa`.
+- `/business` — посадкова для рекламодавців (кнопка «+ Бізнес»), `/advertise` — тариф «Партнер-засновник КПП».
 - `/privacy`, `/terms` — тексти політики та умов. `/sitemap.xml` — статичний ендпоінт `src/pages/sitemap.xml.ts` (пререндериться у файл під час збірки), `/robots.txt` (`src/pages/robots.txt.ts`, теж пререндериться) посилається на нього. Домен і бренд — лише в `src/lib/site.ts` (`PUBLIC_SITE_URL` перекриває).
-- Сторінки генеруються з `getStaticPaths()` за content collections. На кожній: унікальні Title (≤60 символів), Description (140–155), H1, хлібні крихти, JSON-LD (`BreadcrumbList`, `Place`, `FAQPage`), блок сусідніх КПП.
+- Сторінки генеруються з `getStaticPaths()` за content collections. На кожній: унікальні Title (≤60 символів), Description (140–155), H1, хлібні крихти, JSON-LD (`BreadcrumbList`, `Place`, `FAQPage`), блок сусідніх КПП. FAQ КПП і коридорів доповнюється з даних (`src/lib/faq.ts`); видимий FAQ і `FAQPage` — один масив. Duty Free з OSM (`verified: false`) не згадувати в title/description і не подавати як підтверджений факт.
 
 ## Візуальний стиль: Daylight High-Contrast UI
 

@@ -7,6 +7,7 @@
 import raw from '../data/partners.json';
 import { esc } from './html.ts';
 import type { CheckpointAd, Corridor, PartnersConfig } from './schemas.ts';
+import { OF_COUNTRY, ROAD_TOLL_NOTE, TO_COUNTRY, TRIP_GUIDES } from './trip.ts';
 
 type CountryTo = Corridor['country_to'];
 type CpaLink = PartnersConfig['global_cpa']['green_card'];
@@ -17,6 +18,10 @@ const config = raw as PartnersConfig;
 export const GREEN_CARD: CpaLink = config.global_cpa.green_card;
 export const VIGNETTE: Record<CountryTo, CpaLink> = config.global_cpa.vignette;
 export const CPA_DISCLOSURE = config.global_cpa.disclosure;
+/** Travel insurance button, or null while partners.json has no URL for it (the button is then not rendered). */
+export const TRAVEL_INSURANCE: CpaLink | null = config.global_cpa.travel_insurance?.href
+  ? (config.global_cpa.travel_insurance as CpaLink)
+  : null;
 
 /**
  * `rel` for every partner / advertiser link (CPA buttons and checkpoint ad cards), affiliate or not yet:
@@ -26,7 +31,7 @@ export const CPA_DISCLOSURE = config.global_cpa.disclosure;
 export const PARTNER_REL = 'nofollow sponsored noopener noreferrer';
 
 /** Key of a CPA button, sent with the click event: green_card, vignette_PL, … */
-export type CpaKey = 'green_card' | `vignette_${CountryTo}`;
+export type CpaKey = 'green_card' | 'travel_insurance' | `vignette_${CountryTo}`;
 
 /**
  * Partner URL with analytics parameters: utm_source / utm_medium from partners.json → global_cpa.tracking,
@@ -65,6 +70,33 @@ export const cpaLinkAttrs = (link: CpaLink, key: CpaKey, campaign: string): stri
   Object.entries(cpaLinkProps(link, key, campaign))
     .map(([k, v]) => `${k}="${esc(v)}"`)
     .join(' ');
+
+/**
+ * «Перед поїздкою в Польщу»: contextual partner buttons for the destination country (Зелена картка, the toll / vignette
+ * portal of that country, travel insurance once its URL is set) with an explicit disclosure, plus plain internal links
+ * to the matching guides. Shared by the checkpoint page (set:html) and the home-page drawer.
+ */
+export function beforeTripHtml(country: CountryTo, campaign: string, btnCls: string, opts: { heading?: 'h3' | 'h4'; twoCols?: boolean } = {}): string {
+  const heading = opts.heading ?? 'h3';
+  const v = VIGNETTE[country];
+  const button = (link: CpaLink, key: CpaKey, icon: string, hint: string) =>
+    `<a ${cpaLinkAttrs(link, key, campaign)} class="${btnCls}">
+      <span aria-hidden="true" class="text-lg">${icon}</span><span class="min-w-0 flex-1 text-left"><span class="block">${esc(link.label)}</span><span class="block text-xs font-normal text-ink-muted">${hint}</span></span><span aria-hidden="true" class="text-ink-muted">↗</span></a>`;
+  const buttons = [
+    button(GREEN_CARD, 'green_card', '🛡️', 'Обовʼязкова для авто з українською реєстрацією'),
+    button(v, `vignette_${country}`, '🎫', `Дороги ${OF_COUNTRY[country]}`),
+    TRAVEL_INSURANCE ? button(TRAVEL_INSURANCE, 'travel_insurance', '🩺', 'Медичні витрати за кордоном') : '',
+  ].join('');
+  const guide = (slug: string, text: string) =>
+    `<a href="/guides/${slug}" class="tap inline-flex items-center text-sm font-medium text-accent hover:underline">${text} →</a>`;
+  return `<div data-before-trip="${country}">
+    <${heading} class="mt-3 text-sm font-semibold text-ink">Перед поїздкою в ${TO_COUNTRY[country]}</${heading}>
+    <p class="mt-1 text-xs text-ink-muted">Після кордону: ${ROAD_TOLL_NOTE[country]}.</p>
+    <div class="mt-2 grid gap-2${opts.twoCols === false ? '' : ' sm:grid-cols-2'}">${buttons}</div>
+    <p class="mt-2 text-xs text-ink-muted"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">Партнерський сервіс</span> ${esc(CPA_DISCLOSURE)}</p>
+    <div class="mt-1 flex flex-wrap gap-x-4">${guide(TRIP_GUIDES.greenCard, 'Як оформити Зелену картку')}${guide(TRIP_GUIDES.vignettes, 'Віньєтки й платні дороги')}</div>
+  </div>`;
+}
 
 /** Categories offered in the advertiser form (the ad cards themselves use AD_CATEGORY from schemas.ts). */
 export const AD_CATEGORIES = ['Паркінг', 'СТО', 'Брокер', 'Страхування', 'Готель', 'Інше'] as const;
