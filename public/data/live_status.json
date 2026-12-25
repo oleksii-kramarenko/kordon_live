@@ -1,7 +1,7 @@
 {
   "demo": false,
   "note": "Офіційні дані: єЧерга (back.echerha.gov.ua), Straż Graniczna RP (granica.gov.pl), Poliția de Frontieră Română (politiadefrontiera.ro), Rendőrség (police.hu). Оновлюється автоматично кожні 30 хв через GitHub Actions.",
-  "generated_at": "2026-12-25T01:56:51Z",
+  "generated_at": "2026-12-25T08:55:52Z",
   "stale_after_min": 120,
   "sources": [
     {
@@ -11,8 +11,8 @@
       "items": 31,
       "status": "ok",
       "items_count": 31,
-      "duration_ms": 2398,
-      "last_success_at": "2026-12-25T01:56:51Z"
+      "duration_ms": 3063,
+      "last_success_at": "2026-12-25T08:55:52Z"
     },
     {
       "id": "dpsu",
@@ -32,8 +32,8 @@
       "items": 25,
       "status": "ok",
       "items_count": 25,
-      "duration_ms": 3069,
-      "last_success_at": "2026-12-25T01:56:51Z"
+      "duration_ms": 2792,
+      "last_success_at": "2026-12-25T08:55:52Z"
     },
     {
       "id": "ro",
@@ -42,8 +42,8 @@
       "items": 16,
       "status": "ok",
       "items_count": 16,
-      "duration_ms": 4782,
-      "last_success_at": "2026-12-25T01:56:51Z"
+      "duration_ms": 5279,
+      "last_success_at": "2026-12-25T08:55:52Z"
     },
     {
       "id": "hu",
@@ -52,8 +52,8 @@
       "items": 24,
       "status": "ok",
       "items_count": 24,
-      "duration_ms": 2232,
-      "last_success_at": "2026-12-25T01:56:51Z"
+      "duration_ms": 2399,
+      "last_success_at": "2026-12-25T08:55:52Z"
     }
   ],
   "items": [
@@ -66,7 +66,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -94,8 +94,8 @@
           "label": "Ягодин – Дорогуськ (для порожніх паливовозів ≥ 7,5 тонн)",
           "name": "Ягодин – Дорогуськ (для порожніх паливовозів ≥ 7,5 тонн)",
           "lane_category": "tanker",
-          "vehicles_cnt": 1,
-          "vehicles": 1,
+          "vehicles_cnt": 3,
+          "vehicles": 3,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "129",
@@ -121,10 +121,10 @@
       "vehicle_type": "truck",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 2220,
+      "official_wait_min": 2700,
       "wait_kind": "measured",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:05:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -134,7 +134,7 @@
           "lane_category": "loaded_truck",
           "vehicles_cnt": null,
           "vehicles": null,
-          "wait_min": 2220,
+          "wait_min": 2700,
           "wait_kind": "measured"
         }
       ]
@@ -145,10 +145,10 @@
       "vehicle_type": "bus",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 30,
-      "wait_kind": "measured",
+      "official_wait_min": 0,
+      "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:05:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -161,7 +161,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:17:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -174,7 +174,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -192,8 +192,8 @@
           "label": "Устилуг – Зосин (для порожніх вантажівок ≥ 7,5 тонн)",
           "name": "Устилуг – Зосин (для порожніх вантажівок ≥ 7,5 тонн)",
           "lane_category": "empty_truck",
-          "vehicles_cnt": 2,
-          "vehicles": 2,
+          "vehicles_cnt": 1,
+          "vehicles": 1,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "7"
@@ -209,7 +209,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:17:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -233,7 +233,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:17:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -246,7 +246,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:30:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -255,11 +255,11 @@
       "slug": "uhryniv-dolhobyczow",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 1,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -267,8 +267,8 @@
           "label": "Угринів – Долгобичув (для вантажівок ≥ 3,5 тонн до ≤ 7,5 тонн)",
           "name": "Угринів – Долгобичув (для вантажівок ≥ 3,5 тонн до ≤ 7,5 тонн)",
           "lane_category": "light_cargo",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 1,
+          "vehicles": 1,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "98"
@@ -291,10 +291,10 @@
       "vehicle_type": "truck",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 60,
-      "wait_kind": "measured",
+      "official_wait_min": 0,
+      "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:30:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -304,8 +304,8 @@
           "lane_category": "light_cargo",
           "vehicles_cnt": null,
           "vehicles": null,
-          "wait_min": 60,
-          "wait_kind": "measured"
+          "wait_min": 0,
+          "wait_kind": "under_one_hour"
         }
       ]
     },
@@ -318,7 +318,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:30:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -331,7 +331,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:06:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -340,11 +340,11 @@
       "slug": "rava-ruska-hrebenne",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 1,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -352,8 +352,8 @@
           "label": "Рава-Руська – Хребенне (для вантажівок ≥ 7,5 тонн)",
           "name": "Рава-Руська – Хребенне (для вантажівок ≥ 7,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 1,
+          "vehicles": 1,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "5"
@@ -376,10 +376,10 @@
       "vehicle_type": "truck",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 960,
+      "official_wait_min": 600,
       "wait_kind": "measured",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:06:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -389,7 +389,7 @@
           "lane_category": "loaded_truck",
           "vehicles_cnt": null,
           "vehicles": null,
-          "wait_min": 960,
+          "wait_min": 600,
           "wait_kind": "measured"
         }
       ]
@@ -403,7 +403,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T01:06:00Z",
+      "updated_at": "2026-12-25T07:15:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -416,7 +416,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:06:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -429,7 +429,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -454,7 +454,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:06:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -478,7 +478,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:06:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -491,7 +491,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:14:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -504,7 +504,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -535,8 +535,8 @@
           "label": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
           "name": "Краківець – Корчова. Товари 1-24 групи УКТЗЕД (≥ 7,5 тонн)",
           "lane_category": "priority_cargo",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 2,
+          "vehicles": 2,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "20"
@@ -549,10 +549,10 @@
       "vehicle_type": "truck",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 900,
+      "official_wait_min": 960,
       "wait_kind": "measured",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:14:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -562,7 +562,7 @@
           "lane_category": "loaded_truck",
           "vehicles_cnt": null,
           "vehicles": null,
-          "wait_min": 900,
+          "wait_min": 960,
           "wait_kind": "measured"
         }
       ]
@@ -572,11 +572,11 @@
       "slug": "krakivets-korczowa",
       "vehicle_type": "bus",
       "direction": "exit",
-      "official_vehicles_cnt": 12,
+      "official_vehicles_cnt": 19,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -584,8 +584,8 @@
           "label": "Краківець – Корчова. Автобуси",
           "name": "Краківець – Корчова. Автобуси",
           "lane_category": "bus_irregular",
-          "vehicles_cnt": 12,
-          "vehicles": 12,
+          "vehicles_cnt": 19,
+          "vehicles": 19,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "23"
@@ -598,10 +598,10 @@
       "vehicle_type": "bus",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 60,
-      "wait_kind": "measured",
+      "official_wait_min": 0,
+      "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:14:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -614,7 +614,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:04:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -627,7 +627,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -645,8 +645,8 @@
           "label": "Шегині – Медика (для порожніх вантажівок ≥ 3,5 тонн)",
           "name": "Шегині – Медика (для порожніх вантажівок ≥ 3,5 тонн)",
           "lane_category": "empty_truck",
-          "vehicles_cnt": 1,
-          "vehicles": 1,
+          "vehicles_cnt": 0,
+          "vehicles": 0,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "91"
@@ -659,10 +659,10 @@
       "vehicle_type": "truck",
       "direction": "entry",
       "official_vehicles_cnt": null,
-      "official_wait_min": 540,
+      "official_wait_min": 120,
       "wait_kind": "measured",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:04:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -672,7 +672,7 @@
           "lane_category": "loaded_truck",
           "vehicles_cnt": null,
           "vehicles": null,
-          "wait_min": 540,
+          "wait_min": 120,
           "wait_kind": "measured"
         }
       ]
@@ -686,7 +686,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:04:00Z",
+      "updated_at": "2026-12-25T07:19:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -699,7 +699,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:07:00Z",
+      "updated_at": "2026-12-25T07:18:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -712,7 +712,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:07:00Z",
+      "updated_at": "2026-12-25T07:18:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -725,7 +725,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:15:00Z",
+      "updated_at": "2026-12-25T07:18:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -738,7 +738,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -763,7 +763,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:15:00Z",
+      "updated_at": "2026-12-25T07:18:00Z",
       "stale_after_min": 210,
       "trend": "stable",
       "lanes": [
@@ -787,7 +787,7 @@
       "official_wait_min": 0,
       "wait_kind": "under_one_hour",
       "source_name": "Straż Graniczna RP (виїзд з Польщі)",
-      "updated_at": "2026-12-25T00:15:00Z",
+      "updated_at": "2026-12-25T07:18:00Z",
       "stale_after_min": 210,
       "trend": "stable"
     },
@@ -800,7 +800,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -821,11 +821,11 @@
       "slug": "uzhhorod-vysne-nemecke",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 1,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -833,8 +833,8 @@
           "label": "Ужгород – Вишнє Нємецьке (для вантажівок ≥ 3,5 тонн)",
           "name": "Ужгород – Вишнє Нємецьке (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 1,
+          "vehicles": 1,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "14"
@@ -863,7 +863,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -890,7 +890,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -913,11 +913,11 @@
       "slug": "chop-zahony",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 8,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -925,8 +925,8 @@
           "label": "Чоп (Тиса) – Захонь (для вантажівок ≥ 3,5 тонн)",
           "name": "Чоп (Тиса) – Захонь (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 8,
+          "vehicles": 8,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "17"
@@ -942,7 +942,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -969,7 +969,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -996,7 +996,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1023,7 +1023,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1050,7 +1050,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1077,7 +1077,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1104,7 +1104,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1131,7 +1131,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1158,7 +1158,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1185,7 +1185,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1212,7 +1212,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1239,7 +1239,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1274,7 +1274,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1301,7 +1301,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1328,7 +1328,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1355,7 +1355,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1382,7 +1382,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1409,7 +1409,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1436,7 +1436,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1463,7 +1463,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (вʼїзд до Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1490,7 +1490,7 @@
       "official_wait_min": 15,
       "wait_kind": "measured",
       "source_name": "Rendőrség — Határinfó (виїзд з Угорщини)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1517,7 +1517,7 @@
       "official_wait_min": 30,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1530,7 +1530,7 @@
       "official_wait_min": 30,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1543,7 +1543,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1568,7 +1568,7 @@
       "official_wait_min": 30,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1592,7 +1592,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1625,7 +1625,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1658,7 +1658,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1682,7 +1682,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1706,7 +1706,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1719,7 +1719,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1732,7 +1732,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1757,7 +1757,7 @@
       "official_wait_min": 30,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1770,7 +1770,7 @@
       "official_wait_min": 20,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1779,11 +1779,11 @@
       "slug": "porubne-siret",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 1,
-      "official_wait_min": 6,
-      "wait_kind": "measured",
+      "official_vehicles_cnt": 5,
+      "official_wait_min": 0,
+      "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1791,34 +1791,28 @@
           "label": "Порубне – Сірет (для вантажівок ≥ 3,5 тонн)",
           "name": "Порубне – Сірет (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 1,
-          "vehicles": 1,
-          "wait_min": 6,
-          "wait_kind": "measured",
-          "source_lane_id": "3",
-          "raw_meta": {
-            "paused": true
-          }
+          "vehicles_cnt": 5,
+          "vehicles": 5,
+          "wait_min": 0,
+          "wait_kind": "unknown",
+          "source_lane_id": "3"
         },
         {
           "label": "Порубне – Сірет (для порожніх вантажівок ≥ 3,5 тонн)",
           "name": "Порубне – Сірет (для порожніх вантажівок ≥ 3,5 тонн)",
           "lane_category": "empty_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 1,
+          "vehicles": 1,
           "wait_min": 0,
           "wait_kind": "unknown",
-          "source_lane_id": "99",
-          "raw_meta": {
-            "paused": true
-          }
+          "source_lane_id": "99"
         },
         {
           "label": "Порубне – Сірет (для порожніх паливовозів ≥ 7,5 тонн)",
           "name": "Порубне – Сірет (для порожніх паливовозів ≥ 7,5 тонн)",
           "lane_category": "tanker",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 2,
+          "vehicles": 2,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "132",
@@ -1837,7 +1831,7 @@
       "official_wait_min": 180,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1861,7 +1855,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (вʼїзд до Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1874,7 +1868,7 @@
       "official_wait_min": 10,
       "wait_kind": "measured",
       "source_name": "Poliția de Frontieră Română (виїзд з Румунії)",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable"
     },
@@ -1887,7 +1881,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1908,11 +1902,11 @@
       "slug": "mamalyha-criva",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
-      "official_wait_min": 0,
-      "wait_kind": "unknown",
+      "official_vehicles_cnt": 7,
+      "official_wait_min": 9,
+      "wait_kind": "measured",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1920,10 +1914,10 @@
           "label": "Мамалига – Крива (для вантажівок ≥ 3,5 тонн)",
           "name": "Мамалига – Крива (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
-          "wait_min": 0,
-          "wait_kind": "unknown",
+          "vehicles_cnt": 7,
+          "vehicles": 7,
+          "wait_min": 9,
+          "wait_kind": "measured",
           "source_lane_id": "11",
           "raw_meta": {
             "paused": true
@@ -1940,7 +1934,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1965,7 +1959,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -1990,7 +1984,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2015,7 +2009,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2036,11 +2030,11 @@
       "slug": "maiaky-udobne-palanca",
       "vehicle_type": "bus",
       "direction": "exit",
-      "official_vehicles_cnt": 33,
+      "official_vehicles_cnt": 32,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2048,8 +2042,8 @@
           "label": "Маяки-Удобне – Паланка. Автобуси",
           "name": "Маяки-Удобне – Паланка. Автобуси",
           "lane_category": "bus_irregular",
-          "vehicles_cnt": 33,
-          "vehicles": 33,
+          "vehicles_cnt": 32,
+          "vehicles": 32,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "53"
@@ -2061,11 +2055,11 @@
       "slug": "starokozache-tudora",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 1,
+      "official_vehicles_cnt": 0,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2073,8 +2067,8 @@
           "label": "Старокозаче – Тудора (для вантажівок ≥ 3,5 тонн)",
           "name": "Старокозаче – Тудора (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 1,
-          "vehicles": 1,
+          "vehicles_cnt": 0,
+          "vehicles": 0,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "13"
@@ -2090,7 +2084,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2115,7 +2109,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2143,7 +2137,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2167,11 +2161,11 @@
       "slug": "tabaky-mirnoe",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 2,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2179,8 +2173,8 @@
           "label": "Табаки – Мирне (для вантажівок ≥ 3,5 тонн)",
           "name": "Табаки – Мирне (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 2,
+          "vehicles": 2,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "95"
@@ -2196,7 +2190,7 @@
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2217,11 +2211,11 @@
       "slug": "reni-giurgiulesti",
       "vehicle_type": "car",
       "direction": "exit",
-      "official_vehicles_cnt": 116,
+      "official_vehicles_cnt": 124,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2229,13 +2223,13 @@
           "label": "Рені – Джурджулешти. Легкові авто",
           "name": "Рені – Джурджулешти. Легкові авто",
           "lane_category": "passenger",
-          "vehicles_cnt": 116,
-          "vehicles": 116,
+          "vehicles_cnt": 124,
+          "vehicles": 124,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "134",
           "raw_meta": {
-            "additional": "Вільних місць сьогодні 11"
+            "additional": "Вільних місць сьогодні 6"
           }
         }
       ]
@@ -2245,11 +2239,11 @@
       "slug": "reni-giurgiulesti",
       "vehicle_type": "truck",
       "direction": "exit",
-      "official_vehicles_cnt": 0,
+      "official_vehicles_cnt": 2,
       "official_wait_min": 0,
       "wait_kind": "unknown",
       "source_name": "єЧерга",
-      "updated_at": "2026-12-25T01:56:51Z",
+      "updated_at": "2026-12-25T08:55:52Z",
       "stale_after_min": 120,
       "trend": "stable",
       "lanes": [
@@ -2257,8 +2251,8 @@
           "label": "Рені – Джурджулешти (для вантажівок ≥ 3,5 тонн)",
           "name": "Рені – Джурджулешти (для вантажівок ≥ 3,5 тонн)",
           "lane_category": "loaded_truck",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 2,
+          "vehicles": 2,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "15"
@@ -2267,8 +2261,8 @@
           "label": "Рені – Джурджулешти (для порожніх паливовозів ≥ 7,5 тонн)",
           "name": "Рені – Джурджулешти (для порожніх паливовозів ≥ 7,5 тонн)",
           "lane_category": "tanker",
-          "vehicles_cnt": 0,
-          "vehicles": 0,
+          "vehicles_cnt": 2,
+          "vehicles": 2,
           "wait_min": 0,
           "wait_kind": "unknown",
           "source_lane_id": "131",
@@ -2280,7 +2274,7 @@
     }
   ],
   "etl": {
-    "duration_ms": 12485,
+    "duration_ms": 13541,
     "fresh_items": 92,
     "min_fresh_items": 15,
     "status": "ok",
